@@ -180,14 +180,15 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
     this.staticBodySprite.setVisible(useStatic);
     this.modularGroup.setVisible(!useStatic);
 
-    // Mantiene siempre sincronizada la vista estática de `V_Bravo_Victoria` / `V_Santa`
-    this.staticBodySprite.setFrame(`${p}_full_${this.facing}`);
+    // Mantiene siempre sincronizada la vista estática de `V_Bravo_Victoria` / `V_Santa` y su pivote en botas
+    this.staticBodySprite.setFrame(`${p}_full_${this.facing}`).setOrigin(0.5, 1.0);
 
     if (!useStatic) {
       const legMode = this.sitting ? 'sit' : 'stand';
-      this.legsSprite.setFrame(`${p}_legs_${legMode}_${this.facing}`);
-      this.torsoSprite.setFrame(`${p}_torso_${this.facing}`);
-      this.headSprite.setFrame(`${p}_head_${this.facing}`);
+      // Reafirma `.setOrigin()` tras `.setFrame()` para garantizar unión exacta en todos los gestos
+      this.legsSprite.setFrame(`${p}_legs_${legMode}_${this.facing}`).setOrigin(0.5, 1.0);
+      this.torsoSprite.setFrame(`${p}_torso_${this.facing}`).setOrigin(0.5, 0.5);
+      this.headSprite.setFrame(`${p}_head_${this.facing}`).setOrigin(0.5, 1.0);
 
       // Restablece ambos brazos de reposo en sus hombros exactos
       this.leftArmSprite
