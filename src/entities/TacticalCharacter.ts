@@ -139,8 +139,8 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
       this.leftArmSprite,
       this.rightArmSprite,
       this.torsoSprite,
-      this.frontArmSprite,
       this.headContainer,
+      this.frontArmSprite,
     ]);
 
     // Indicador ligero de expresión sobre la gorra (visible en ambos modos)
@@ -205,7 +205,7 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
         .setRotation(0)
         .setVisible(this.facing === 'front' || this.facing === 'back' || this.facing === 'left');
 
-      this.frontArmSprite.setVisible(false).setRotation(0);
+      this.frontArmSprite.setVisible(false).setRotation(0).setScale(1, 1);
 
       // Aplica gesto articulado en el hombro correspondiente
       if (this.gesture === 'salute' || this.gesture === 'thumbsup' || this.gesture === 'tablet') {
@@ -217,11 +217,17 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
           this.rightArmSprite.setVisible(false);
         }
 
+        const scaleX = g.scaleX ?? 1;
+        const scaleY = g.scaleY ?? 1;
+        const angleDeg = g.angleDeg ?? 0;
+
         if (g.inFrontOfTorso) {
           this.frontArmSprite
             .setFrame(frame)
             .setOrigin(g.originX, g.originY)
             .setPosition(g.x, g.y)
+            .setScale(scaleX, scaleY)
+            .setAngle(angleDeg)
             .setVisible(true);
         } else {
           const targetArm = g.replacesSide === 'left' ? this.leftArmSprite : this.rightArmSprite;
@@ -229,6 +235,8 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
             .setFrame(frame)
             .setOrigin(g.originX, g.originY)
             .setPosition(g.x, g.y)
+            .setScale(scaleX, scaleY)
+            .setAngle(angleDeg)
             .setVisible(true);
         }
       } else if (this.gesture === 'aim') {

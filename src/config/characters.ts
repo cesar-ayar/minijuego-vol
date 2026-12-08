@@ -8,7 +8,10 @@ export interface GestureArmAnchor {
   y: number;
   originX: number;
   originY: number;
-  /** True si el brazo debe dibujarse por delante del chaleco (ej. saludo o tableta). */
+  scaleX?: number;
+  scaleY?: number;
+  angleDeg?: number;
+  /** True si el brazo debe dibujarse por delante del chaleco/cabeza (ej. saludo, tableta o pulgar). */
   inFrontOfTorso: boolean;
   /** Qué brazo de reposo queda oculto al activar este gesto. */
   replacesSide: 'left' | 'right';
@@ -58,10 +61,13 @@ export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
     },
     gestures: {
       salute: {
-        x: -34,
-        y: -24,
+        x: -35,
+        y: -26,
         originX: 0.8,
-        originY: 0.84,
+        originY: 0.85,
+        scaleX: 1.02,
+        scaleY: 1.16,
+        angleDeg: 4,
         inFrontOfTorso: true,
         replacesSide: 'left',
       },
@@ -101,10 +107,13 @@ export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
     },
     gestures: {
       salute: {
-        x: -44,
-        y: -22,
+        x: -46,
+        y: -24,
         originX: 0.8,
-        originY: 0.85,
+        originY: 0.86,
+        scaleX: 1.05,
+        scaleY: 1.24,
+        angleDeg: 6,
         inFrontOfTorso: true,
         replacesSide: 'left',
       },
@@ -144,10 +153,13 @@ export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
     },
     gestures: {
       salute: {
-        x: -54,
-        y: -22,
+        x: -52,
+        y: -24,
         originX: 0.8,
-        originY: 0.84,
+        originY: 0.86,
+        scaleX: 1.08,
+        scaleY: 1.28,
+        angleDeg: 6,
         inFrontOfTorso: true,
         replacesSide: 'left',
       },
