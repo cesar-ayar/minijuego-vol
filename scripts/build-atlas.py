@@ -623,6 +623,7 @@ def extract_character_turnaround_sheet(
     path: Path,
     row_prefixes: List[str],
     scale: float,
+    row_indices: Optional[List[int]] = None,
 ) -> List[ExtractedSprite]:
     """
     Extrae las vistas estáticas de cuerpo completo (front, right, left, back) desde
@@ -683,8 +684,13 @@ def extract_character_turnaround_sheet(
 
     # Nota: en la hoja V_*, el orden de izquierda a derecha es front, right, left, back
     view_names = ["full_front", "full_right", "full_left", "full_back"]
+    selected_rows = (
+        [rows[i] for i in row_indices if i < len(rows)]
+        if row_indices is not None
+        else rows
+    )
     sprites: List[ExtractedSprite] = []
-    for row_boxes, prefix in zip(rows, row_prefixes):
+    for row_boxes, prefix in zip(selected_rows, row_prefixes):
         for box, suffix in zip(row_boxes, view_names):
             sprites.append(
                 crop_trimmed_sprite(
@@ -1115,7 +1121,10 @@ def save_phaser_json_hash(
     out_json: Path,
     atlas_size: int = ATLAS_SIZE,
 ) -> None:
-    """Guarda el manifiesto en formato estándar JSON Hash compatible con Phaser 4 `scene.load.atlas()`."""
+    """
+    Guarda el manifiesto en formato estándar JSON Hash compatible con Phaser 4 `scene.load.atlas()`.
+    Omite la clave `pivot` para evitar que `customPivot` sobrescriba `.setOrigin()` al cambiar frames.
+    """
     frames: Dict[str, dict] = {}
     for pf in packed:
         sp = pf.sprite
@@ -1130,7 +1139,6 @@ def save_phaser_json_hash(
                 "h": pf.h,
             },
             "sourceSize": {"w": sp.source_w, "h": sp.source_h},
-            "pivot": {"x": sp.pivot[0], "y": sp.pivot[1]},
         }
 
     payload = {
@@ -1207,6 +1215,7 @@ def build_entities_atlas() -> None:
                 RAW_DIR / "V_Santa.jpg",
                 ["santa"],
                 full_char_scale,
+                row_indices=[1],
             )
         )
 

@@ -18,10 +18,6 @@
       "sourceSize": {
         "w": 230,
         "h": 271
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_hq_facade": {
@@ -42,10 +38,6 @@
       "sourceSize": {
         "w": 807,
         "h": 264
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_utility_poles": {
@@ -66,10 +58,6 @@
       "sourceSize": {
         "w": 412,
         "h": 225
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_pine_tall": {
@@ -90,10 +78,6 @@
       "sourceSize": {
         "w": 147,
         "h": 214
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "world_road_snow": {
@@ -114,10 +98,6 @@
       "sourceSize": {
         "w": 512,
         "h": 168
-      },
-      "pivot": {
-        "x": 0.0,
-        "y": 0.5
       }
     },
     "road_sign_warn": {
@@ -138,10 +118,6 @@
       "sourceSize": {
         "w": 68,
         "h": 170
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_sign_yield": {
@@ -162,10 +138,6 @@
       "sourceSize": {
         "w": 61,
         "h": 170
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_peaks_far": {
@@ -186,10 +158,6 @@
       "sourceSize": {
         "w": 443,
         "h": 161
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_pine_mid": {
@@ -210,10 +178,6 @@
       "sourceSize": {
         "w": 109,
         "h": 158
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_pines_tall_1": {
@@ -234,10 +198,6 @@
       "sourceSize": {
         "w": 148,
         "h": 153
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_lamp_post_3": {
@@ -258,10 +218,6 @@
       "sourceSize": {
         "w": 75,
         "h": 144
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_lamp_post_1": {
@@ -282,10 +238,6 @@
       "sourceSize": {
         "w": 74,
         "h": 144
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_gatehouse": {
@@ -306,10 +258,6 @@
       "sourceSize": {
         "w": 277,
         "h": 141
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_lamp_post_2": {
@@ -330,10 +278,6 @@
       "sourceSize": {
         "w": 69,
         "h": 144
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_pines_tall_2": {
@@ -354,10 +298,6 @@
       "sourceSize": {
         "w": 130,
         "h": 139
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_bunting": {
@@ -378,10 +318,6 @@
       "sourceSize": {
         "w": 297,
         "h": 136
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_pine_forest": {
@@ -402,10 +338,6 @@
       "sourceSize": {
         "w": 431,
         "h": 134
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_fire_barrel": {
@@ -426,10 +358,6 @@
       "sourceSize": {
         "w": 93,
         "h": 133
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_snowman": {
@@ -450,10 +378,6 @@
       "sourceSize": {
         "w": 107,
         "h": 123
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_pines_low": {
@@ -474,10 +398,6 @@
       "sourceSize": {
         "w": 129,
         "h": 122
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_mountains_near": {
@@ -498,10 +418,6 @@
       "sourceSize": {
         "w": 343,
         "h": 120
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_sign": {
@@ -522,10 +438,6 @@
       "sourceSize": {
         "w": 245,
         "h": 119
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "world_garage_turntable": {
@@ -546,10 +458,6 @@
       "sourceSize": {
         "w": 500,
         "h": 112
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_surface_dirt": {
@@ -570,10 +478,6 @@
       "sourceSize": {
         "w": 438,
         "h": 107
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "world_moon": {
@@ -594,10 +498,6 @@
       "sourceSize": {
         "w": 104,
         "h": 104
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_cloud_bank": {
@@ -618,10 +518,6 @@
       "sourceSize": {
         "w": 343,
         "h": 106
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_ground_parking": {
@@ -642,10 +538,6 @@
       "sourceSize": {
         "w": 438,
         "h": 103
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_sign_trail": {
@@ -666,10 +558,6 @@
       "sourceSize": {
         "w": 44,
         "h": 101
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_ground_snow": {
@@ -690,10 +578,6 @@
       "sourceSize": {
         "w": 438,
         "h": 100
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_surface_asphalt": {
@@ -714,10 +598,6 @@
       "sourceSize": {
         "w": 438,
         "h": 99
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_surface_berm": {
@@ -738,10 +618,6 @@
       "sourceSize": {
         "w": 438,
         "h": 99
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_fence_mesh_1": {
@@ -762,10 +638,6 @@
       "sourceSize": {
         "w": 250,
         "h": 98
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_ground_tiles": {
@@ -786,10 +658,6 @@
       "sourceSize": {
         "w": 439,
         "h": 98
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "base_ground_rails": {
@@ -810,10 +678,6 @@
       "sourceSize": {
         "w": 438,
         "h": 96
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_mountain_mist": {
@@ -834,10 +698,6 @@
       "sourceSize": {
         "w": 434,
         "h": 95
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_barrier": {
@@ -858,10 +718,6 @@
       "sourceSize": {
         "w": 349,
         "h": 91
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_fence_wood_1": {
@@ -882,10 +738,6 @@
       "sourceSize": {
         "w": 261,
         "h": 90
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_fence_mesh_2": {
@@ -906,10 +758,6 @@
       "sourceSize": {
         "w": 250,
         "h": 87
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_drift": {
@@ -930,10 +778,6 @@
       "sourceSize": {
         "w": 154,
         "h": 86
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_sign_posts": {
@@ -954,10 +798,6 @@
       "sourceSize": {
         "w": 150,
         "h": 85
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_fence_wood_2": {
@@ -978,10 +818,6 @@
       "sourceSize": {
         "w": 261,
         "h": 83
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_rocks": {
@@ -1002,10 +838,6 @@
       "sourceSize": {
         "w": 129,
         "h": 82
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_snow_gust": {
@@ -1026,10 +858,6 @@
       "sourceSize": {
         "w": 105,
         "h": 80
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_cloud_3": {
@@ -1050,10 +878,6 @@
       "sourceSize": {
         "w": 176,
         "h": 81
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_snow_edge_3": {
@@ -1074,10 +898,6 @@
       "sourceSize": {
         "w": 133,
         "h": 80
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_edge_1": {
@@ -1098,10 +918,6 @@
       "sourceSize": {
         "w": 134,
         "h": 78
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_edge_2": {
@@ -1122,10 +938,6 @@
       "sourceSize": {
         "w": 133,
         "h": 78
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_pile": {
@@ -1146,10 +958,6 @@
       "sourceSize": {
         "w": 151,
         "h": 76
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_cloud_1": {
@@ -1170,10 +978,6 @@
       "sourceSize": {
         "w": 181,
         "h": 74
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "road_bush_snow": {
@@ -1194,10 +998,6 @@
       "sourceSize": {
         "w": 91,
         "h": 73
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_mound_1": {
@@ -1218,10 +1018,6 @@
       "sourceSize": {
         "w": 233,
         "h": 69
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_bush_lights": {
@@ -1242,10 +1038,6 @@
       "sourceSize": {
         "w": 146,
         "h": 70
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_range_far": {
@@ -1266,10 +1058,6 @@
       "sourceSize": {
         "w": 424,
         "h": 69
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "road_snow_mound_2": {
@@ -1290,10 +1078,6 @@
       "sourceSize": {
         "w": 189,
         "h": 68
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_mountains_far": {
@@ -1314,10 +1098,6 @@
       "sourceSize": {
         "w": 343,
         "h": 58
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 1.0
       }
     },
     "base_lights_string_1": {
@@ -1338,10 +1118,6 @@
       "sourceSize": {
         "w": 184,
         "h": 58
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "base_lights_string_2": {
@@ -1362,10 +1138,6 @@
       "sourceSize": {
         "w": 184,
         "h": 58
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "base_garland_2": {
@@ -1386,10 +1158,6 @@
       "sourceSize": {
         "w": 190,
         "h": 45
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "base_garland_1": {
@@ -1410,10 +1178,6 @@
       "sourceSize": {
         "w": 193,
         "h": 37
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     },
     "base_cloud_2": {
@@ -1434,10 +1198,6 @@
       "sourceSize": {
         "w": 92,
         "h": 29
-      },
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
       }
     }
   },
