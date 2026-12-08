@@ -41,7 +41,16 @@ export class GarageShowroomScene extends Phaser.Scene {
   private headlightsOn = true;
   private holidayKitVisible = true;
   private turretSweepIndex = 0;
-  private characterGestureIndex = 0;
+  private victoriaGestureIndex = 0;
+  private bravoGestureIndex = 0;
+  private bravoManualMoving = false;
+  private keyJ!: Phaser.Input.Keyboard.Key;
+  private keyL!: Phaser.Input.Keyboard.Key;
+  private keyI!: Phaser.Input.Keyboard.Key;
+  private keyK!: Phaser.Input.Keyboard.Key;
+  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  private bravoPatrolBtn!: TacticalButton;
+  private walkMarker!: Phaser.GameObjects.Ellipse;
 
   // Mapa modular del Cuartel Base y partículas de nieve
   private worldMap!: WinterWorldMap;
@@ -109,7 +118,7 @@ export class GarageShowroomScene extends Phaser.Scene {
       .setDepth(42);
   }
 
-  /** Instancia el vehículo táctico modular y a los Tenientes Victoria y Bravo. */
+  /** Instancia el vehículo táctico modular y a Victoria y Sargento Bravo con cuerpo unificado. */
   private buildEntities(): void {
     this.vehicle = new TacticalVehicle(this, 640, 404, {
       vehicleId: this.activeVehicleId,
@@ -122,45 +131,100 @@ export class GarageShowroomScene extends Phaser.Scene {
     });
     this.vehicle.setDepth(25);
 
-    // Teniente Victoria a la izquierda con tableta "Plan Navidad-III-E"
-    this.victoria = new TacticalCharacter(this, 198, 434, {
+    // Teniente Victoria a la izquierda (usa V_Bravo_Victoria estático en reposo y rig unido en gestos)
+    this.victoria = new TacticalCharacter(this, 198, 412, {
       characterId: 'victoria',
       facing: 'front',
-      gesture: 'tablet',
-      expression: 'happy',
+      gesture: 'idle',
+      expression: 'neutral',
+      visualMode: 'auto',
     });
     this.victoria.setDepth(28);
 
-    // Teniente Bravo a la derecha en saludo táctico
-    this.bravo = new TacticalCharacter(this, 1086, 434, {
+    // Sargento Bravo a la derecha con cuerpo unificado y capacidad de desplazamiento/patrullaje
+    this.bravo = new TacticalCharacter(this, 1086, 412, {
       characterId: 'bravo',
       facing: 'front',
-      gesture: 'salute',
+      gesture: 'idle',
       expression: 'neutral',
+      visualMode: 'auto',
+      moveSpeed: 165,
     });
-    this.bravo.setDepth(28);
+    this.bravo.setDepth(30);
 
-    // Etiquetas de identificación de personajes (clicables para probar gestos)
-    this.createCharacterBadge(198, 524, 'TTE. VICTORIA (Clic: Gesto)', () => {
-      const gestures: CharacterGesture[] = ['tablet', 'salute', 'thumbsup', 'aim', 'idle'];
-      this.characterGestureIndex = (this.characterGestureIndex + 1) % gestures.length;
-      this.victoria.setGesture(gestures[this.characterGestureIndex]);
-      this.victoria.setExpression(this.characterGestureIndex % 2 === 0 ? 'happy' : 'talk');
+    // Marcador visual discreto cuando el usuario hace clic en el patio para mover a Bravo
+    this.walkMarker = this.add
+      .ellipse(1086, 506, 42, 14, 0xffe082, 0.75)
+      .setDepth(22)
+      .setVisible(false);
+
+    // Zona interactiva del patio para caminar a Sargento Bravo con un clic
+    const patioWalkZone = this.add
+      .zone(640, 492, 1220, 96)
+      .setDepth(19)
+      .setInteractive({ useHandCursor: true });
+    patioWalkZone.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      const targetX = Phaser.Math.Clamp(pointer.x, 120, 1160);
+      const targetY = Phaser.Math.Clamp(pointer.y - 88, 378, 428);
+      this.bravo.walkTo(targetX, targetY);
+      this.bravoPatrolBtn.setActiveState(false).setLabel('Patrullar');
+
+      this.walkMarker.setPosition(targetX, targetY + 95).setScale(1).setAlpha(0.85).setVisible(true);
+      this.tweens.killTweensOf(this.walkMarker);
+      this.tweens.add({
+        targets: this.walkMarker,
+        scale: 1.5,
+        alpha: 0,
+        duration: 520,
+        onComplete: () => this.walkMarker.setVisible(false),
+      });
     });
 
-    this.createCharacterBadge(1086, 524, 'TTE. BRAVO (Clic: Gesto)', () => {
-      const gestures: CharacterGesture[] = ['salute', 'thumbsup', 'aim', 'tablet', 'idle'];
-      this.characterGestureIndex = (this.characterGestureIndex + 1) % gestures.length;
-      this.bravo.setGesture(gestures[this.characterGestureIndex]);
-      this.bravo.setExpression(this.characterGestureIndex % 2 === 0 ? 'alert' : 'happy');
+    // Botones compactos bajo las botas (sin tapar los pies de los personajes)
+    this.createCharacterBadge(198, 534, 'TTE. VICTORIA (Gesto)', 190, () => {
+      const gestures: CharacterGesture[] = ['idle', 'tablet', 'salute', 'thumbsup', 'aim'];
+      this.victoriaGestureIndex = (this.victoriaGestureIndex + 1) % gestures.length;
+      const g = gestures[this.victoriaGestureIndex];
+      this.victoria.setGesture(g);
+      this.victoria.setExpression(g === 'idle' ? 'neutral' : this.victoriaGestureIndex % 2 === 0 ? 'happy' : 'talk');
     });
+
+    this.createCharacterBadge(1024, 534, 'SGT. BRAVO (Gesto)', 166, () => {
+      const gestures: CharacterGesture[] = ['idle', 'salute', 'thumbsup', 'tablet', 'aim'];
+      this.bravoGestureIndex = (this.bravoGestureIndex + 1) % gestures.length;
+      const g = gestures[this.bravoGestureIndex];
+      this.bravo.stopMoving(true);
+      this.bravoPatrolBtn.setActiveState(false).setLabel('Patrullar');
+      this.bravo.setGesture(g);
+      this.bravo.setExpression(g === 'idle' ? 'neutral' : g === 'salute' ? 'alert' : 'happy');
+    });
+
+    this.bravoPatrolBtn = new TacticalButton(this, 1166, 534, {
+      label: 'Patrullar',
+      width: 102,
+      height: 28,
+      fontSize: '11px',
+      accentColor: 0x37b86d,
+      active: false,
+      onClick: () => {
+        const next = !this.bravo.isPatrolling();
+        this.bravo.setPatrol(next, 290, 1110);
+        this.bravoPatrolBtn.setActiveState(next).setLabel(next ? 'Detener' : 'Patrullar');
+      },
+    }).setDepth(50);
   }
 
   /** Crea una placa interactiva debajo de cada personaje para alternar poses modulares. */
-  private createCharacterBadge(x: number, y: number, text: string, onClick: () => void): void {
+  private createCharacterBadge(
+    x: number,
+    y: number,
+    text: string,
+    width: number,
+    onClick: () => void
+  ): void {
     const btn = new TacticalButton(this, x, y, {
       label: text,
-      width: 196,
+      width,
       height: 28,
       fontSize: '11px',
       accentColor: 0x3b6e8c,
@@ -397,6 +461,12 @@ export class GarageShowroomScene extends Phaser.Scene {
     const kb = this.input.keyboard;
     if (!kb) return;
 
+    this.cursors = kb.createCursorKeys();
+    this.keyJ = kb.addKey(Phaser.Input.Keyboard.KeyCodes.J);
+    this.keyL = kb.addKey(Phaser.Input.Keyboard.KeyCodes.L);
+    this.keyI = kb.addKey(Phaser.Input.Keyboard.KeyCodes.I);
+    this.keyK = kb.addKey(Phaser.Input.Keyboard.KeyCodes.K);
+
     kb.on('keydown-ONE', () => this.selectVehicle('ocelot'));
     kb.on('keydown-TWO', () => this.selectVehicle('cheyenne'));
     kb.on('keydown-THREE', () => this.selectVehicle('humvee'));
@@ -555,6 +625,31 @@ export class GarageShowroomScene extends Phaser.Scene {
     this.worldMap.update(delta, 0);
     this.vehicle.updateVehicle(time, delta);
     this.victoria.updateCharacter(time, delta);
+
+    // Control manual por teclado para mover a Sargento Bravo (Flechas o I/J/K/L)
+    if (this.cursors) {
+      const dx =
+        (this.cursors.right.isDown || this.keyL.isDown ? 1 : 0) -
+        (this.cursors.left.isDown || this.keyJ.isDown ? 1 : 0);
+      const dy =
+        (this.cursors.down.isDown || this.keyK.isDown ? 1 : 0) -
+        (this.cursors.up.isDown || this.keyI.isDown ? 1 : 0);
+
+      if (dx !== 0 || dy !== 0) {
+        this.bravoManualMoving = true;
+        this.bravoPatrolBtn.setActiveState(false).setLabel('Patrullar');
+        this.bravo.stepManualMove(dx, dy, delta, {
+          minX: 110,
+          maxX: 1170,
+          minY: 378,
+          maxY: 428,
+        });
+      } else if (this.bravoManualMoving) {
+        this.bravoManualMoving = false;
+        this.bravo.stopMoving(true);
+      }
+    }
+
     this.bravo.updateCharacter(time, delta);
 
     const fps = Math.round(this.game.loop.actualFps);
