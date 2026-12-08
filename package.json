@@ -1,0 +1,21 @@
+{
+  "name": "plan-navidad-iii-e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Operación Plan Navidad-III-E — Experiencia interactiva en Phaser 4 + WebGL2",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build:atlas": ".venv-atlas/bin/python scripts/build-atlas.py"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
