@@ -66,11 +66,11 @@ export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
         replacesSide: 'left',
       },
       thumbsup: {
-        x: 32,
-        y: -10,
+        x: 35,
+        y: -8,
         originX: 0.16,
-        originY: 0.26,
-        inFrontOfTorso: false,
+        originY: 0.16,
+        inFrontOfTorso: true,
         replacesSide: 'right',
       },
       tablet: {
@@ -109,11 +109,11 @@ export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
         replacesSide: 'left',
       },
       thumbsup: {
-        x: 40,
-        y: -6,
+        x: 47,
+        y: -10,
         originX: 0.16,
-        originY: 0.24,
-        inFrontOfTorso: false,
+        originY: 0.16,
+        inFrontOfTorso: true,
         replacesSide: 'right',
       },
       tablet: {
@@ -152,11 +152,11 @@ export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
         replacesSide: 'left',
       },
       thumbsup: {
-        x: 52,
-        y: -8,
+        x: 56,
+        y: -12,
         originX: 0.16,
-        originY: 0.26,
-        inFrontOfTorso: false,
+        originY: 0.16,
+        inFrontOfTorso: true,
         replacesSide: 'right',
       },
       tablet: {
