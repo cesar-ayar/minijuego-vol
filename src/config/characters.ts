@@ -1,14 +1,29 @@
-// Configuración de rigging modular por piezas para Teniente Victoria, Bravo y Santa
+// Configuración calibrada de rigging modular y vistas estáticas (V_Bravo_Victoria / V_Santa)
 
 import type { CharacterId } from '@/types/game';
 
-/** Puntos de articulación relativos al centro del torso para cada personaje. */
+/** Anclaje fino de un brazo de gesto respecto al origen del personaje. */
+export interface GestureArmAnchor {
+  x: number;
+  y: number;
+  originX: number;
+  originY: number;
+  /** True si el brazo debe dibujarse por delante del chaleco (ej. saludo o tableta). */
+  inFrontOfTorso: boolean;
+  /** Qué brazo de reposo queda oculto al activar este gesto. */
+  replacesSide: 'left' | 'right';
+}
+
+/** Especificación completa de ensamblaje y cuerpo estático para cada personaje. */
 export interface CharacterSpec {
   id: CharacterId;
   displayName: string;
   rank: string;
   prefix: string;
   baseScale: number;
+  /** Coordenada Y local de la planta de las botas (referencia común entre estático y modular). */
+  feetY: number;
+  /** Desplazamientos calibrados al píxel para unir cabeza, torso, brazos y piernas en un solo cuerpo. */
   offsets: {
     headY: number;
     torsoY: number;
@@ -17,53 +32,141 @@ export interface CharacterSpec {
     rightArmX: number;
     armY: number;
   };
+  gestures: {
+    salute: GestureArmAnchor;
+    thumbsup: GestureArmAnchor;
+    tablet: GestureArmAnchor;
+  };
 }
 
-/** Especificaciones de ensamblaje de los personajes principales del Plan Navidad-III-E. */
+/** Especificaciones calibradas de Bravo, Victoria y Comandante Santa. */
 export const CHARACTER_SPECS: Record<CharacterId, CharacterSpec> = {
   victoria: {
     id: 'victoria',
     displayName: 'Teniente Victoria',
     rank: 'Coordinadora de Logística Navideña',
     prefix: 'victoria',
-    baseScale: 0.62,
+    baseScale: 0.56,
+    feetY: 170,
     offsets: {
-      headY: -98,
-      torsoY: -10,
-      legsY: 66,
-      leftArmX: -48,
-      rightArmX: 48,
-      armY: -30,
+      headY: -22,
+      torsoY: 14,
+      legsY: 170,
+      leftArmX: -38,
+      rightArmX: 38,
+      armY: -20,
+    },
+    gestures: {
+      salute: {
+        x: -34,
+        y: -24,
+        originX: 0.8,
+        originY: 0.84,
+        inFrontOfTorso: true,
+        replacesSide: 'left',
+      },
+      thumbsup: {
+        x: 32,
+        y: -10,
+        originX: 0.16,
+        originY: 0.26,
+        inFrontOfTorso: false,
+        replacesSide: 'right',
+      },
+      tablet: {
+        x: 36,
+        y: -14,
+        originX: 0.22,
+        originY: 0.2,
+        inFrontOfTorso: true,
+        replacesSide: 'right',
+      },
     },
   },
+
   bravo: {
     id: 'bravo',
-    displayName: 'Teniente Bravo',
+    displayName: 'Sargento Bravo',
     rank: 'Jefe de Convoy y Seguridad Invernal',
     prefix: 'bravo',
-    baseScale: 0.62,
+    baseScale: 0.56,
+    feetY: 170,
     offsets: {
-      headY: -108,
-      torsoY: -8,
-      legsY: 72,
-      leftArmX: -56,
-      rightArmX: 56,
-      armY: -32,
+      headY: -19,
+      torsoY: 20,
+      legsY: 170,
+      leftArmX: -48,
+      rightArmX: 48,
+      armY: -16,
+    },
+    gestures: {
+      salute: {
+        x: -44,
+        y: -22,
+        originX: 0.8,
+        originY: 0.85,
+        inFrontOfTorso: true,
+        replacesSide: 'left',
+      },
+      thumbsup: {
+        x: 40,
+        y: -6,
+        originX: 0.16,
+        originY: 0.24,
+        inFrontOfTorso: false,
+        replacesSide: 'right',
+      },
+      tablet: {
+        x: 46,
+        y: -14,
+        originX: 0.78,
+        originY: 0.2,
+        inFrontOfTorso: true,
+        replacesSide: 'right',
+      },
     },
   },
+
   santa: {
     id: 'santa',
     displayName: 'Comandante Santa',
     rank: 'Mando Supremo del Polo Norte',
     prefix: 'santa',
-    baseScale: 0.6,
+    baseScale: 0.56,
+    feetY: 170,
     offsets: {
-      headY: -116,
-      torsoY: -6,
-      legsY: 78,
-      leftArmX: -66,
-      rightArmX: 66,
-      armY: -28,
+      headY: -22,
+      torsoY: 18,
+      legsY: 170,
+      leftArmX: -62,
+      rightArmX: 62,
+      armY: -16,
+    },
+    gestures: {
+      salute: {
+        x: -54,
+        y: -22,
+        originX: 0.8,
+        originY: 0.84,
+        inFrontOfTorso: true,
+        replacesSide: 'left',
+      },
+      thumbsup: {
+        x: 52,
+        y: -8,
+        originX: 0.16,
+        originY: 0.26,
+        inFrontOfTorso: false,
+        replacesSide: 'right',
+      },
+      tablet: {
+        x: 54,
+        y: -14,
+        originX: 0.78,
+        originY: 0.2,
+        inFrontOfTorso: true,
+        replacesSide: 'right',
+      },
     },
   },
 };

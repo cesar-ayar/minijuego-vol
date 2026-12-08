@@ -1,4 +1,4 @@
-// Entidad modular TacticalCharacter (Teniente Victoria, Bravo y Santa) en Phaser 4
+// Entidad TacticalCharacter unificada: vistas estáticas (V_Bravo_Victoria) + rig modular + movimiento
 
 import Phaser from 'phaser';
 import { CHARACTER_SPECS, type CharacterSpec } from '@/config/characters';
@@ -10,18 +10,26 @@ import {
   type CharacterId,
 } from '@/types/game';
 
-/** Opciones de creación para un personaje táctico modular. */
+/** Modo visual del cuerpo: automático (estático al estar libre/caminando, modular en gestos), solo estático o solo modular. */
+export type CharacterVisualMode = 'auto' | 'static' | 'modular';
+
+/** Opciones de creación para un personaje táctico. */
 export interface TacticalCharacterOptions {
   characterId: CharacterId;
   facing?: CharacterFacing;
   gesture?: CharacterGesture;
   sitting?: boolean;
   expression?: CharacterExpression;
+  visualMode?: CharacterVisualMode;
+  moveSpeed?: number;
 }
 
 /**
- * Rig modular por piezas para Teniente Victoria, Teniente Bravo y Comandante Santa.
- * Separa piernas, torso con chaleco táctico, brazos articulados y cabeza direccionable.
+ * Personaje táctico con cuerpo unificado sin separaciones.
+ * Combina las imágenes estáticas completas de `V_Bravo_Victoria` / `V_Santa`
+ * (para poses en pie y caminata) con el rig modular calibrado al píxel para
+ * gestos articulados (`salute`, `thumbsup`, `tablet`, `aim`, `drive`),
+ * además de desplazamiento libre o patrullaje animado.
  */
 export class TacticalCharacter extends Phaser.GameObjects.Container {
   private spec: CharacterSpec;
@@ -29,13 +37,29 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
   private gesture: CharacterGesture;
   private sitting: boolean;
   private expression: CharacterExpression;
-  private animClock = 0;
+  private visualMode: CharacterVisualMode;
 
+  // Estado de animación y movimiento
+  private animClock = 0;
+  private walkPhase = 0;
+  private moveSpeed: number;
+  private moveTarget: Phaser.Math.Vector2 | null = null;
+  private isMoving = false;
+  private patrolActive = false;
+  private patrolBounds = { minX: 140, maxX: 1140 };
+  private patrolDirection: -1 | 1 = -1;
+  private patrolPauseSec = 0;
+
+  // Capas visuales
   private shadow!: Phaser.GameObjects.Ellipse;
+  private bodyPivot!: Phaser.GameObjects.Container;
+  private staticBodySprite!: Phaser.GameObjects.Image;
+  private modularGroup!: Phaser.GameObjects.Container;
   private legsSprite!: Phaser.GameObjects.Image;
-  private torsoSprite!: Phaser.GameObjects.Image;
   private leftArmSprite!: Phaser.GameObjects.Image;
   private rightArmSprite!: Phaser.GameObjects.Image;
+  private torsoSprite!: Phaser.GameObjects.Image;
+  private frontArmSprite!: Phaser.GameObjects.Image;
   private headContainer!: Phaser.GameObjects.Container;
   private headSprite!: Phaser.GameObjects.Image;
   private expressionBadge!: Phaser.GameObjects.Text;
@@ -53,51 +77,77 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
     this.gesture = options.gesture ?? 'idle';
     this.sitting = options.sitting ?? false;
     this.expression = options.expression ?? 'neutral';
+    this.visualMode = options.visualMode ?? 'auto';
+    this.moveSpeed = options.moveSpeed ?? 145;
 
     this.buildCharacter();
     this.setScale(this.spec.baseScale);
     scene.add.existing(this);
   }
 
-  /** Ensambla el esqueleto modular desde `atlas_entities`. */
+  /** Ensambla la capa estática (V_Bravo_Victoria) y el rig modular unido en un solo cuerpo. */
   private buildCharacter(): void {
     const atlas = ATLAS_KEYS.ENTITIES;
     const p = this.spec.prefix;
-    const { offsets } = this.spec;
+    const { offsets, feetY } = this.spec;
 
-    this.shadow = this.scene.add.ellipse(0, offsets.legsY + 108, 128, 28, 0x060b14, 0.34);
+    // Sombra fija en el suelo bajo las botas
+    this.shadow = this.scene.add.ellipse(0, feetY + 2, 140, 28, 0x060b14, 0.34);
 
-    // Piernas (de pie o sentado para cabina/torreta)
+    // Pivote corporal anclado a los pies para respiración, caminata y balanceo natural
+    this.bodyPivot = this.scene.add.container(0, feetY);
+
+    // 1. Sprite estático de cuerpo completo (`V_Bravo_Victoria` / `V_Santa`)
+    this.staticBodySprite = this.scene.add
+      .image(0, 0, atlas, `${p}_full_${this.facing}`)
+      .setOrigin(0.5, 1.0);
+
+    // 2. Rig modular unido (desplazado -feetY porque vive dentro de bodyPivot)
+    this.modularGroup = this.scene.add.container(0, -feetY);
+
     this.legsSprite = this.scene.add
       .image(0, offsets.legsY, atlas, `${p}_legs_stand_${this.facing}`)
-      .setOrigin(0.5, 0.12);
+      .setOrigin(0.5, 1.0);
 
-    // Brazo izquierdo (articulado desde el hombro)
     this.leftArmSprite = this.scene.add
       .image(offsets.leftArmX, offsets.armY, atlas, `${p}_arm_down_l`)
-      .setOrigin(0.5, 0.16);
+      .setOrigin(0.5, 0.08);
 
-    // Torso con chaleco táctico e insignias
+    this.rightArmSprite = this.scene.add
+      .image(offsets.rightArmX, offsets.armY, atlas, `${p}_arm_down_r`)
+      .setOrigin(0.5, 0.08);
+
     this.torsoSprite = this.scene.add
       .image(0, offsets.torsoY, atlas, `${p}_torso_${this.facing}`)
       .setOrigin(0.5, 0.5);
 
-    // Brazo derecho (soporta saludo militar, pulgar arriba, tableta Plan N-III-E, apuntar o conducir)
-    this.rightArmSprite = this.scene.add
-      .image(offsets.rightArmX, offsets.armY, atlas, `${p}_arm_down_r`)
-      .setOrigin(0.5, 0.16);
+    // Capa frontal para brazos que cruzan delante del chaleco (saludo militar o tableta)
+    this.frontArmSprite = this.scene.add
+      .image(offsets.rightArmX, offsets.armY, atlas, `${p}_arm_salute`)
+      .setVisible(false);
 
-    // Cabeza montada sobre pivote cervical para gestos de habla/alerta
+    // Cabeza con pivote cervical exacto sobre el cuello del chaleco (sin hueco)
     this.headContainer = this.scene.add.container(0, offsets.headY);
     this.headSprite = this.scene.add
       .image(0, 0, atlas, `${p}_head_${this.facing}`)
-      .setOrigin(0.5, 0.78);
+      .setOrigin(0.5, 1.0);
 
-    // Indicador expresivo ligero (oculto en estado neutral)
+    this.headContainer.add(this.headSprite);
+
+    this.modularGroup.add([
+      this.legsSprite,
+      this.leftArmSprite,
+      this.rightArmSprite,
+      this.torsoSprite,
+      this.frontArmSprite,
+      this.headContainer,
+    ]);
+
+    // Indicador ligero de expresión sobre la gorra (visible en ambos modos)
     this.expressionBadge = this.scene.add
-      .text(64, -124, '', {
+      .text(68, -326, '', {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: '28px',
+        fontSize: '30px',
         fontStyle: 'bold',
         color: '#ffe37a',
         stroke: '#16202a',
@@ -106,75 +156,98 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
       .setOrigin(0.5)
       .setVisible(false);
 
-    this.headContainer.add([this.headSprite, this.expressionBadge]);
-
-    this.add([
-      this.shadow,
-      this.legsSprite,
-      this.leftArmSprite,
-      this.torsoSprite,
-      this.rightArmSprite,
-      this.headContainer,
-    ]);
+    this.bodyPivot.add([this.staticBodySprite, this.modularGroup, this.expressionBadge]);
+    this.add([this.shadow, this.bodyPivot]);
 
     this.refreshParts();
   }
 
-  /** Actualiza los frames y ángulos de cada pieza según orientación, postura y gesto. */
+  /** Determina si corresponde renderizar el cuerpo estático de `V_Bravo_Victoria` o el rig modular. */
+  private shouldUseStaticBody(): boolean {
+    if (this.visualMode === 'static') return true;
+    if (this.visualMode === 'modular') return false;
+    // En modo 'auto': usa las vistas estáticas de cuerpo completo cuando camina o está en reposo,
+    // y el rig modular unido al ejecutar gestos específicos o sentarse.
+    return !this.sitting && (this.isMoving || this.gesture === 'idle');
+  }
+
+  /** Actualiza visibilidad, frames y articulaciones de cada pieza sin huecos. */
   private refreshParts(): void {
     const p = this.spec.prefix;
-    const { offsets } = this.spec;
-    const legMode = this.sitting ? 'sit' : 'stand';
+    const { offsets, gestures } = this.spec;
+    const useStatic = this.shouldUseStaticBody();
 
-    this.legsSprite.setFrame(`${p}_legs_${legMode}_${this.facing}`);
-    this.torsoSprite.setFrame(`${p}_torso_${this.facing}`);
-    this.headSprite.setFrame(`${p}_head_${this.facing}`);
+    this.staticBodySprite.setVisible(useStatic);
+    this.modularGroup.setVisible(!useStatic);
 
-    // Oculta un brazo en perfiles laterales puros si estorba la silueta
-    const isFrontOrBack = this.facing === 'front' || this.facing === 'back';
-    this.leftArmSprite.setVisible(isFrontOrBack || this.facing === 'right');
+    // Mantiene siempre sincronizada la vista estática de `V_Bravo_Victoria` / `V_Santa`
+    this.staticBodySprite.setFrame(`${p}_full_${this.facing}`);
 
-    // Configura el gesto articulado del brazo derecho
-    this.rightArmSprite.setPosition(offsets.rightArmX, offsets.armY);
-    this.rightArmSprite.setRotation(0);
-    this.leftArmSprite.setRotation(0);
+    if (!useStatic) {
+      const legMode = this.sitting ? 'sit' : 'stand';
+      this.legsSprite.setFrame(`${p}_legs_${legMode}_${this.facing}`);
+      this.torsoSprite.setFrame(`${p}_torso_${this.facing}`);
+      this.headSprite.setFrame(`${p}_head_${this.facing}`);
 
-    switch (this.gesture) {
-      case 'salute':
-        this.rightArmSprite.setFrame(`${p}_arm_salute`);
-        this.rightArmSprite.setPosition(offsets.rightArmX + 6, offsets.armY - 26);
-        break;
-      case 'thumbsup':
-        this.rightArmSprite.setFrame(`${p}_arm_thumbsup`);
-        this.rightArmSprite.setPosition(offsets.rightArmX + 18, offsets.armY + 4);
-        break;
-      case 'tablet':
-        this.rightArmSprite.setFrame(`${p}_arm_tablet`);
-        this.rightArmSprite.setPosition(offsets.rightArmX + 8, offsets.armY + 8);
-        break;
-      case 'aim':
-        this.rightArmSprite.setFrame(`${p}_arm_down_r`);
-        this.rightArmSprite.setRotation(-1.25);
-        this.leftArmSprite.setRotation(0.35);
-        break;
-      case 'drive':
-        this.rightArmSprite.setFrame(`${p}_arm_down_r`);
-        this.rightArmSprite.setRotation(-0.85);
-        this.leftArmSprite.setRotation(-0.75);
-        break;
-      default:
-        this.rightArmSprite.setFrame(`${p}_arm_down_r`);
-        break;
+      // Restablece ambos brazos de reposo en sus hombros exactos
+      this.leftArmSprite
+        .setFrame(`${p}_arm_down_l`)
+        .setOrigin(0.5, 0.08)
+        .setPosition(offsets.leftArmX, offsets.armY)
+        .setRotation(0)
+        .setVisible(this.facing === 'front' || this.facing === 'back' || this.facing === 'right');
+
+      this.rightArmSprite
+        .setFrame(`${p}_arm_down_r`)
+        .setOrigin(0.5, 0.08)
+        .setPosition(offsets.rightArmX, offsets.armY)
+        .setRotation(0)
+        .setVisible(this.facing === 'front' || this.facing === 'back' || this.facing === 'left');
+
+      this.frontArmSprite.setVisible(false).setRotation(0);
+
+      // Aplica gesto articulado en el hombro correspondiente
+      if (this.gesture === 'salute' || this.gesture === 'thumbsup' || this.gesture === 'tablet') {
+        const g = gestures[this.gesture];
+        const frame = `${p}_arm_${this.gesture}`;
+        if (g.replacesSide === 'left') {
+          this.leftArmSprite.setVisible(false);
+        } else {
+          this.rightArmSprite.setVisible(false);
+        }
+
+        if (g.inFrontOfTorso) {
+          this.frontArmSprite
+            .setFrame(frame)
+            .setOrigin(g.originX, g.originY)
+            .setPosition(g.x, g.y)
+            .setVisible(true);
+        } else {
+          const targetArm = g.replacesSide === 'left' ? this.leftArmSprite : this.rightArmSprite;
+          targetArm
+            .setFrame(frame)
+            .setOrigin(g.originX, g.originY)
+            .setPosition(g.x, g.y)
+            .setVisible(true);
+        }
+      } else if (this.gesture === 'aim') {
+        this.rightArmSprite.setOrigin(0.5, 0.14).setPosition(offsets.rightArmX - 2, offsets.armY + 4);
+        this.rightArmSprite.setRotation(-1.12);
+      } else if (this.gesture === 'drive') {
+        this.rightArmSprite.setRotation(-0.82);
+        this.leftArmSprite.setRotation(-0.72);
+      }
     }
 
     this.applyExpressionVisual();
   }
 
-  /** Aplica respuesta visual de cabeza según la expresión seleccionada. */
+  /** Aplica respuesta visual expresiva manteniendo el cuerpo unido. */
   private applyExpressionVisual(): void {
     this.scene.tweens.killTweensOf(this.headContainer);
     this.headContainer.setScale(1);
     this.headContainer.setAngle(0);
+    this.headContainer.setY(this.spec.offsets.headY);
 
     if (this.expression === 'neutral') {
       this.expressionBadge.setVisible(false);
@@ -185,18 +258,18 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
       this.expressionBadge.setText('!').setColor('#ff6a5b').setVisible(true);
       this.scene.tweens.add({
         targets: this.headContainer,
-        angle: { from: -4, to: 4 },
-        duration: 180,
+        angle: { from: -3, to: 3 },
+        duration: 170,
         yoyo: true,
         repeat: 2,
       });
     } else if (this.expression === 'happy') {
       this.expressionBadge.setText('★').setColor('#ffe169').setVisible(true);
       this.scene.tweens.add({
-        targets: this.headContainer,
-        scaleY: 1.06,
-        scaleX: 0.96,
-        duration: 240,
+        targets: this.bodyPivot,
+        scaleY: 1.03,
+        scaleX: 0.98,
+        duration: 210,
         yoyo: true,
         repeat: 1,
       });
@@ -204,18 +277,35 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
       this.expressionBadge.setText('...').setColor('#8ce6ff').setVisible(true);
       this.scene.tweens.add({
         targets: this.headContainer,
-        y: this.spec.offsets.headY - 5,
-        duration: 190,
+        angle: { from: -2, to: 2 },
+        duration: 220,
         yoyo: true,
         repeat: -1,
       });
     }
   }
 
-  /** Cambia la orientación del personaje. */
+  /** Cambia el modo visual entre automático (`V_Bravo_Victoria` + gestos), solo estático o solo modular. */
+  public setVisualMode(mode: CharacterVisualMode): void {
+    this.visualMode = mode;
+    this.refreshParts();
+  }
+
+  /** Retorna el modo visual activo. */
+  public getVisualMode(): CharacterVisualMode {
+    return this.visualMode;
+  }
+
+  /** Cambia la orientación del personaje (`front`, `left`, `right`, `back`). */
   public setFacing(facing: CharacterFacing): void {
+    if (this.facing === facing) return;
     this.facing = facing;
     this.refreshParts();
+  }
+
+  /** Retorna la orientación actual. */
+  public getFacing(): CharacterFacing {
+    return this.facing;
   }
 
   /** Cambia el gesto articulado de los brazos. */
@@ -224,29 +314,203 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
     this.refreshParts();
   }
 
+  /** Retorna el gesto actual. */
+  public getGesture(): CharacterGesture {
+    return this.gesture;
+  }
+
   /** Alterna entre postura de pie y sentado. */
   public setSitting(sitting: boolean): void {
     this.sitting = sitting;
     this.refreshParts();
   }
 
-  /** Cambia la expresión reactiva de cabeza. */
+  /** Cambia la expresión reactiva. */
   public setExpression(expression: CharacterExpression): void {
     this.expression = expression;
     this.refreshParts();
   }
 
-  /** Actualiza respiración sutil y balanceo natural de brazos a 60 FPS. */
-  public updateCharacter(_time: number, delta: number): void {
-    this.animClock += delta / 1000;
-    const breath = Math.sin(this.animClock * 2.8);
-    this.torsoSprite.y = this.spec.offsets.torsoY + breath * 1.8;
-    if (this.expression !== 'talk') {
-      this.headContainer.y = this.spec.offsets.headY + breath * 2.2;
+  /** Ordena al personaje caminar suavemente hasta un punto destino `(targetX, targetY)`. */
+  public walkTo(targetX: number, targetY?: number): void {
+    this.patrolActive = false;
+    this.moveTarget = new Phaser.Math.Vector2(targetX, targetY ?? this.y);
+    // Al iniciar desplazamiento regresa a postura de caminata usando las vistas de cuerpo completo
+    if (this.gesture !== 'idle') {
+      this.gesture = 'idle';
     }
-    if (this.gesture === 'idle') {
-      this.leftArmSprite.rotation = breath * 0.04;
-      this.rightArmSprite.rotation = -breath * 0.04;
+    this.isMoving = true;
+    this.refreshParts();
+  }
+
+  /** Detiene cualquier desplazamiento activo y orienta al personaje al frente. */
+  public stopMoving(faceFront = true): void {
+    this.moveTarget = null;
+    this.patrolActive = false;
+    if (this.isMoving) {
+      this.isMoving = false;
+      if (faceFront) {
+        this.facing = 'front';
+      }
+      this.bodyPivot.setPosition(0, this.spec.feetY);
+      this.bodyPivot.setRotation(0);
+      this.bodyPivot.setScale(1, 1);
+      this.refreshParts();
+    }
+  }
+
+  /** Activa o desactiva una ronda automática de patrullaje caminando entre `minX` y `maxX`. */
+  public setPatrol(enabled: boolean, minX = 180, maxX = 1100): void {
+    this.patrolActive = enabled;
+    this.patrolBounds = { minX, maxX };
+    this.moveTarget = null;
+    this.patrolPauseSec = 0;
+
+    if (enabled) {
+      this.patrolDirection = this.x > (minX + maxX) * 0.5 ? -1 : 1;
+      this.gesture = 'idle';
+      this.isMoving = true;
+      this.facing = this.patrolDirection > 0 ? 'right' : 'left';
+      this.refreshParts();
+    } else {
+      this.stopMoving(true);
+    }
+  }
+
+  /** Indica si la patrulla automática está activa. */
+  public isPatrolling(): boolean {
+    return this.patrolActive;
+  }
+
+  /** Aplica movimiento manual directo (por ejemplo, teclado `J/L` o flechas) respetando límites. */
+  public stepManualMove(
+    dirX: number,
+    dirY: number,
+    delta: number,
+    bounds: { minX: number; maxX: number; minY: number; maxY: number }
+  ): void {
+    const dt = delta / 1000;
+    if (dirX === 0 && dirY === 0) return;
+
+    this.patrolActive = false;
+    this.moveTarget = null;
+    const len = Math.hypot(dirX, dirY) || 1;
+    this.x = Phaser.Math.Clamp(this.x + (dirX / len) * this.moveSpeed * dt, bounds.minX, bounds.maxX);
+    this.y = Phaser.Math.Clamp(this.y + (dirY / len) * (this.moveSpeed * 0.55) * dt, bounds.minY, bounds.maxY);
+
+    if (dirX < -0.1) {
+      this.facing = 'left';
+    } else if (dirX > 0.1) {
+      this.facing = 'right';
+    } else if (dirY < -0.1) {
+      this.facing = 'back';
+    } else {
+      this.facing = 'front';
+    }
+
+    if (!this.isMoving) {
+      this.isMoving = true;
+      this.gesture = 'idle';
+    }
+    this.refreshParts();
+  }
+
+  /** Indica si el personaje se encuentra caminando en este instante. */
+  public getIsMoving(): boolean {
+    return this.isMoving;
+  }
+
+  /** Actualiza desplazamiento, patrullaje, animación de paso y respiración sutil a 60 FPS. */
+  public updateCharacter(_time: number, delta: number): void {
+    const dt = delta / 1000;
+    this.animClock += dt;
+
+    // 1. Movimiento hacia destino puntual (`moveTo`)
+    if (this.moveTarget) {
+      const dx = this.moveTarget.x - this.x;
+      const dy = this.moveTarget.y - this.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist <= 6) {
+        this.x = this.moveTarget.x;
+        this.y = this.moveTarget.y;
+        this.moveTarget = null;
+        this.isMoving = false;
+        this.facing = 'front';
+        this.refreshParts();
+      } else {
+        const step = Math.min(dist, this.moveSpeed * dt);
+        this.x += (dx / dist) * step;
+        this.y += (dy / dist) * step;
+        const desiredFacing: CharacterFacing =
+          Math.abs(dx) >= Math.abs(dy)
+            ? dx < 0
+              ? 'left'
+              : 'right'
+            : dy < 0
+              ? 'back'
+              : 'front';
+        if (this.facing !== desiredFacing) {
+          this.facing = desiredFacing;
+          this.refreshParts();
+        }
+        this.isMoving = true;
+      }
+    } else if (this.patrolActive) {
+      // 2. Ronda automática de patrullaje en el patio
+      if (this.patrolPauseSec > 0) {
+        this.patrolPauseSec -= dt;
+        if (this.patrolPauseSec <= 0) {
+          this.gesture = 'idle';
+          this.isMoving = true;
+          this.facing = this.patrolDirection > 0 ? 'right' : 'left';
+          this.refreshParts();
+        }
+      } else {
+        this.x += this.patrolDirection * (this.moveSpeed * 0.78) * dt;
+        this.isMoving = true;
+        if (this.x <= this.patrolBounds.minX) {
+          this.x = this.patrolBounds.minX;
+          this.patrolDirection = 1;
+          this.patrolPauseSec = 1.6;
+          this.isMoving = false;
+          this.facing = 'front';
+          this.gesture = 'salute';
+          this.refreshParts();
+        } else if (this.x >= this.patrolBounds.maxX) {
+          this.x = this.patrolBounds.maxX;
+          this.patrolDirection = -1;
+          this.patrolPauseSec = 1.6;
+          this.isMoving = false;
+          this.facing = 'front';
+          this.gesture = 'thumbsup';
+          this.refreshParts();
+        }
+      }
+    }
+
+    // 3. Animación física de caminata (paso vivo) o respiración unificada sin separar piezas
+    if (this.isMoving) {
+      this.walkPhase += dt * 11.5;
+      const bounce = Math.abs(Math.sin(this.walkPhase)) * 9;
+      const tilt = Math.sin(this.walkPhase) * 0.045;
+      const squash = 1 + Math.cos(this.walkPhase * 2) * 0.025;
+
+      this.bodyPivot.setPosition(0, this.spec.feetY - bounce);
+      this.bodyPivot.setRotation(tilt);
+      this.bodyPivot.setScale(2 - squash, squash);
+      this.shadow.setScale(1 - bounce * 0.012, 1);
+    } else {
+      const breath = Math.sin(this.animClock * 2.6);
+      this.bodyPivot.setPosition(0, this.spec.feetY);
+      this.bodyPivot.setRotation(0);
+      this.bodyPivot.setScale(1 - breath * 0.006, 1 + breath * 0.012);
+      this.shadow.setScale(1, 1);
+
+      if (this.gesture === 'idle' && !this.shouldUseStaticBody()) {
+        this.leftArmSprite.rotation = breath * 0.03;
+        this.rightArmSprite.rotation = -breath * 0.03;
+      }
     }
   }
 }
