@@ -1,0 +1,3543 @@
+{
+  "frames": {
+    "ocelot_view_rear": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 205,
+        "h": 284
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 205,
+        "h": 284
+      },
+      "sourceSize": {
+        "w": 207,
+        "h": 286
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "ocelot_view_front": {
+      "frame": {
+        "x": 215,
+        "y": 4,
+        "w": 205,
+        "h": 283
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 205,
+        "h": 283
+      },
+      "sourceSize": {
+        "w": 207,
+        "h": 285
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "ocelot_view_left": {
+      "frame": {
+        "x": 426,
+        "y": 4,
+        "w": 396,
+        "h": 254
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 396,
+        "h": 254
+      },
+      "sourceSize": {
+        "w": 398,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "ocelot_view_right": {
+      "frame": {
+        "x": 828,
+        "y": 4,
+        "w": 396,
+        "h": 254
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 396,
+        "h": 254
+      },
+      "sourceSize": {
+        "w": 398,
+        "h": 256
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "humvee_view_front": {
+      "frame": {
+        "x": 1230,
+        "y": 4,
+        "w": 213,
+        "h": 227
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 213,
+        "h": 227
+      },
+      "sourceSize": {
+        "w": 215,
+        "h": 229
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "humvee_view_right": {
+      "frame": {
+        "x": 1449,
+        "y": 4,
+        "w": 391,
+        "h": 222
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 391,
+        "h": 222
+      },
+      "sourceSize": {
+        "w": 393,
+        "h": 224
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "humvee_view_left": {
+      "frame": {
+        "x": 4,
+        "y": 294,
+        "w": 386,
+        "h": 222
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 386,
+        "h": 222
+      },
+      "sourceSize": {
+        "w": 388,
+        "h": 224
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "humvee_view_rear": {
+      "frame": {
+        "x": 396,
+        "y": 294,
+        "w": 193,
+        "h": 222
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 193,
+        "h": 222
+      },
+      "sourceSize": {
+        "w": 195,
+        "h": 224
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "cheyenne_view_rear": {
+      "frame": {
+        "x": 595,
+        "y": 294,
+        "w": 186,
+        "h": 217
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 186,
+        "h": 217
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 219
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "cheyenne_view_front": {
+      "frame": {
+        "x": 787,
+        "y": 294,
+        "w": 189,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 189,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 191,
+        "h": 218
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "cheyenne_view_right": {
+      "frame": {
+        "x": 982,
+        "y": 294,
+        "w": 401,
+        "h": 204
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 401,
+        "h": 204
+      },
+      "sourceSize": {
+        "w": 403,
+        "h": 206
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "cheyenne_view_left": {
+      "frame": {
+        "x": 1389,
+        "y": 294,
+        "w": 403,
+        "h": 195
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 403,
+        "h": 195
+      },
+      "sourceSize": {
+        "w": 404,
+        "h": 197
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "santa_head_front": {
+      "frame": {
+        "x": 1798,
+        "y": 294,
+        "w": 112,
+        "h": 157
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 112,
+        "h": 157
+      },
+      "sourceSize": {
+        "w": 114,
+        "h": 159
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "santa_head_right": {
+      "frame": {
+        "x": 4,
+        "y": 522,
+        "w": 133,
+        "h": 155
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 133,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 135,
+        "h": 156
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "santa_head_left": {
+      "frame": {
+        "x": 143,
+        "y": 522,
+        "w": 133,
+        "h": 154
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 133,
+        "h": 154
+      },
+      "sourceSize": {
+        "w": 135,
+        "h": 155
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "bravo_head_front": {
+      "frame": {
+        "x": 282,
+        "y": 522,
+        "w": 113,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 113,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 114,
+        "h": 152
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "santa_head_back": {
+      "frame": {
+        "x": 401,
+        "y": 522,
+        "w": 110,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 110,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 153
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "santa_torso_back": {
+      "frame": {
+        "x": 517,
+        "y": 522,
+        "w": 169,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 169,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 171,
+        "h": 151
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bravo_head_back": {
+      "frame": {
+        "x": 692,
+        "y": 522,
+        "w": 112,
+        "h": 148
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 112,
+        "h": 148
+      },
+      "sourceSize": {
+        "w": 113,
+        "h": 150
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "bravo_head_right": {
+      "frame": {
+        "x": 810,
+        "y": 522,
+        "w": 134,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 134,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 149
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "bravo_head_left": {
+      "frame": {
+        "x": 950,
+        "y": 522,
+        "w": 133,
+        "h": 147
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 133,
+        "h": 147
+      },
+      "sourceSize": {
+        "w": 135,
+        "h": 149
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "santa_torso_front": {
+      "frame": {
+        "x": 1089,
+        "y": 522,
+        "w": 171,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 171,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 173,
+        "h": 134
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_head_front": {
+      "frame": {
+        "x": 1266,
+        "y": 522,
+        "w": 110,
+        "h": 132
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 110,
+        "h": 132
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 133
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "victoria_head_right": {
+      "frame": {
+        "x": 1382,
+        "y": 522,
+        "w": 147,
+        "h": 131
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 147,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 149,
+        "h": 132
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "humvee_view_top": {
+      "frame": {
+        "x": 1535,
+        "y": 522,
+        "w": 226,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 226,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 228,
+        "h": 132
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_head_left": {
+      "frame": {
+        "x": 1767,
+        "y": 522,
+        "w": 147,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 147,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 149,
+        "h": 132
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "victoria_head_back": {
+      "frame": {
+        "x": 1920,
+        "y": 522,
+        "w": 109,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 109,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 110,
+        "h": 132
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.85
+      }
+    },
+    "bravo_arm_down_l": {
+      "frame": {
+        "x": 4,
+        "y": 683,
+        "w": 42,
+        "h": 127
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 42,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 129
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "bravo_arm_down_r": {
+      "frame": {
+        "x": 52,
+        "y": 683,
+        "w": 42,
+        "h": 127
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 42,
+        "h": 127
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 129
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "santa_torso_right": {
+      "frame": {
+        "x": 100,
+        "y": 683,
+        "w": 101,
+        "h": 126
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 101,
+        "h": 126
+      },
+      "sourceSize": {
+        "w": 103,
+        "h": 128
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "santa_torso_left": {
+      "frame": {
+        "x": 207,
+        "y": 683,
+        "w": 102,
+        "h": 125
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 102,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 103,
+        "h": 127
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_legs_stand_right": {
+      "frame": {
+        "x": 315,
+        "y": 683,
+        "w": 67,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 67,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 125
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "victoria_legs_stand_left": {
+      "frame": {
+        "x": 388,
+        "y": 683,
+        "w": 67,
+        "h": 123
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 67,
+        "h": 123
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 125
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "victoria_legs_sit_left": {
+      "frame": {
+        "x": 461,
+        "y": 683,
+        "w": 133,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 133,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 135,
+        "h": 121
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "victoria_legs_sit_right": {
+      "frame": {
+        "x": 600,
+        "y": 683,
+        "w": 132,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 132,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 134,
+        "h": 121
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "ocelot_view_top": {
+      "frame": {
+        "x": 738,
+        "y": 683,
+        "w": 244,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 244,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 245,
+        "h": 118
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_legs_sit_front": {
+      "frame": {
+        "x": 988,
+        "y": 683,
+        "w": 101,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 101,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 120
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "santa_arm_down_r": {
+      "frame": {
+        "x": 1095,
+        "y": 683,
+        "w": 49,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 49,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 51,
+        "h": 120
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "victoria_arm_down_l": {
+      "frame": {
+        "x": 1150,
+        "y": 683,
+        "w": 40,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 40,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 42,
+        "h": 120
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "cheyenne_chassis_top": {
+      "frame": {
+        "x": 1196,
+        "y": 683,
+        "w": 275,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 275,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 277,
+        "h": 119
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "santa_arm_down_l": {
+      "frame": {
+        "x": 1477,
+        "y": 683,
+        "w": 46,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 46,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 47,
+        "h": 118
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "victoria_arm_down_r": {
+      "frame": {
+        "x": 1529,
+        "y": 683,
+        "w": 43,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 43,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 45,
+        "h": 119
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "victoria_legs_stand_back": {
+      "frame": {
+        "x": 1578,
+        "y": 683,
+        "w": 105,
+        "h": 115
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 105,
+        "h": 115
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 117
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "victoria_legs_stand_front": {
+      "frame": {
+        "x": 1689,
+        "y": 683,
+        "w": 108,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 108,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 110,
+        "h": 116
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "humvee_chassis_side": {
+      "frame": {
+        "x": 4,
+        "y": 816,
+        "w": 288,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 288,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 290,
+        "h": 114
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "bravo_torso_front": {
+      "frame": {
+        "x": 298,
+        "y": 816,
+        "w": 105,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 105,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 114
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_legs_sit_back": {
+      "frame": {
+        "x": 409,
+        "y": 816,
+        "w": 98,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 98,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 113
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "humvee_chassis_rear": {
+      "frame": {
+        "x": 513,
+        "y": 816,
+        "w": 131,
+        "h": 111
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 131,
+        "h": 111
+      },
+      "sourceSize": {
+        "w": 132,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "bravo_torso_back": {
+      "frame": {
+        "x": 650,
+        "y": 816,
+        "w": 106,
+        "h": 111
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 106,
+        "h": 111
+      },
+      "sourceSize": {
+        "w": 107,
+        "h": 113
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "fx_headlight_beam": {
+      "frame": {
+        "x": 762,
+        "y": 816,
+        "w": 240,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 110
+      },
+      "pivot": {
+        "x": 0.04,
+        "y": 0.5
+      }
+    },
+    "bravo_legs_stand_front": {
+      "frame": {
+        "x": 1008,
+        "y": 816,
+        "w": 110,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 110,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 111,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "bravo_torso_right": {
+      "frame": {
+        "x": 1124,
+        "y": 816,
+        "w": 90,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 90,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 91,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bravo_torso_left": {
+      "frame": {
+        "x": 1220,
+        "y": 816,
+        "w": 90,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 90,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 92,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bravo_legs_stand_right": {
+      "frame": {
+        "x": 1316,
+        "y": 816,
+        "w": 66,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 66,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "bravo_legs_stand_left": {
+      "frame": {
+        "x": 1388,
+        "y": 816,
+        "w": 66,
+        "h": 110
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 66,
+        "h": 110
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "bravo_legs_stand_back": {
+      "frame": {
+        "x": 1460,
+        "y": 816,
+        "w": 104,
+        "h": 108
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 104,
+        "h": 108
+      },
+      "sourceSize": {
+        "w": 106,
+        "h": 110
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "cheyenne_view_top": {
+      "frame": {
+        "x": 1570,
+        "y": 816,
+        "w": 252,
+        "h": 105
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 252,
+        "h": 105
+      },
+      "sourceSize": {
+        "w": 254,
+        "h": 107
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_torso_left": {
+      "frame": {
+        "x": 1828,
+        "y": 816,
+        "w": 68,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 68,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 106
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_torso_right": {
+      "frame": {
+        "x": 1902,
+        "y": 816,
+        "w": 68,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 68,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 105
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "santa_legs_stand_front": {
+      "frame": {
+        "x": 4,
+        "y": 934,
+        "w": 107,
+        "h": 102
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 107,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 108,
+        "h": 102
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "victoria_torso_back": {
+      "frame": {
+        "x": 117,
+        "y": 934,
+        "w": 80,
+        "h": 102
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 80,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 82,
+        "h": 104
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "santa_legs_stand_left": {
+      "frame": {
+        "x": 203,
+        "y": 934,
+        "w": 67,
+        "h": 102
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 67,
+        "h": 102
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 103
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "ocelot_chassis_top": {
+      "frame": {
+        "x": 276,
+        "y": 934,
+        "w": 267,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 267,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 269,
+        "h": 102
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "santa_legs_stand_back": {
+      "frame": {
+        "x": 549,
+        "y": 934,
+        "w": 103,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 103,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 102
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "victoria_torso_front": {
+      "frame": {
+        "x": 658,
+        "y": 934,
+        "w": 81,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 81,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 83,
+        "h": 103
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "santa_legs_stand_right": {
+      "frame": {
+        "x": 745,
+        "y": 934,
+        "w": 67,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 67,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 103
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.1
+      }
+    },
+    "ocelot_chassis_side": {
+      "frame": {
+        "x": 818,
+        "y": 934,
+        "w": 275,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 275,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 277,
+        "h": 101
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "ocelot_chassis_rear": {
+      "frame": {
+        "x": 1099,
+        "y": 934,
+        "w": 128,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 128,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 130,
+        "h": 101
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "bravo_legs_sit_right": {
+      "frame": {
+        "x": 1233,
+        "y": 934,
+        "w": 117,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 117,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 119,
+        "h": 102
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "bravo_legs_sit_left": {
+      "frame": {
+        "x": 1356,
+        "y": 934,
+        "w": 117,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 117,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 119,
+        "h": 102
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "bravo_legs_sit_front": {
+      "frame": {
+        "x": 1479,
+        "y": 934,
+        "w": 113,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 113,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 114,
+        "h": 102
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "ocelot_chassis_front": {
+      "frame": {
+        "x": 1598,
+        "y": 934,
+        "w": 123,
+        "h": 99
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 123,
+        "h": 99
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 100
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "cheyenne_chassis_rear": {
+      "frame": {
+        "x": 1727,
+        "y": 934,
+        "w": 137,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 137,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 139,
+        "h": 99
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "bravo_legs_sit_back": {
+      "frame": {
+        "x": 1870,
+        "y": 934,
+        "w": 100,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 100,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 98
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "cheyenne_chassis_side": {
+      "frame": {
+        "x": 4,
+        "y": 1042,
+        "w": 350,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 350,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 352,
+        "h": 98
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "humvee_chassis_front": {
+      "frame": {
+        "x": 360,
+        "y": 1042,
+        "w": 155,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 155,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 156,
+        "h": 98
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "fx_strobe_red": {
+      "frame": {
+        "x": 521,
+        "y": 1042,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "fx_strobe_blue": {
+      "frame": {
+        "x": 623,
+        "y": 1042,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_arm_tablet": {
+      "frame": {
+        "x": 725,
+        "y": 1042,
+        "w": 89,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 89,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 91,
+        "h": 98
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "santa_legs_sit_right": {
+      "frame": {
+        "x": 820,
+        "y": 1042,
+        "w": 130,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 130,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 132,
+        "h": 97
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "santa_legs_sit_left": {
+      "frame": {
+        "x": 956,
+        "y": 1042,
+        "w": 130,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 130,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 132,
+        "h": 97
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "santa_legs_sit_front": {
+      "frame": {
+        "x": 1092,
+        "y": 1042,
+        "w": 110,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 110,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 97
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "cheyenne_chassis_front": {
+      "frame": {
+        "x": 1208,
+        "y": 1042,
+        "w": 145,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 145,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 147,
+        "h": 95
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.72
+      }
+    },
+    "humvee_door_front": {
+      "frame": {
+        "x": 1359,
+        "y": 1042,
+        "w": 71,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 71,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 73,
+        "h": 94
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "bravo_arm_salute": {
+      "frame": {
+        "x": 1436,
+        "y": 1042,
+        "w": 80,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 80,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 82,
+        "h": 93
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "humvee_door_rear": {
+      "frame": {
+        "x": 1522,
+        "y": 1042,
+        "w": 76,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 76,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 78,
+        "h": 93
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "santa_arm_salute": {
+      "frame": {
+        "x": 1604,
+        "y": 1042,
+        "w": 74,
+        "h": 89
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 74,
+        "h": 89
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 91
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "victoria_arm_salute": {
+      "frame": {
+        "x": 1684,
+        "y": 1042,
+        "w": 75,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 75,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 90
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "cheyenne_door_front": {
+      "frame": {
+        "x": 1765,
+        "y": 1042,
+        "w": 78,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 78,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 89
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "cheyenne_door_rear": {
+      "frame": {
+        "x": 1849,
+        "y": 1042,
+        "w": 73,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 73,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 75,
+        "h": 89
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "humvee_door_rear_int": {
+      "frame": {
+        "x": 1928,
+        "y": 1042,
+        "w": 69,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 69,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 71,
+        "h": 89
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "humvee_door_front_int": {
+      "frame": {
+        "x": 4,
+        "y": 1144,
+        "w": 62,
+        "h": 86
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 62,
+        "h": 86
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 88
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "santa_legs_sit_back": {
+      "frame": {
+        "x": 72,
+        "y": 1144,
+        "w": 100,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 100,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 102,
+        "h": 87
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.15
+      }
+    },
+    "bravo_arm_tablet": {
+      "frame": {
+        "x": 178,
+        "y": 1144,
+        "w": 93,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 93,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 87
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "cheyenne_door_front_int": {
+      "frame": {
+        "x": 277,
+        "y": 1144,
+        "w": 74,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 74,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 84
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "cheyenne_door_rear_int": {
+      "frame": {
+        "x": 357,
+        "y": 1144,
+        "w": 65,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 65,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 67,
+        "h": 84
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "santa_arm_tablet": {
+      "frame": {
+        "x": 428,
+        "y": 1144,
+        "w": 111,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 111,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 113,
+        "h": 83
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "cheyenne_cage": {
+      "frame": {
+        "x": 545,
+        "y": 1144,
+        "w": 145,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 145,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 147,
+        "h": 82
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_door_front": {
+      "frame": {
+        "x": 696,
+        "y": 1144,
+        "w": 56,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 56,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 58,
+        "h": 79
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "cheyenne_gift_sack": {
+      "frame": {
+        "x": 758,
+        "y": 1144,
+        "w": 89,
+        "h": 76
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 89,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 91,
+        "h": 78
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_turret_side": {
+      "frame": {
+        "x": 853,
+        "y": 1144,
+        "w": 162,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 162,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 164,
+        "h": 77
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_wheel_spare": {
+      "frame": {
+        "x": 1021,
+        "y": 1144,
+        "w": 75,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 75,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 77
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_door_front_int": {
+      "frame": {
+        "x": 1102,
+        "y": 1144,
+        "w": 53,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 53,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 55,
+        "h": 77
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "humvee_wheel_front": {
+      "frame": {
+        "x": 1161,
+        "y": 1144,
+        "w": 36,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 36,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 38,
+        "h": 77
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "victoria_arm_thumbsup": {
+      "frame": {
+        "x": 1203,
+        "y": 1144,
+        "w": 78,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 78,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 80,
+        "h": 76
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "humvee_wheel_chains": {
+      "frame": {
+        "x": 1287,
+        "y": 1144,
+        "w": 76,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 76,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 78,
+        "h": 76
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_wheel_static": {
+      "frame": {
+        "x": 1369,
+        "y": 1144,
+        "w": 76,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 76,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 74
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_wheel_motion": {
+      "frame": {
+        "x": 1451,
+        "y": 1144,
+        "w": 72,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 72,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 76
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_door_rear": {
+      "frame": {
+        "x": 1529,
+        "y": 1144,
+        "w": 59,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 59,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 76
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "ocelot_door_rear_int": {
+      "frame": {
+        "x": 1594,
+        "y": 1144,
+        "w": 58,
+        "h": 74
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 58,
+        "h": 74
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 76
+      },
+      "pivot": {
+        "x": 0.15,
+        "y": 0.5
+      }
+    },
+    "bravo_arm_thumbsup": {
+      "frame": {
+        "x": 1658,
+        "y": 1144,
+        "w": 86,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 86,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 88,
+        "h": 75
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "ocelot_pennant": {
+      "frame": {
+        "x": 1750,
+        "y": 1144,
+        "w": 49,
+        "h": 72
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 49,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 51,
+        "h": 73
+      },
+      "pivot": {
+        "x": 0.25,
+        "y": 0.95
+      }
+    },
+    "santa_arm_thumbsup": {
+      "frame": {
+        "x": 1805,
+        "y": 1144,
+        "w": 108,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 108,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 110,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    },
+    "humvee_gift_sack": {
+      "frame": {
+        "x": 1919,
+        "y": 1144,
+        "w": 58,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 58,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 72
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_wheel_chains": {
+      "frame": {
+        "x": 4,
+        "y": 1236,
+        "w": 72,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 72,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 71
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_wheel_static": {
+      "frame": {
+        "x": 82,
+        "y": 1236,
+        "w": 72,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 72,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 69
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_wheel_front": {
+      "frame": {
+        "x": 160,
+        "y": 1236,
+        "w": 32,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 32,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 71
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_turret_side": {
+      "frame": {
+        "x": 198,
+        "y": 1236,
+        "w": 125,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 125,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 127,
+        "h": 70
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_wheel_motion": {
+      "frame": {
+        "x": 329,
+        "y": 1236,
+        "w": 89,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 89,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 89,
+        "h": 70
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_wreath": {
+      "frame": {
+        "x": 424,
+        "y": 1236,
+        "w": 66,
+        "h": 68
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 66,
+        "h": 68
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 70
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_gift_sack": {
+      "frame": {
+        "x": 496,
+        "y": 1236,
+        "w": 68,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 68,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 69
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_wreath": {
+      "frame": {
+        "x": 570,
+        "y": 1236,
+        "w": 67,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 67,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_snorkel": {
+      "frame": {
+        "x": 643,
+        "y": 1236,
+        "w": 32,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 32,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 34,
+        "h": 69
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "fx_glow_warm": {
+      "frame": {
+        "x": 681,
+        "y": 1236,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "fx_glow_green": {
+      "frame": {
+        "x": 751,
+        "y": 1236,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_snorkel": {
+      "frame": {
+        "x": 821,
+        "y": 1236,
+        "w": 36,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 36,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 37,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_wheel_motion": {
+      "frame": {
+        "x": 863,
+        "y": 1236,
+        "w": 72,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 72,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 72,
+        "h": 65
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_wheel_chains": {
+      "frame": {
+        "x": 941,
+        "y": 1236,
+        "w": 63,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 63,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 65
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_wheel_static": {
+      "frame": {
+        "x": 1010,
+        "y": 1236,
+        "w": 63,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 63,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 63,
+        "h": 63
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_wheel_angle": {
+      "frame": {
+        "x": 1079,
+        "y": 1236,
+        "w": 55,
+        "h": 63
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 55,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 57,
+        "h": 65
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_wreath": {
+      "frame": {
+        "x": 1140,
+        "y": 1236,
+        "w": 63,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 63,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 65,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_wheel_front": {
+      "frame": {
+        "x": 1209,
+        "y": 1236,
+        "w": 30,
+        "h": 62
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 30,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 64
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_tailgate": {
+      "frame": {
+        "x": 1245,
+        "y": 1236,
+        "w": 124,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 124,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 126,
+        "h": 61
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_bumper": {
+      "frame": {
+        "x": 1375,
+        "y": 1236,
+        "w": 137,
+        "h": 59
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 137,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 139,
+        "h": 60
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_bumper": {
+      "frame": {
+        "x": 1518,
+        "y": 1236,
+        "w": 111,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 111,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 113,
+        "h": 53
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_turret_side": {
+      "frame": {
+        "x": 1635,
+        "y": 1236,
+        "w": 108,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 108,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 109,
+        "h": 53
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_turret_front": {
+      "frame": {
+        "x": 1749,
+        "y": 1236,
+        "w": 74,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 74,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 76,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_turret_front": {
+      "frame": {
+        "x": 1829,
+        "y": 1236,
+        "w": 91,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 91,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 50
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "fx_exhaust_puff": {
+      "frame": {
+        "x": 1926,
+        "y": 1236,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_bumper": {
+      "frame": {
+        "x": 4,
+        "y": 1311,
+        "w": 131,
+        "h": 46
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 131,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_tailgate": {
+      "frame": {
+        "x": 141,
+        "y": 1311,
+        "w": 123,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 123,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 125,
+        "h": 45
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "ocelot_xmas_lights": {
+      "frame": {
+        "x": 270,
+        "y": 1311,
+        "w": 117,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 117,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 119,
+        "h": 43
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_tailgate": {
+      "frame": {
+        "x": 393,
+        "y": 1311,
+        "w": 106,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 106,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 108,
+        "h": 42
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "humvee_xmas_lights": {
+      "frame": {
+        "x": 505,
+        "y": 1311,
+        "w": 99,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 99,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 101,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_xmas_lights": {
+      "frame": {
+        "x": 610,
+        "y": 1311,
+        "w": 115,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 115,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 117,
+        "h": 35
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "fx_snowflake": {
+      "frame": {
+        "x": 731,
+        "y": 1311,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cheyenne_police_bar": {
+      "frame": {
+        "x": 769,
+        "y": 1311,
+        "w": 127,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 127,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 129,
+        "h": 25
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.8
+      }
+    }
+  },
+  "meta": {
+    "app": "Plan Navidad-III-E Atlas Builder",
+    "version": "1.0",
+    "image": "atlas_entities.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": "1"
+  }
+}

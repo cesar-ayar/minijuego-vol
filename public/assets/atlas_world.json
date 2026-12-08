@@ -1,0 +1,1455 @@
+{
+  "frames": {
+    "base_watchtower": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 227,
+        "h": 268
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 227,
+        "h": 268
+      },
+      "sourceSize": {
+        "w": 230,
+        "h": 271
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_hq_facade": {
+      "frame": {
+        "x": 237,
+        "y": 4,
+        "w": 804,
+        "h": 261
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 804,
+        "h": 261
+      },
+      "sourceSize": {
+        "w": 807,
+        "h": 264
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_utility_poles": {
+      "frame": {
+        "x": 1047,
+        "y": 4,
+        "w": 410,
+        "h": 222
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 410,
+        "h": 222
+      },
+      "sourceSize": {
+        "w": 412,
+        "h": 225
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_pine_tall": {
+      "frame": {
+        "x": 1463,
+        "y": 4,
+        "w": 144,
+        "h": 211
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 144,
+        "h": 211
+      },
+      "sourceSize": {
+        "w": 147,
+        "h": 214
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "world_road_snow": {
+      "frame": {
+        "x": 4,
+        "y": 278,
+        "w": 512,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 168
+      },
+      "pivot": {
+        "x": 0.0,
+        "y": 0.5
+      }
+    },
+    "road_sign_warn": {
+      "frame": {
+        "x": 522,
+        "y": 278,
+        "w": 65,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 65,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 68,
+        "h": 170
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_sign_yield": {
+      "frame": {
+        "x": 593,
+        "y": 278,
+        "w": 58,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 58,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 61,
+        "h": 170
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_peaks_far": {
+      "frame": {
+        "x": 657,
+        "y": 278,
+        "w": 440,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 440,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 443,
+        "h": 161
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_pine_mid": {
+      "frame": {
+        "x": 1103,
+        "y": 278,
+        "w": 106,
+        "h": 155
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 106,
+        "h": 155
+      },
+      "sourceSize": {
+        "w": 109,
+        "h": 158
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_pines_tall_1": {
+      "frame": {
+        "x": 1215,
+        "y": 278,
+        "w": 145,
+        "h": 150
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 145,
+        "h": 150
+      },
+      "sourceSize": {
+        "w": 148,
+        "h": 153
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_lamp_post_3": {
+      "frame": {
+        "x": 1366,
+        "y": 278,
+        "w": 72,
+        "h": 141
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 72,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 75,
+        "h": 144
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_lamp_post_1": {
+      "frame": {
+        "x": 1444,
+        "y": 278,
+        "w": 71,
+        "h": 141
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 71,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 74,
+        "h": 144
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_gatehouse": {
+      "frame": {
+        "x": 1521,
+        "y": 278,
+        "w": 274,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 274,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 277,
+        "h": 141
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_lamp_post_2": {
+      "frame": {
+        "x": 1801,
+        "y": 278,
+        "w": 66,
+        "h": 140
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 66,
+        "h": 140
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 144
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_pines_tall_2": {
+      "frame": {
+        "x": 1873,
+        "y": 278,
+        "w": 127,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 127,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 130,
+        "h": 139
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_bunting": {
+      "frame": {
+        "x": 4,
+        "y": 452,
+        "w": 294,
+        "h": 133
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 294,
+        "h": 133
+      },
+      "sourceSize": {
+        "w": 297,
+        "h": 136
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_pine_forest": {
+      "frame": {
+        "x": 304,
+        "y": 452,
+        "w": 427,
+        "h": 131
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 427,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 431,
+        "h": 134
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_fire_barrel": {
+      "frame": {
+        "x": 737,
+        "y": 452,
+        "w": 90,
+        "h": 130
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 90,
+        "h": 130
+      },
+      "sourceSize": {
+        "w": 93,
+        "h": 133
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_snowman": {
+      "frame": {
+        "x": 833,
+        "y": 452,
+        "w": 104,
+        "h": 120
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 104,
+        "h": 120
+      },
+      "sourceSize": {
+        "w": 107,
+        "h": 123
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_pines_low": {
+      "frame": {
+        "x": 943,
+        "y": 452,
+        "w": 126,
+        "h": 119
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 126,
+        "h": 119
+      },
+      "sourceSize": {
+        "w": 129,
+        "h": 122
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_mountains_near": {
+      "frame": {
+        "x": 1075,
+        "y": 452,
+        "w": 340,
+        "h": 117
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 340,
+        "h": 117
+      },
+      "sourceSize": {
+        "w": 343,
+        "h": 120
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_sign": {
+      "frame": {
+        "x": 1421,
+        "y": 452,
+        "w": 242,
+        "h": 116
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 242,
+        "h": 116
+      },
+      "sourceSize": {
+        "w": 245,
+        "h": 119
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "world_garage_turntable": {
+      "frame": {
+        "x": 4,
+        "y": 591,
+        "w": 500,
+        "h": 112
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 500,
+        "h": 112
+      },
+      "sourceSize": {
+        "w": 500,
+        "h": 112
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_surface_dirt": {
+      "frame": {
+        "x": 510,
+        "y": 591,
+        "w": 435,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 435,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 438,
+        "h": 107
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "world_moon": {
+      "frame": {
+        "x": 951,
+        "y": 591,
+        "w": 104,
+        "h": 104
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 104,
+        "h": 104
+      },
+      "sourceSize": {
+        "w": 104,
+        "h": 104
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_cloud_bank": {
+      "frame": {
+        "x": 1061,
+        "y": 591,
+        "w": 340,
+        "h": 103
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 340,
+        "h": 103
+      },
+      "sourceSize": {
+        "w": 343,
+        "h": 106
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_ground_parking": {
+      "frame": {
+        "x": 1407,
+        "y": 591,
+        "w": 435,
+        "h": 100
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 435,
+        "h": 100
+      },
+      "sourceSize": {
+        "w": 438,
+        "h": 103
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_sign_trail": {
+      "frame": {
+        "x": 1848,
+        "y": 591,
+        "w": 41,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 41,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 101
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_ground_snow": {
+      "frame": {
+        "x": 4,
+        "y": 709,
+        "w": 435,
+        "h": 97
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 435,
+        "h": 97
+      },
+      "sourceSize": {
+        "w": 438,
+        "h": 100
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_surface_asphalt": {
+      "frame": {
+        "x": 445,
+        "y": 709,
+        "w": 435,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 435,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 438,
+        "h": 99
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_surface_berm": {
+      "frame": {
+        "x": 886,
+        "y": 709,
+        "w": 435,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 435,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 438,
+        "h": 99
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_fence_mesh_1": {
+      "frame": {
+        "x": 1327,
+        "y": 709,
+        "w": 246,
+        "h": 95
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 246,
+        "h": 95
+      },
+      "sourceSize": {
+        "w": 250,
+        "h": 98
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_ground_tiles": {
+      "frame": {
+        "x": 1579,
+        "y": 709,
+        "w": 436,
+        "h": 94
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 436,
+        "h": 94
+      },
+      "sourceSize": {
+        "w": 439,
+        "h": 98
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "base_ground_rails": {
+      "frame": {
+        "x": 4,
+        "y": 812,
+        "w": 435,
+        "h": 93
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 435,
+        "h": 93
+      },
+      "sourceSize": {
+        "w": 438,
+        "h": 96
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_mountain_mist": {
+      "frame": {
+        "x": 445,
+        "y": 812,
+        "w": 431,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 431,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 434,
+        "h": 95
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_barrier": {
+      "frame": {
+        "x": 882,
+        "y": 812,
+        "w": 346,
+        "h": 88
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 346,
+        "h": 88
+      },
+      "sourceSize": {
+        "w": 349,
+        "h": 91
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_fence_wood_1": {
+      "frame": {
+        "x": 1234,
+        "y": 812,
+        "w": 258,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 258,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 261,
+        "h": 90
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_fence_mesh_2": {
+      "frame": {
+        "x": 1498,
+        "y": 812,
+        "w": 246,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 246,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 250,
+        "h": 87
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_drift": {
+      "frame": {
+        "x": 1750,
+        "y": 812,
+        "w": 153,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 153,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 154,
+        "h": 86
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_sign_posts": {
+      "frame": {
+        "x": 4,
+        "y": 911,
+        "w": 147,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 147,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 150,
+        "h": 85
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_fence_wood_2": {
+      "frame": {
+        "x": 157,
+        "y": 911,
+        "w": 257,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 257,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 261,
+        "h": 83
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_rocks": {
+      "frame": {
+        "x": 420,
+        "y": 911,
+        "w": 127,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 2,
+        "w": 127,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 129,
+        "h": 82
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_snow_gust": {
+      "frame": {
+        "x": 553,
+        "y": 911,
+        "w": 101,
+        "h": 79
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 0,
+        "w": 101,
+        "h": 79
+      },
+      "sourceSize": {
+        "w": 105,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_cloud_3": {
+      "frame": {
+        "x": 660,
+        "y": 911,
+        "w": 175,
+        "h": 78
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 2,
+        "w": 175,
+        "h": 78
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_snow_edge_3": {
+      "frame": {
+        "x": 841,
+        "y": 911,
+        "w": 130,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 130,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_edge_1": {
+      "frame": {
+        "x": 977,
+        "y": 911,
+        "w": 131,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 131,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 134,
+        "h": 78
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_edge_2": {
+      "frame": {
+        "x": 1114,
+        "y": 911,
+        "w": 130,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 130,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 133,
+        "h": 78
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_pile": {
+      "frame": {
+        "x": 1250,
+        "y": 911,
+        "w": 147,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 147,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 151,
+        "h": 76
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_cloud_1": {
+      "frame": {
+        "x": 1403,
+        "y": 911,
+        "w": 178,
+        "h": 71
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 178,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 181,
+        "h": 74
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "road_bush_snow": {
+      "frame": {
+        "x": 1587,
+        "y": 911,
+        "w": 88,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 88,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 91,
+        "h": 73
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_mound_1": {
+      "frame": {
+        "x": 1681,
+        "y": 911,
+        "w": 232,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 232,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 233,
+        "h": 69
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_bush_lights": {
+      "frame": {
+        "x": 4,
+        "y": 999,
+        "w": 143,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 143,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 146,
+        "h": 70
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_range_far": {
+      "frame": {
+        "x": 153,
+        "y": 999,
+        "w": 420,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 420,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 424,
+        "h": 69
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "road_snow_mound_2": {
+      "frame": {
+        "x": 579,
+        "y": 999,
+        "w": 187,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 187,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 189,
+        "h": 68
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_mountains_far": {
+      "frame": {
+        "x": 772,
+        "y": 999,
+        "w": 340,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 340,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 343,
+        "h": 58
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1.0
+      }
+    },
+    "base_lights_string_1": {
+      "frame": {
+        "x": 1118,
+        "y": 999,
+        "w": 181,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 181,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 184,
+        "h": 58
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "base_lights_string_2": {
+      "frame": {
+        "x": 1305,
+        "y": 999,
+        "w": 181,
+        "h": 55
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 181,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 184,
+        "h": 58
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "base_garland_2": {
+      "frame": {
+        "x": 1492,
+        "y": 999,
+        "w": 187,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 187,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 190,
+        "h": 45
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "base_garland_1": {
+      "frame": {
+        "x": 1685,
+        "y": 999,
+        "w": 190,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 190,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 193,
+        "h": 37
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "base_cloud_2": {
+      "frame": {
+        "x": 1881,
+        "y": 999,
+        "w": 89,
+        "h": 26
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 89,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 92,
+        "h": 29
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "Plan Navidad-III-E Atlas Builder",
+    "version": "1.0",
+    "image": "atlas_world.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": "1"
+  }
+}
