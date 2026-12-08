@@ -619,6 +619,87 @@ def extract_character_sheet(
     return sprites
 
 
+def extract_character_turnaround_sheet(
+    path: Path,
+    row_prefixes: List[str],
+    scale: float,
+) -> List[ExtractedSprite]:
+    """
+    Extrae las vistas estáticas de cuerpo completo (front, right, left, back) desde
+    hojas `V_Bravo_Victoria.jpg` y `V_Santa.jpg`, eliminando las líneas base grises
+    sin recortar las botas.
+    """
+    if not path.exists():
+        return []
+    im_rgb = Image.open(path).convert("RGB")
+    arr = np.array(im_rgb, dtype=np.int16)
+    bg = sample_background_color(arr)
+    rgba, fg = remove_background_floodfill(im_rgb, delta=FLOOD_DELTA)
+    h, _ = fg.shape
+
+    # Detecta líneas horizontales de suelo (baja saturación, >70% de ancho, <=8px alto)
+    sat = np.max(arr, axis=2) - np.min(arr, axis=2)
+    gray_fg = fg & (sat <= 14)
+    high = gray_fg.mean(axis=1) > 0.70
+    slbl, sn = ndimage.label(high)
+    seps = [
+        int(np.mean(np.where(slbl == i)[0]))
+        for i in range(1, sn + 1)
+        if 1 <= len(np.where(slbl == i)[0]) <= 8
+    ]
+
+    # Limpia la línea gris solo en píxeles de color gris claro (respeta las botas oscuras)
+    fg_clean = fg.copy()
+    rgba_clean = rgba.copy()
+    brightness = arr.mean(axis=2)
+    for r in seps:
+        y0, y1 = max(0, r - 4), min(h, r + 5)
+        is_gray_line = (sat[y0:y1, :] <= 16) & (brightness[y0:y1, :] >= 120)
+        fg_clean[y0:y1, :][is_gray_line] = False
+        rgba_clean[y0:y1, :, 3][is_gray_line] = 0
+
+    lbl, _ = ndimage.label(fg_clean)
+    objs = ndimage.find_objects(lbl)
+    boxes: List[Tuple[int, int, int, int]] = []
+    for idx, sl in enumerate(objs, 1):
+        if sl is None:
+            continue
+        ys, xs = sl
+        area = int((lbl[sl] == idx).sum())
+        if area >= 20000:
+            boxes.append((xs.start, ys.start, xs.stop, ys.stop))
+
+    # Agrupa por fila (cada fila corresponde a un personaje de 4 vistas)
+    boxes.sort(key=lambda b: (b[1] + b[3]) * 0.5)
+    rows: List[List[Tuple[int, int, int, int]]] = []
+    for box in boxes:
+        cy = (box[1] + box[3]) * 0.5
+        if not rows or abs(cy - float(np.mean([(b[1] + b[3]) * 0.5 for b in rows[-1]]))) >= 300:
+            rows.append([box])
+        else:
+            rows[-1].append(box)
+    for r in rows:
+        r.sort(key=lambda b: b[0])
+
+    # Nota: en la hoja V_*, el orden de izquierda a derecha es front, right, left, back
+    view_names = ["full_front", "full_right", "full_left", "full_back"]
+    sprites: List[ExtractedSprite] = []
+    for row_boxes, prefix in zip(rows, row_prefixes):
+        for box, suffix in zip(row_boxes, view_names):
+            sprites.append(
+                crop_trimmed_sprite(
+                    rgba_clean,
+                    box,
+                    f"{prefix}_{suffix}",
+                    target_scale=scale,
+                    bg_color=bg,
+                    punch_holes=True,
+                    pivot=(0.5, 0.92),
+                )
+            )
+    return sprites
+
+
 def build_shared_fx_sprites() -> List[ExtractedSprite]:
     """
     Genera sprites vectoriales limpios de VFX (haces de faros, destellos rojo/azul/cálido,
@@ -1111,6 +1192,23 @@ def build_entities_atlas() -> None:
         sprites.extend(extract_character_sheet(RAW_DIR / "SH_Victoria.jpg", "victoria", 260, char_scale))
         sprites.extend(extract_character_sheet(RAW_DIR / "SH_Bravo.jpg", "bravo", 460, char_scale))
         sprites.extend(extract_character_sheet(RAW_DIR / "SH_Santa.jpg", "santa", 400, char_scale))
+
+        # Vistas estáticas de cuerpo completo (V_Bravo_Victoria.jpg y V_Santa.jpg)
+        full_char_scale = attempt_scale * 0.98
+        sprites.extend(
+            extract_character_turnaround_sheet(
+                RAW_DIR / "V_Bravo_Victoria.jpg",
+                ["bravo", "victoria"],
+                full_char_scale,
+            )
+        )
+        sprites.extend(
+            extract_character_turnaround_sheet(
+                RAW_DIR / "V_Santa.jpg",
+                ["santa"],
+                full_char_scale,
+            )
+        )
 
         # Efectos compartidos
         sprites.extend(build_shared_fx_sprites())
