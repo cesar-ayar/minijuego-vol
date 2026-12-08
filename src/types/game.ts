@@ -1,0 +1,47 @@
+// Definiciones de tipos centrales para Operación Plan Navidad-III-E (Phaser 4 + WebGL2)
+
+/** Identificadores de los vehículos tácticos jugables e inspeccionables. */
+export type VehicleId = 'ocelot' | 'cheyenne' | 'humvee';
+
+/** Vistas disponibles en el Garage Showroom. */
+export type VehicleView = 'front' | 'left' | 'right' | 'rear';
+
+/** Modos de rueda intercambiables en tiempo real. */
+export type WheelMode = 'static' | 'chains' | 'motion';
+
+/** Ciclos climáticos e iluminación ambiental. */
+export type WeatherPhase = 'day' | 'afternoon' | 'night';
+
+/** Identificadores de personajes modulares. */
+export type CharacterId = 'victoria' | 'bravo' | 'santa';
+
+/** Orientaciones disponibles para los personajes modulares. */
+export type CharacterFacing = 'front' | 'left' | 'right' | 'back';
+
+/** Gestos articulados de brazos para los personajes. */
+export type CharacterGesture = 'idle' | 'salute' | 'thumbsup' | 'tablet' | 'aim' | 'drive';
+
+/** Expresiones faciales/reacción de cabeza. */
+export type CharacterExpression = 'neutral' | 'happy' | 'alert' | 'talk';
+
+/** Claves globales de Texture Atlases cargados en BootScene. */
+export const ATLAS_KEYS = {
+  ENTITIES: 'atlas_entities',
+  WORLD: 'atlas_world',
+} as const;
+
+/** Claves de escenas registradas en Phaser 4. */
+export const SCENE_KEYS = {
+  BOOT: 'BootScene',
+  GARAGE_SHOWROOM: 'GarageShowroomScene',
+  PATROL_MISSION: 'PatrolMissionScene',
+} as const;
+
+/** Punto local de anclaje (offset + escala opcional) dentro de un Container. */
+export interface PartAnchor {
+  x: number;
+  y: number;
+  scale?: number;
+  flipX?: boolean;
+  rotation?: number;
+}
