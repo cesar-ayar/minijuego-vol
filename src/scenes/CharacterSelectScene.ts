@@ -13,6 +13,7 @@ import {
   type PlayableCharacterOption,
 } from '@/rules/characterSelection';
 import type { ChristmasLetterData } from '@/rules/christmasLetter';
+import { getMinigameById, selectAutomaticMinigame } from '@/rules/minigameCatalog';
 import {
   resolveSceneWithVehicleGate,
   type VehicleSelectSceneData,
@@ -98,10 +99,19 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.selectedCharacter = normalizePlayableCharacter(this.registry.get('selectedCharacter'));
     this.hoveredCardId = null;
     this.isTransitioning = false;
-    this.targetScene = data?.targetScene ?? SCENE_KEYS.PATROL_MISSION;
-    this.backScene = data?.backScene ?? SCENE_KEYS.LETTER_CREATOR;
-    this.requiresVehicle = data?.requiresVehicle ?? true;
-    this.missionTitle = data?.missionTitle ?? 'Patrulla Invernal';
+
+    const launchSource = this.registry.get('launchSource');
+    const isFromPanel = launchSource === 'minigames_panel';
+    const fallbackMinigame =
+      getMinigameById(this.registry.get('selectedMinigameId')) ?? selectAutomaticMinigame();
+
+    this.targetScene = data?.targetScene ?? fallbackMinigame.targetScene ?? SCENE_KEYS.PATROL_MISSION;
+    this.backScene =
+      data?.backScene ?? (isFromPanel ? SCENE_KEYS.MINIGAME_PANEL : SCENE_KEYS.LETTER_CREATOR);
+    this.requiresVehicle = data?.requiresVehicle ?? fallbackMinigame.requiresVehicle;
+    this.missionTitle =
+      data?.missionTitle ??
+      `${fallbackMinigame.title} (${isFromPanel ? 'Modo Minijuego' : 'Modo Historia'})`;
     this.confirmHovered = false;
     this.confirmIdlePulse = undefined;
   }
@@ -440,9 +450,11 @@ export class CharacterSelectScene extends Phaser.Scene {
     footerShade.lineStyle(2, 0xd8a33a, 0.72);
     footerShade.lineBetween(0, 586, width, 586);
 
-    // Botón secundario para regresar a revisar o llenar la carta
+    // Botón secundario para regresar a la escena previa (Carta o Panel de Minijuegos según origen)
+    const backLabel =
+      this.backScene === SCENE_KEYS.MINIGAME_PANEL ? '← Panel Minijuegos' : '← Volver a la carta';
     new TacticalButton(this, 122, btnY, {
-      label: '← Volver a la carta',
+      label: backLabel,
       width: 186,
       height: 42,
       accentColor: 0x3b6e8c,

@@ -467,7 +467,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     const exitBtnLabel =
       this.launchSource === 'showroom'
         ? '← Garage Showroom'
-        : this.gameMode === 'minigame'
+        : this.launchSource === 'minigames_panel'
           ? '← Panel Minijuegos'
           : '← Inicio Kiosco';
     new TacticalButton(this, width - 108, 31, {
@@ -492,7 +492,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     const exitHint =
       this.launchSource === 'showroom'
         ? 'ESC: Showroom'
-        : this.gameMode === 'minigame'
+        : this.launchSource === 'minigames_panel'
           ? 'ESC: Panel Minijuegos'
           : 'ESC: Kiosco';
     this.add
@@ -640,13 +640,13 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
   }
 
-  /** Sale de la patrulla regresando al Panel de Minijuegos, Showroom o Inicio de Kiosco según origen. */
+  /** Sale de la patrulla regresando al Panel de Minijuegos (solo si se entró desde él), Showroom o Kiosco. */
   private exitPatrolScene(): void {
     if (this.launchSource === 'showroom') {
       this.scene.start(SCENE_KEYS.GARAGE_SHOWROOM);
       return;
     }
-    if (this.gameMode === 'minigame') {
+    if (this.launchSource === 'minigames_panel') {
       this.scene.start(SCENE_KEYS.MINIGAME_PANEL);
       return;
     }
@@ -660,6 +660,7 @@ export class PatrolMissionScene extends Phaser.Scene {
       gameMode: 'story',
       launchSource: 'letter',
       rankingMode: false,
+      selectedMinigameId: null,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
@@ -878,7 +879,11 @@ export class PatrolMissionScene extends Phaser.Scene {
     // Botones inferiores de salida y reintento
     const btnY = cy + cardH / 2 - 44;
     const exitLabel =
-      this.launchSource === 'showroom' ? '← Garage Showroom' : '← Panel Minijuegos';
+      this.launchSource === 'showroom'
+        ? '← Garage Showroom'
+        : this.launchSource === 'minigames_panel'
+          ? '← Panel Minijuegos'
+          : '← Inicio Kiosco';
     const exitBtn = new TacticalButton(this, cx - 22, btnY, {
       label: exitLabel,
       width: 234,

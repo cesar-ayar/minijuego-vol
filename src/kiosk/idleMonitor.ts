@@ -64,6 +64,7 @@ export function attachKioskIdleMonitor(
       gameMode: 'story',
       launchSource: 'letter',
       rankingMode: false,
+      selectedMinigameId: null,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',

@@ -2,59 +2,11 @@
 
 import Phaser from 'phaser';
 import { WEATHER_PALETTES } from '@/config/weather';
+import { MINIGAME_CATALOG, type MinigameSpec } from '@/rules/minigameCatalog';
 import { fetchRankingEntries, type RankingEntry } from '@/rules/patrolRanking';
 import { ATLAS_KEYS, SCENE_KEYS } from '@/types/game';
 import { TacticalButton } from '@/ui/TacticalButton';
 import { WinterWorldMap } from '@/world/WinterWorldMap';
-
-/** Metadatos de cada tarjeta en el panel de minijuegos del kiosco. */
-interface MinigameCardSpec {
-  id: string;
-  title: string;
-  subtitle: string;
-  badge: string;
-  accentColor: number;
-  available: boolean;
-  targetScene?: string;
-  requiresVehicle?: boolean;
-}
-
-const MINIGAME_CATALOG: readonly MinigameCardSpec[] = [
-  {
-    id: 'patrol',
-    title: 'Patrulla Invernal',
-    subtitle: 'Salta obstáculos navideños, vuela en rampas y logra el puntaje más alto con 3 vidas.',
-    badge: 'MODO MINIJUEGO • 3 VIDAS • RANKING',
-    accentColor: 0xf2c14e,
-    available: true,
-    targetScene: SCENE_KEYS.PATROL_MISSION,
-    requiresVehicle: true,
-  },
-  {
-    id: 'gifts',
-    title: 'Taller Exprés de Regalos',
-    subtitle: 'Arma y carga paquetes al convoy táctico a contrarreloj.',
-    badge: 'PRÓXIMAMENTE',
-    accentColor: 0x45c4b0,
-    available: false,
-  },
-  {
-    id: 'lanterns',
-    title: 'Ruta de Faroles y Constelaciones',
-    subtitle: 'Enciende faroles invernales y traza constelaciones en el cielo nocturno.',
-    badge: 'PRÓXIMAMENTE',
-    accentColor: 0x6ea8fe,
-    available: false,
-  },
-  {
-    id: 'letters',
-    title: 'Clasificador Exprés de Cartas',
-    subtitle: 'Clasifica cartas en Esperanza, Entrega y Espíritu con respuesta del convoy.',
-    badge: 'PRÓXIMAMENTE',
-    accentColor: 0xe67e73,
-    available: false,
-  },
-];
 
 /**
  * Panel oficial de minijuegos para acceso directo en kiosco.
@@ -344,7 +296,7 @@ export class MinigamePanelScene extends Phaser.Scene {
    * Inicia el minijuego seleccionado configurando explícitamente `gameMode = 'minigame'`
    * y `launchSource = 'minigames_panel'` (3 vidas y ranking habilitado).
    */
-  private launchFromMinigamePanel(spec: MinigameCardSpec): void {
+  private launchFromMinigamePanel(spec: MinigameSpec): void {
     if (this.isTransitioning || !spec.available || !spec.targetScene) return;
     this.isTransitioning = true;
 
@@ -353,6 +305,7 @@ export class MinigamePanelScene extends Phaser.Scene {
       gameMode: 'minigame',
       launchSource: 'minigames_panel',
       rankingMode: true,
+      selectedMinigameId: spec.id,
       christmasLetter: null,
     });
 
@@ -361,7 +314,7 @@ export class MinigamePanelScene extends Phaser.Scene {
       this.scene.start(SCENE_KEYS.CHARACTER_SELECT, {
         targetScene: spec.targetScene,
         backScene: SCENE_KEYS.MINIGAME_PANEL,
-        requiresVehicle: spec.requiresVehicle ?? true,
+        requiresVehicle: spec.requiresVehicle,
         missionTitle: `${spec.title} (Modo Minijuego)`,
       });
     });

@@ -120,6 +120,7 @@ export class BootScene extends Phaser.Scene {
       gameMode: 'story',
       launchSource: 'letter',
       rankingMode: false,
+      selectedMinigameId: null,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
