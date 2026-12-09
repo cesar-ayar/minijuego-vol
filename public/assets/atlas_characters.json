@@ -1,0 +1,315 @@
+{
+  "frames": {
+    "bravo_pose_run": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 249,
+        "h": 343
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 51,
+        "y": 35,
+        "w": 249,
+        "h": 343
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "bravo_pose_salute": {
+      "frame": {
+        "x": 259,
+        "y": 4,
+        "w": 220,
+        "h": 343
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 20,
+        "y": 35,
+        "w": 220,
+        "h": 343
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "bravo_pose_thumbsup": {
+      "frame": {
+        "x": 485,
+        "y": 4,
+        "w": 216,
+        "h": 343
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 24,
+        "y": 35,
+        "w": 216,
+        "h": 343
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "bravo_pose_board_car": {
+      "frame": {
+        "x": 707,
+        "y": 4,
+        "w": 209,
+        "h": 343
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 58,
+        "y": 35,
+        "w": 209,
+        "h": 343
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "bravo_pose_walk": {
+      "frame": {
+        "x": 922,
+        "y": 4,
+        "w": 202,
+        "h": 343
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 35,
+        "w": 202,
+        "h": 343
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "bravo_pose_walk_tablet": {
+      "frame": {
+        "x": 1130,
+        "y": 4,
+        "w": 194,
+        "h": 343
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 78,
+        "y": 35,
+        "w": 194,
+        "h": 343
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "bravo_pose_jump": {
+      "frame": {
+        "x": 1330,
+        "y": 4,
+        "w": 288,
+        "h": 338
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 10,
+        "w": 288,
+        "h": 338
+      },
+      "sourceSize": {
+        "w": 321,
+        "h": 378
+      }
+    },
+    "santa_pose_run": {
+      "frame": {
+        "x": 1624,
+        "y": 4,
+        "w": 224,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 51,
+        "y": 33,
+        "w": 224,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_thumbsup": {
+      "frame": {
+        "x": 4,
+        "y": 353,
+        "w": 208,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 36,
+        "y": 33,
+        "w": 208,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_walk_tablet": {
+      "frame": {
+        "x": 218,
+        "y": 353,
+        "w": 185,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 71,
+        "y": 33,
+        "w": 185,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_board_car": {
+      "frame": {
+        "x": 409,
+        "y": 353,
+        "w": 183,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 73,
+        "y": 33,
+        "w": 183,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_salute": {
+      "frame": {
+        "x": 598,
+        "y": 353,
+        "w": 181,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 48,
+        "y": 33,
+        "w": 181,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "victoria_pose_salute": {
+      "frame": {
+        "x": 785,
+        "y": 353,
+        "w": 181,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 41,
+        "y": 33,
+        "w": 181,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_walk": {
+      "frame": {
+        "x": 972,
+        "y": 353,
+        "w": 176,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 61,
+        "y": 33,
+        "w": 176,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_jump": {
+      "frame": {
+        "x": 1154,
+        "y": 353,
+        "w": 249,
+        "h": 321
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 23,
+        "y": 10,
+        "w": 249,
+        "h": 321
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    }
+  },
+  "meta": {
+    "app": "Plan Navidad-III-E Atlas Builder",
+    "version": "1.0",
+    "image": "atlas_characters.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": "1"
+  }
+}

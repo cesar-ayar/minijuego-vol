@@ -36,8 +36,28 @@ FLOOD_DELTA = 18
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT_DIR / "raw_assets"
+CHARACTERS_DIR = ROOT_DIR / "assets" / "characters"
 OVERRIDES_DIR = ROOT_DIR / "scripts" / "overrides"
 OUT_DIR = ROOT_DIR / "public" / "assets"
+
+# Poses soportadas por las nuevas siluetas normalizadas (640x768 RGBA con línea base en y=754)
+CHARACTER_POSE_NAMES: Tuple[str, ...] = (
+    "salute",
+    "thumbsup",
+    "walk",
+    "walk_tablet",
+    "run",
+    "jump",
+    "board_car",
+)
+# Altura objetivo en píxeles de atlas por personaje para coincidir al píxel con `full_front`
+CHARACTER_TARGET_HEIGHTS: Dict[str, int] = {
+    "bravo": 343,
+    "santa": 326,
+    "victoria": 326,
+}
+NORMALIZED_CHAR_HEIGHT = 684.0
+NORMALIZED_GROUND_BASELINE_Y = 754
 
 # Proporción de altura de overrides de brazo de saludo respecto al brazo en reposo (`arm_down_l`)
 SALUTE_OVERRIDE_HEIGHT_RATIO: Dict[str, float] = {
@@ -1332,6 +1352,94 @@ def build_world_atlas() -> None:
     raise RuntimeError("No fue posible empacar atlas_world en 2048x2048 px.")
 
 
+def extract_character_pose_silhouettes(scale_factor: float = 1.0) -> List[ExtractedSprite]:
+    """
+    Carga las nuevas siluetas normalizadas de cuerpo completo en
+    `assets/characters/{bravo,santa,victoria}/{char}_{pose}.png` (640x768 RGBA),
+    recorta el área transparente manteniendo el centroide horizontal de botas (x=320)
+    y alinea la línea base del suelo (`y=754`) para anclaje `origin(0.5, 1.0)`.
+    """
+    if not CHARACTERS_DIR.exists():
+        return []
+
+    sprites: List[ExtractedSprite] = []
+    for prefix, target_char_h in CHARACTER_TARGET_HEIGHTS.items():
+        char_dir = CHARACTERS_DIR / prefix
+        if not char_dir.exists():
+            continue
+        char_scale = (target_char_h / NORMALIZED_CHAR_HEIGHT) * scale_factor
+
+        for pose in CHARACTER_POSE_NAMES:
+            pose_path = char_dir / f"{prefix}_{pose}.png"
+            if not pose_path.exists():
+                continue
+
+            im_rgba = Image.open(pose_path).convert("RGBA")
+            arr = np.array(im_rgba)
+            alpha = arr[..., 3]
+            ys, xs = np.where(alpha > 4)
+            if len(ys) == 0:
+                continue
+
+            # Mantiene el ancho completo (640 px) para que el centroide de botas quede en x = 0.5*source_w
+            # y fija el borde inferior en la línea de suelo (754 px) para preservar la elevación de `jump`.
+            src_canvas_w = im_rgba.width
+            src_canvas_h = max(NORMALIZED_GROUND_BASELINE_Y, int(ys.max()) + 1)
+
+            ty0, ty1 = int(ys.min()), int(ys.max()) + 1
+            tx0, tx1 = int(xs.min()), int(xs.max()) + 1
+            trimmed = im_rgba.crop((tx0, ty0, tx1, ty1))
+
+            new_w = max(2, int(round(trimmed.width * char_scale)))
+            new_h = max(2, int(round(trimmed.height * char_scale)))
+            resized = trimmed.resize((new_w, new_h), Image.Resampling.LANCZOS)
+
+            scaled_src_w = max(new_w, int(round(src_canvas_w * char_scale)))
+            scaled_src_h = max(new_h, int(round(src_canvas_h * char_scale)))
+            scaled_tx = min(scaled_src_w - new_w, int(round(tx0 * char_scale)))
+            scaled_ty = min(scaled_src_h - new_h, int(round(ty0 * char_scale)))
+
+            sprites.append(
+                ExtractedSprite(
+                    name=f"{prefix}_pose_{pose}",
+                    image=resized,
+                    source_w=scaled_src_w,
+                    source_h=scaled_src_h,
+                    trim_x=scaled_tx,
+                    trim_y=scaled_ty,
+                    pivot=(0.5, 1.0),
+                )
+            )
+    return sprites
+
+
+def build_characters_atlas() -> None:
+    """Empaca las nuevas siluetas de personajes en `atlas_characters` (2048x2048 JSON Hash)."""
+    for scale_factor in (1.0, 0.92, 0.84, 0.76):
+        sprites = extract_character_pose_silhouettes(scale_factor)
+        if not sprites:
+            print("[WARN] No se encontraron siluetas nuevas en assets/characters; se omite atlas_characters.")
+            return
+
+        result = pack_atlas_shelf(sprites, ATLAS_SIZE, PADDING, EXTRUDE)
+        if result is not None:
+            canvas, packed = result
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            png_path = OUT_DIR / "atlas_characters.png"
+            json_path = OUT_DIR / "atlas_characters.json"
+            canvas.save(png_path, format="PNG", optimize=True)
+            save_phaser_json_hash(packed, "atlas_characters.png", json_path, ATLAS_SIZE)
+            used_px = sum((p.w + EXTRUDE * 2) * (p.h + EXTRUDE * 2) for p in packed)
+            fill_pct = 100.0 * used_px / (ATLAS_SIZE * ATLAS_SIZE)
+            print(
+                f"[OK] atlas_characters: {len(packed)} frames | factor={scale_factor:.2f} "
+                f"| ocupación={fill_pct:.1f}% -> {png_path}"
+            )
+            return
+
+    raise RuntimeError("No fue posible empacar atlas_characters en 2048x2048 px.")
+
+
 def main() -> int:
     """Punto de entrada principal del generador de Texture Atlases."""
     if not RAW_DIR.exists():
@@ -1340,6 +1448,7 @@ def main() -> int:
 
     print(f"Procesando hojas de referencia desde: {RAW_DIR}")
     build_entities_atlas()
+    build_characters_atlas()
     build_world_atlas()
     return 0
 
