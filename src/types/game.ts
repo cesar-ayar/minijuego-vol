@@ -15,6 +15,9 @@ export type WeatherPhase = 'day' | 'afternoon' | 'night';
 /** Identificadores de personajes modulares. */
 export type CharacterId = 'victoria' | 'bravo' | 'santa';
 
+/** Personajes jugables seleccionables en el Momento 3. */
+export type PlayableCharacterId = 'bravo' | 'victoria';
+
 /** Orientaciones disponibles para los personajes modulares. */
 export type CharacterFacing = 'front' | 'left' | 'right' | 'back';
 
@@ -40,6 +43,9 @@ export const SCENE_KEYS = {
   BOOT: 'BootScene',
   KIOSK_ATTRACT: 'KioskAttractScene',
   INTRO_VIDEO: 'IntroVideoScene',
+  LETTER_CREATOR: 'LetterCreatorScene',
+  CHARACTER_SELECT: 'CharacterSelectScene',
+  VEHICLE_SELECT: 'VehicleSelectScene',
   GARAGE_SHOWROOM: 'GarageShowroomScene',
   PATROL_MISSION: 'PatrolMissionScene',
 } as const;
