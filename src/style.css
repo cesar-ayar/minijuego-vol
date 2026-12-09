@@ -27,6 +27,7 @@ body {
 }
 
 #game-container {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
@@ -38,4 +39,480 @@ body {
   display: block;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
   border-radius: 6px;
+}
+
+/* ==========================================================================
+   Creador de Cartas — Estilo Navideño Militar (Plan Navidad-III-E)
+   ========================================================================== */
+
+.letter-creator-root {
+  width: 780px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1c2419;
+  position: relative;
+}
+
+/* Carpeta táctica exterior verde oliva con remaches metálicos y acento navideño */
+.letter-folder {
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 10px,
+      rgba(0, 0, 0, 0.05) 10px,
+      rgba(0, 0, 0, 0.05) 20px
+    ),
+    linear-gradient(180deg, #33452d 0%, #24331f 55%, #1c2818 100%);
+  border: 3px solid #d8a33a;
+  border-radius: 18px;
+  padding: 14px 16px 14px;
+  box-shadow:
+    0 22px 48px rgba(4, 10, 18, 0.72),
+    inset 0 2px 0 rgba(255, 232, 163, 0.35);
+}
+
+/* Franja superior navideña (bastón de caramelo rojo/dorado/verde) */
+.letter-festive-stripe {
+  height: 8px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #b92b27 0px,
+    #b92b27 14px,
+    #f6e5b8 14px,
+    #f6e5b8 20px,
+    #2d6a3e 20px,
+    #2d6a3e 34px,
+    #d8a33a 34px,
+    #d8a33a 40px
+  );
+  border: 1px solid rgba(15, 22, 14, 0.65);
+}
+
+/* Pinza metálica superior con insignia Plan Navidad-III-E */
+.letter-clasp {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #e8bf5a 0%, #b88424 100%);
+  color: #182114;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 18px;
+  border-radius: 999px;
+  border: 2px solid #1a2417;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+/* Hoja interior de pergamino oficial táctico */
+.letter-paper {
+  position: relative;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(185, 43, 39, 0.08), transparent 28%),
+    radial-gradient(circle at 8% 92%, rgba(45, 106, 62, 0.08), transparent 28%),
+    linear-gradient(180deg, #fcf7ea 0%, #f5ebd4 100%);
+  border: 2px solid #8a774b;
+  border-radius: 12px;
+  padding: 16px 20px 14px;
+  box-shadow: inset 0 0 0 2px rgba(216, 163, 58, 0.35);
+}
+
+/* Encabezado militar-navideño de la carta */
+.letter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px dashed #9d8b63;
+}
+
+.letter-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.letter-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #9f2522;
+  text-transform: uppercase;
+}
+
+.letter-title {
+  font-size: 23px;
+  font-weight: 900;
+  color: #1f331d;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.letter-dispatch-tag {
+  background: #233520;
+  color: #ffe28a;
+  border: 2px solid #d8a33a;
+  border-radius: 10px;
+  padding: 6px 11px;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
+/* Cuadrícula del formulario */
+.letter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.letter-row-two {
+  display: grid;
+  grid-template-columns: 1fr 164px;
+  gap: 12px;
+}
+
+.letter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.letter-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.letter-label {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2b3f26;
+}
+
+.letter-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b6147;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.letter-input,
+.letter-textarea {
+  width: 100%;
+  background: #fffdf7;
+  border: 2px solid #798769;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #172116;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.letter-input::placeholder,
+.letter-textarea::placeholder {
+  color: #8c8879;
+  font-weight: 500;
+}
+
+.letter-input:focus,
+.letter-textarea:focus {
+  border-color: #b92b27;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(185, 43, 39, 0.16);
+}
+
+.letter-textarea {
+  resize: none;
+  min-height: 92px;
+  line-height: 1.38;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 23px,
+    rgba(121, 135, 105, 0.2) 23px,
+    rgba(121, 135, 105, 0.2) 24px
+  );
+}
+
+/* Selector numérico de edad con sufijo */
+.letter-age-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.letter-age-wrap .letter-input {
+  padding-right: 52px;
+  text-align: center;
+}
+
+.letter-age-suffix {
+  position: absolute;
+  right: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #5b6951;
+  pointer-events: none;
+}
+
+/* Zona de firma dibujable */
+.letter-signature-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ink-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid #d4c8aa;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.ink-swatch:hover {
+  transform: scale(1.12);
+}
+
+.ink-swatch.is-active {
+  border-color: #d8a33a;
+  box-shadow: 0 0 0 2px #233520;
+  transform: scale(1.12);
+}
+
+.letter-clear-btn {
+  background: #ebe2cc;
+  color: #2b3826;
+  border: 1.5px solid #8a7c5d;
+  border-radius: 7px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.letter-clear-btn:hover {
+  background: #b92b27;
+  border-color: #8f1d1a;
+  color: #ffffff;
+}
+
+.letter-signature-box {
+  position: relative;
+  height: 126px;
+  background: #fffefb;
+  border: 2px dashed #5d7353;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.letter-signature-box.has-ink {
+  border-style: solid;
+  border-color: #2d6a3e;
+}
+
+.letter-signature-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.letter-signature-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+  color: #7c8573;
+  font-size: 13px;
+  font-weight: 700;
+  transition: opacity 0.18s ease;
+}
+
+.letter-signature-box.has-ink .letter-signature-placeholder {
+  opacity: 0;
+}
+
+.letter-signature-line {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  border-bottom: 1.5px solid rgba(93, 115, 83, 0.45);
+  pointer-events: none;
+}
+
+.letter-signature-x {
+  position: absolute;
+  left: 24px;
+  bottom: 23px;
+  font-size: 12px;
+  font-weight: 900;
+  color: rgba(93, 115, 83, 0.65);
+  pointer-events: none;
+}
+
+/* Estado de error de campo */
+.letter-field.has-error .letter-input,
+.letter-field.has-error .letter-textarea,
+.letter-field.has-error .letter-signature-box {
+  border-color: #c62828;
+  box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.18);
+}
+
+.letter-feedback {
+  min-height: 20px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #a9201d;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.letter-feedback.is-ok {
+  color: #1f6b38;
+}
+
+/* Barra inferior de acciones */
+.letter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.letter-btn-secondary {
+  background: #2e3d2b;
+  color: #e5f0df;
+  border: 2px solid #6b7f62;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.letter-btn-secondary:hover {
+  background: #3d5139;
+  border-color: #d8a33a;
+  transform: translateY(-1px);
+}
+
+.letter-btn-primary {
+  background: linear-gradient(180deg, #c9332e 0%, #9b201c 100%);
+  color: #fff9e6;
+  border: 2.5px solid #ffd54f;
+  border-radius: 12px;
+  padding: 11px 24px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(155, 32, 28, 0.38);
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+
+.letter-btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.letter-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.letter-btn-primary:disabled,
+.letter-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* Sello oficial animado al enviar la carta */
+.letter-stamp {
+  position: absolute;
+  right: 26px;
+  top: 72px;
+  width: 158px;
+  height: 158px;
+  border-radius: 999px;
+  border: 5px double rgba(178, 28, 25, 0.88);
+  background: rgba(252, 244, 224, 0.9);
+  color: #a91e1b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-14deg) scale(1.9);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+  box-shadow: 0 8px 22px rgba(169, 30, 27, 0.22);
+}
+
+.letter-stamp.is-stamped {
+  opacity: 1;
+  transform: rotate(-14deg) scale(1);
+}
+
+.letter-stamp-top {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.letter-stamp-main {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  border-top: 2px solid rgba(178, 28, 25, 0.7);
+  border-bottom: 2px solid rgba(178, 28, 25, 0.7);
+  padding: 3px 6px;
+  margin: 4px 0;
+}
+
+.letter-stamp-sub {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

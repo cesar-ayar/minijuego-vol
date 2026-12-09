@@ -190,7 +190,7 @@ export class IntroVideoScene extends Phaser.Scene {
     this.introVideo.removeVideoElement();
   }
 
-  /** Realiza transición suave hacia el Garage Showroom evitando disparos duplicados. */
+  /** Realiza transición suave hacia el Creador de Cartas evitando disparos duplicados. */
   private proceedToNextScene(): void {
     if (this.isTransitioning) return;
     this.isTransitioning = true;
@@ -201,7 +201,7 @@ export class IntroVideoScene extends Phaser.Scene {
 
     this.cameras.main.fadeOut(280, 6, 10, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(SCENE_KEYS.GARAGE_SHOWROOM);
+      this.scene.start(SCENE_KEYS.LETTER_CREATOR);
     });
   }
 
