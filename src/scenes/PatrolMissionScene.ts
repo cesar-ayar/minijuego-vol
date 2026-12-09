@@ -5,7 +5,6 @@ import { WEATHER_ORDER, WEATHER_PALETTES, interpolateWeather, type WeatherPalett
 import { TacticalVehicle } from '@/entities/TacticalVehicle';
 import { DEFAULT_PLAYABLE_CHARACTER, getPlayableCharacterOption, normalizePlayableCharacter } from '@/rules/characterSelection';
 import {
-  KIOSK_FINISH_AUTO_RETURN_SEC,
   PATROL_DISTANCE_POINTS_STEP_METERS,
   PATROL_HAZARD_SPECS,
   RANKING_MAX_LIVES,
@@ -49,6 +48,7 @@ import {
   type WheelMode,
 } from '@/types/game';
 import { TacticalButton } from '@/ui/TacticalButton';
+import { NorthPoleFinishBase } from '@/world/NorthPoleFinishBase';
 import { PATROL_HAZARD_TEXTURE_KEYS, ensurePatrolHazardTextures } from '@/world/PatrolHazardTextures';
 import { WinterWorldMap } from '@/world/WinterWorldMap';
 
@@ -70,6 +70,15 @@ interface HazardPoolItem {
 
 /** Desfase vertical entre la coordenada Y del vehículo y su línea de contacto con el pavimento. */
 const VEHICLE_GROUND_OFFSET_Y = 76;
+
+/** Distancia previa a la meta (m) donde se despliega el Cuartel Militar del Polo Norte. */
+const FINISH_BASE_SPAWN_LEAD_METERS = 120;
+
+/** Coordenada X objetivo de la línea de meta justo al alcanzar los 3,000 m. */
+const FINISH_LINE_GOAL_X = 560;
+
+/** Límite mínimo en X del complejo de meta al frenar para mantener a Santa y el cuartel encuadrados. */
+const FINISH_BASE_REST_MIN_X = 420;
 
 /**
  * Escena central de patrulla invernal (Gameplay Core).
@@ -134,11 +143,9 @@ export class PatrolMissionScene extends Phaser.Scene {
   private finishBannerSpawned = false;
   private finishInputReady = false;
   private isTypingRankingName = false;
-  private finishReturnCountdown: number = KIOSK_FINISH_AUTO_RETURN_SEC;
-  private finishLineContainer?: Phaser.GameObjects.Container;
-  private finishOverlay?: Phaser.GameObjects.Container;
+  private isTransitioningOutro = false;
+  private northPoleFinishBase?: NorthPoleFinishBase;
   private rankingFormDom?: Phaser.GameObjects.DOMElement;
-  private finishCountdownText?: Phaser.GameObjects.Text;
   private kioskProgressBarBg?: Phaser.GameObjects.Graphics;
   private kioskProgressBarFill?: Phaser.GameObjects.Graphics;
   private scrollSpeed = 210;
@@ -152,6 +159,7 @@ export class PatrolMissionScene extends Phaser.Scene {
   private headlightsOn = true;
   private holidayKitVisible = true;
   private currentGroundTint = 0xffffff;
+  private currentWeatherPalette?: WeatherPalette;
 
   constructor() {
     super(SCENE_KEYS.PATROL_MISSION);
@@ -207,11 +215,9 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.finishBannerSpawned = false;
     this.finishInputReady = false;
     this.isTypingRankingName = false;
-    this.finishReturnCountdown = KIOSK_FINISH_AUTO_RETURN_SEC;
-    this.finishLineContainer = undefined;
-    this.finishOverlay = undefined;
+    this.isTransitioningOutro = false;
+    this.northPoleFinishBase = undefined;
     this.rankingFormDom = undefined;
-    this.finishCountdownText = undefined;
     this.kioskProgressBarBg = undefined;
     this.kioskProgressBarFill = undefined;
     this.airState = createVehicleAirState();
@@ -230,6 +236,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.jumpsCleared = 0;
     this.rampFlights = 0;
     this.currentGroundTint = 0xffffff;
+    this.currentWeatherPalette = undefined;
 
     // Genera texturas cel-shaded navideñas una sola vez en caché GPU
     ensurePatrolHazardTextures(this);
@@ -242,9 +249,11 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.bindControls();
     this.updateWeatherCycle(0);
 
-    // Limpieza segura de cámara y formulario DOM al salir de la escena
+    // Limpieza segura de cámara, complejo de meta y formulario DOM al salir de la escena
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.cameras.main.setScroll(0, 0);
+      this.northPoleFinishBase?.destroy();
+      this.northPoleFinishBase = undefined;
       this.rankingFormDom?.destroy();
       this.rankingFormDom = undefined;
     });
@@ -664,43 +673,17 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.scene.start(SCENE_KEYS.KIOSK_ATTRACT);
   }
 
-  /** Crea el arco festivo de META 3000 m que entra por la derecha al acercarse al final en kiosco. */
-  private spawnFinishLineBanner(): void {
-    if (this.finishBannerSpawned) return;
+  /** Despliega el Cuartel Militar del Polo Norte con Comandante Santa saludando en la meta de 3,000 m. */
+  private spawnFinishLineBanner(goalMeters: number): NorthPoleFinishBase | undefined {
+    if (this.finishBannerSpawned) return this.northPoleFinishBase;
     this.finishBannerSpawned = true;
 
-    const startX = this.scale.width + 90;
-    const gate = this.add.container(startX, 584).setDepth(21.4);
-
-    // Franja de meta ajedrezada sobre la calzada nevada
-    const strip = this.add.graphics();
-    for (let row = 0; row < 12; row++) {
-      for (let col = 0; col < 2; col++) {
-        const isLight = (row + col) % 2 === 0;
-        strip.fillStyle(isLight ? 0xf8fbff : 0xd63038, 0.92);
-        strip.fillRect(-14 + col * 14, -84 + row * 14, 14, 14);
-      }
+    const initialX = FINISH_LINE_GOAL_X + Math.max(0, goalMeters - this.distanceMeters) * 12.5;
+    this.northPoleFinishBase = new NorthPoleFinishBase(this, initialX);
+    if (this.currentWeatherPalette) {
+      this.northPoleFinishBase.applyWeatherTint(this.currentWeatherPalette);
     }
-    // Postes dorados y letrero festivo superior
-    strip.fillStyle(0xd8a33a, 1);
-    strip.fillRoundedRect(-12, -238, 10, 158, 3);
-    strip.fillRoundedRect(2, -238, 10, 158, 3);
-    strip.fillStyle(0x0f253d, 0.95);
-    strip.fillRoundedRect(-96, -252, 192, 44, 10);
-    strip.lineStyle(3, 0xffd54f, 1);
-    strip.strokeRoundedRect(-96, -252, 192, 44, 10);
-
-    const bannerText = this.add
-      .text(0, -230, '★ META 3,000 m ★', {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: '#ffe680',
-      })
-      .setOrigin(0.5);
-
-    gate.add([strip, bannerText]);
-    this.finishLineContainer = gate;
+    return this.northPoleFinishBase;
   }
 
   /** Finaliza el turno por meta de 3,000 m (Modo Historia) o por agotar 3 vidas (Modo Minijuego). */
@@ -711,7 +694,6 @@ export class PatrolMissionScene extends Phaser.Scene {
     if (reason === 'goal_reached') {
       this.distanceMeters = STORY_TARGET_DISTANCE_METERS;
     }
-    this.finishReturnCountdown = KIOSK_FINISH_AUTO_RETURN_SEC;
     this.drawKioskProgressBar();
 
     // Limpia obstáculos pendientes en pantalla con destello festivo
@@ -725,14 +707,26 @@ export class PatrolMissionScene extends Phaser.Scene {
 
     const { width } = this.scale;
     if (reason === 'goal_reached') {
-      // Fuegos artificiales navideños de llegada
+      // Garantiza que el Cuartel Militar del Polo Norte esté visible y activa el saludo de Santa
+      const finishBase =
+        this.northPoleFinishBase ?? this.spawnFinishLineBanner(STORY_TARGET_DISTANCE_METERS);
+      if (finishBase && finishBase.getX() > FINISH_LINE_GOAL_X) {
+        finishBase.setX(FINISH_LINE_GOAL_X);
+      }
+      finishBase?.triggerCelebration();
+
+      // Fuegos artificiales navideños de llegada sobre el convoy, el cuartel y Santa
       this.starSparkEmitter.explode(26, this.vehicle.x + 20, this.vehicle.y - 60);
-      this.starSparkEmitter.explode(22, width * 0.42, 230);
-      this.starSparkEmitter.explode(22, width * 0.62, 200);
+      this.starSparkEmitter.explode(24, width * 0.45, 220);
+      this.starSparkEmitter.explode(24, width * 0.68, 195);
+      const santaPos = finishBase?.getSantaWorldPosition();
+      if (santaPos) {
+        this.starSparkEmitter.explode(20, santaPos.x, santaPos.y - 70);
+      }
       this.spawnFloatingCallout(
         this.vehicle.x + 10,
         this.vehicle.y - 96,
-        `¡META 3,000 m!  ${formatElapsedTime(this.elapsedTimeSec)}`,
+        `¡LLEGASTE AL POLO NORTE!  ${formatElapsedTime(this.elapsedTimeSec)}`,
         '#ffe680'
       );
     } else {
@@ -745,22 +739,57 @@ export class PatrolMissionScene extends Phaser.Scene {
       );
     }
 
-    // Presenta tarjeta de cierre tras breve pausa para disfrutar el remate visual
+    // En Modo Historia no se muestra modal final: tras admirar el Cuartel y a Santa pasa al video de conclusión
+    if (this.gameMode === 'story' || reason === 'goal_reached') {
+      this.time.delayedCall(1850, () => {
+        if (!this.scene.isActive() || !this.missionCompleted) return;
+        this.transitionToOutroVideo();
+      });
+      return;
+    }
+
+    // En Modo Minijuego presenta la tarjeta de cierre con puntaje y registro en el ranking oficial
     this.time.delayedCall(520, () => {
       if (!this.scene.isActive() || !this.missionCompleted) return;
-      this.showPatrolSummaryOverlay(reason);
+      this.showPatrolSummaryOverlay();
       this.time.delayedCall(500, () => {
         if (this.scene.isActive()) this.finishInputReady = true;
       });
     });
   }
 
-  /** Construye el panel modal de cierre: Modo Historia (solo tiempo + 3000 m) o Modo Minijuego (ranking). */
-  private showPatrolSummaryOverlay(reason: 'goal_reached' | 'out_of_lives'): void {
+  /** Guarda el resumen del recorrido historia y realiza transición suave al video de conclusión. */
+  private transitionToOutroVideo(): void {
+    if (this.isTransitioningOutro) return;
+    this.isTransitioningOutro = true;
+
+    const elapsedTimeLabel = formatElapsedTime(this.elapsedTimeSec);
+    const folio = createMissionFolio();
+    this.registry.set('lastStoryRun', {
+      elapsedTimeSec: this.elapsedTimeSec,
+      elapsedTimeLabel,
+      distanceMeters: STORY_TARGET_DISTANCE_METERS,
+      jumpsCleared: this.jumpsCleared,
+      rampFlights: this.rampFlights,
+      folio,
+      characterId: this.selectedCharacter,
+      vehicleId: this.vehicle.getSpec().id,
+    });
+
+    this.cameras.main.fadeOut(420, 6, 10, 18);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.start(SCENE_KEYS.OUTRO_VIDEO, {
+        elapsedTimeLabel,
+        folio,
+      });
+    });
+  }
+
+  /** Construye el panel modal de cierre para Modo Minijuego (puntaje, 3 vidas y registro en ranking). */
+  private showPatrolSummaryOverlay(): void {
     const { width, height } = this.scale;
     const cx = width / 2;
     const cy = height / 2 + 10;
-    const isStoryVictory = this.gameMode === 'story' || reason === 'goal_reached';
     const timeLabel = formatElapsedTime(this.elapsedTimeSec);
 
     const overlay = this.add.container(0, 0).setDepth(80).setAlpha(0);
@@ -771,23 +800,20 @@ export class PatrolMissionScene extends Phaser.Scene {
       .setInteractive();
     overlay.add(backdrop);
 
-    // Tarjeta principal festiva (más alta en Modo Minijuego para alojar el registro en ranking)
+    // Tarjeta principal del Modo Minijuego con espacio para el formulario de ranking
     const cardW = 860;
-    const cardH = isStoryVictory ? 430 : 510;
+    const cardH = 510;
     const cardBg = this.add.graphics();
     cardBg.fillStyle(0x102236, 0.97);
     cardBg.fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
-    cardBg.lineStyle(4, isStoryVictory ? 0xf2c14e : 0xff6b7a, 1);
+    cardBg.lineStyle(4, 0xff6b7a, 1);
     cardBg.strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
-    cardBg.fillStyle(isStoryVictory ? 0xb72830 : 0x7a1c2d, 1);
+    cardBg.fillStyle(0x7a1c2d, 1);
     cardBg.fillRoundedRect(cx - cardW / 2 + 14, cy - cardH / 2 + 14, cardW - 28, 60, 12);
     overlay.add(cardBg);
 
-    const headerLabel = isStoryVictory
-      ? '★  MODO HISTORIA COMPLETADO — 3,000 METROS  ★'
-      : '★  FIN DE MINIJUEGO — RANKING OFICIAL  ★';
     const headerTitle = this.add
-      .text(cx, cy - cardH / 2 + 44, headerLabel, {
+      .text(cx, cy - cardH / 2 + 44, '★  FIN DE MINIJUEGO — RANKING OFICIAL  ★', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '25px',
         fontStyle: 'bold',
@@ -796,20 +822,16 @@ export class PatrolMissionScene extends Phaser.Scene {
       .setOrigin(0.5);
     overlay.add(headerTitle);
 
-    // Comandante Santa celebrando/animando a la izquierda de la tarjeta
+    // Comandante Santa animando a la izquierda de la tarjeta
     const santaSprite = this.add
-      .image(cx - 294, cy + (isStoryVictory ? 32 : 12), ATLAS_KEYS.ENTITIES, 'santa_full_front')
+      .image(cx - 294, cy + 12, ATLAS_KEYS.ENTITIES, 'santa_full_front')
       .setScale(0.66);
     overlay.add(santaSprite);
 
-    const spec = this.vehicle.getSpec();
     const characterOption = getPlayableCharacterOption(this.selectedCharacter);
     const folio = createMissionFolio();
 
-    const greetingLine = isStoryVictory
-      ? `¡Misión cumplida, ${characterOption.displayName}!\nLlegaste con Comandante Santa en ${timeLabel} con ${spec.displayName}.`
-      : `¡Gran corrida, ${characterOption.displayName}!\nRegistra tu puntaje de ${this.scoreState.score} pts en el ranking oficial.`;
-
+    const greetingLine = `¡Gran corrida, ${characterOption.displayName}!\nRegistra tu puntaje de ${this.scoreState.score} pts en el ranking oficial.`;
     const greetingText = this.add
       .text(cx - 154, cy - cardH / 2 + 92, greetingLine, {
         fontFamily: 'system-ui, sans-serif',
@@ -821,9 +843,9 @@ export class PatrolMissionScene extends Phaser.Scene {
       .setOrigin(0, 0);
     overlay.add(greetingText);
 
-    // Panel de estadísticas diferenciado por modo
+    // Panel de estadísticas del recorrido en Modo Minijuego
     const statsTop = cy - cardH / 2 + 150;
-    const statsH = isStoryVictory ? 124 : 112;
+    const statsH = 112;
     const statsBg = this.add.graphics();
     statsBg.fillStyle(0x091626, 0.92);
     statsBg.fillRoundedRect(cx - 154, statsTop, 548, statsH, 12);
@@ -831,20 +853,12 @@ export class PatrolMissionScene extends Phaser.Scene {
     statsBg.strokeRoundedRect(cx - 154, statsTop, 548, statsH, 12);
     overlay.add(statsBg);
 
-    const statsLines = isStoryVictory
-      ? [
-          `META HISTORIA:   ${STORY_TARGET_DISTANCE_METERS.toLocaleString('es-MX')} m`,
-          `TIEMPO TOTAL:    ${timeLabel}`,
-          `VIDAS:           SIN LÍMITE (MODO HISTORIA)`,
-          `RECORRIDO:       ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos en rampa`,
-          `FOLIO OFICIAL:   ${folio}`,
-        ]
-      : [
-          `PUNTAJE FINAL:   ${this.scoreState.score} pts`,
-          `DISTANCIA / TIEMPO:  ${Math.floor(this.distanceMeters).toLocaleString('es-MX')} m  •  ${timeLabel}`,
-          `VIDAS / ACCIÓN:  ${formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives)}  •  ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos`,
-          `FOLIO OFICIAL:   ${folio}`,
-        ];
+    const statsLines = [
+      `PUNTAJE FINAL:   ${this.scoreState.score} pts`,
+      `DISTANCIA / TIEMPO:  ${Math.floor(this.distanceMeters).toLocaleString('es-MX')} m  •  ${timeLabel}`,
+      `VIDAS / ACCIÓN:  ${formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives)}  •  ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos`,
+      `FOLIO OFICIAL:   ${folio}`,
+    ];
     const statsText = this.add
       .text(cx - 136, statsTop + 12, statsLines.join('\n'), {
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -856,25 +870,21 @@ export class PatrolMissionScene extends Phaser.Scene {
       .setOrigin(0, 0);
     overlay.add(statsText);
 
-    // En Modo Minijuego monta formulario de envío y vista previa del Top Ranking
+    // Monta formulario de envío y vista previa del Top Ranking
     if (this.modeRules.rankingEnabled) {
       this.mountMinigameRankingWidget(cx + 120, statsTop + statsH + 62);
     }
 
     // Botones inferiores de salida y reintento
-    const btnY = cy + cardH / 2 - (isStoryVictory ? 66 : 44);
+    const btnY = cy + cardH / 2 - 44;
     const exitLabel =
-      this.launchSource === 'showroom'
-        ? '← Garage Showroom'
-        : this.gameMode === 'minigame'
-          ? '← Panel Minijuegos'
-          : 'Nuevo Turno (Kiosco)';
+      this.launchSource === 'showroom' ? '← Garage Showroom' : '← Panel Minijuegos';
     const exitBtn = new TacticalButton(this, cx - 22, btnY, {
       label: exitLabel,
       width: 234,
       height: 44,
       accentColor: 0xd8a33a,
-      active: isStoryVictory,
+      active: false,
       onClick: () => this.exitPatrolScene(),
     });
     const replayBtn = new TacticalButton(this, cx + 230, btnY, {
@@ -882,28 +892,11 @@ export class PatrolMissionScene extends Phaser.Scene {
       width: 210,
       height: 44,
       accentColor: 0x2fb36c,
-      active: !isStoryVictory,
+      active: true,
       onClick: () => this.restartCurrentMode(),
     });
     overlay.add([exitBtn, replayBtn]);
 
-    if (isStoryVictory && this.kioskMode) {
-      this.finishCountdownText = this.add
-        .text(
-          cx + 104,
-          cy + cardH / 2 - 22,
-          `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`,
-          {
-            fontFamily: 'system-ui, sans-serif',
-            fontSize: '13px',
-            color: '#a8d6f0',
-          }
-        )
-        .setOrigin(0.5);
-      overlay.add(this.finishCountdownText);
-    }
-
-    this.finishOverlay = overlay;
     this.tweens.add({
       targets: overlay,
       alpha: 1,
@@ -1136,10 +1129,10 @@ export class PatrolMissionScene extends Phaser.Scene {
   private updateHazards(dt: number, baseDx: number): void {
     const { width } = this.scale;
 
-    // 1. Generación espaciada por distancia recorrida (se detiene cerca de la meta 3,000 m en Modo Historia)
+    // 1. Generación espaciada por distancia recorrida (se detiene al divisar el Cuartel del Polo Norte)
     const allowNewSpawns =
       this.modeRules.targetDistanceMeters === null ||
-      this.distanceMeters < this.modeRules.targetDistanceMeters - 90;
+      this.distanceMeters < this.modeRules.targetDistanceMeters - FINISH_BASE_SPAWN_LEAD_METERS;
 
     if (allowNewSpawns) {
       this.spawnDistanceAcc += baseDx;
@@ -1369,7 +1362,9 @@ export class PatrolMissionScene extends Phaser.Scene {
     const p: WeatherPalette = interpolateWeather(palA, palB, frac);
 
     this.currentGroundTint = p.groundTint;
+    this.currentWeatherPalette = p;
     this.worldMap.applyPalette(p);
+    this.northPoleFinishBase?.applyWeatherTint(p);
     this.snowEmitter.setParticleTint(p.snowTint);
     this.vehicle.setWeatherHeadlightBoost(p.headlightBoost);
     for (const item of this.hazardPool) {
@@ -1377,7 +1372,10 @@ export class PatrolMissionScene extends Phaser.Scene {
         item.sprite.setTint(p.groundTint);
       }
     }
-    this.hudCycleText.setText(`${this.worldMap.getCurrentZoneLabel()}  •  ${p.label}`);
+    const zoneLabel = this.northPoleFinishBase
+      ? 'CUARTEL POLO NORTE'
+      : this.worldMap.getCurrentZoneLabel();
+    this.hudCycleText.setText(`${zoneLabel}  •  ${p.label}`);
   }
 
   public update(time: number, delta: number): void {
@@ -1393,18 +1391,6 @@ export class PatrolMissionScene extends Phaser.Scene {
       this.scrollSpeed = Phaser.Math.Linear(this.scrollSpeed, 0, dt * 3.4);
       if (this.scrollSpeed < 2) this.scrollSpeed = 0;
       this.vehicleBody.setVelocity(0, 0);
-
-      // Cuenta regresiva de relevo automático al protector del kiosco (solo en Modo Historia de kiosco)
-      if (this.gameMode === 'story' && this.kioskMode && this.finishOverlay) {
-        this.finishReturnCountdown = Math.max(0, this.finishReturnCountdown - dt);
-        this.finishCountdownText?.setText(
-          `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`
-        );
-        if (this.finishReturnCountdown <= 0) {
-          this.returnToKioskAttract();
-          return;
-        }
-      }
     } else {
       const accelRight = this.cursors.right.isDown || this.keyD.isDown;
       const brakeLeft = this.cursors.left.isDown || this.keyA.isDown;
@@ -1497,9 +1483,9 @@ export class PatrolMissionScene extends Phaser.Scene {
       if (this.modeRules.targetDistanceMeters !== null) {
         const goalMeters = this.modeRules.targetDistanceMeters;
         this.drawKioskProgressBar();
-        // Despliega el arco de meta ~72 m antes de llegar para que coincida al cruzar los 3,000 m
-        if (this.distanceMeters >= goalMeters - 72) {
-          this.spawnFinishLineBanner();
+        // Despliega el Cuartel Militar del Polo Norte al entrar al tramo final antes de los 3,000 m
+        if (this.distanceMeters >= goalMeters - FINISH_BASE_SPAWN_LEAD_METERS) {
+          this.spawnFinishLineBanner(goalMeters);
         }
         if (isKioskGoalReached(this.distanceMeters, true, goalMeters)) {
           this.finishPatrolRun('goal_reached');
@@ -1507,8 +1493,18 @@ export class PatrolMissionScene extends Phaser.Scene {
       }
     }
     this.worldMap.update(delta, this.scrollSpeed);
-    if (this.finishLineContainer) {
-      this.finishLineContainer.x -= baseDx;
+    if (this.northPoleFinishBase) {
+      const targetMeters = this.modeRules.targetDistanceMeters ?? STORY_TARGET_DISTANCE_METERS;
+      if (!this.missionCompleted) {
+        // Sincroniza exactamente el avance del cuartel con los metros restantes hacia la meta
+        const syncedX = FINISH_LINE_GOAL_X + Math.max(0, targetMeters - this.distanceMeters) * 12.5;
+        this.northPoleFinishBase.setX(syncedX);
+      } else {
+        // Al frenar tras cruzar la meta mantiene el cuartel y a Santa centrados en cuadro
+        const nextX = Math.max(FINISH_BASE_REST_MIN_X, this.northPoleFinishBase.getX() - baseDx);
+        this.northPoleFinishBase.setX(nextX);
+      }
+      this.northPoleFinishBase.update(time, delta);
     }
     if (!this.missionCompleted) {
       this.updateHazards(dt, baseDx);
