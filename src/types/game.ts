@@ -28,7 +28,7 @@ export type PlayableCharacterId = 'bravo' | 'victoria';
 export type CharacterFacing = 'front' | 'left' | 'right' | 'back';
 
 /** Gestos articulados de brazos para los personajes. */
-export type CharacterGesture = 'idle' | 'salute' | 'thumbsup' | 'tablet' | 'aim' | 'drive';
+export type CharacterGesture = 'idle' | 'salute' | 'wave' | 'thumbsup' | 'tablet' | 'aim' | 'drive';
 
 /** Expresiones faciales/reacción de cabeza. */
 export type CharacterExpression = 'neutral' | 'happy' | 'alert' | 'talk';
@@ -39,9 +39,10 @@ export const ATLAS_KEYS = {
   WORLD: 'atlas_world',
 } as const;
 
-/** Claves globales de videos cinemáticos cargados en BootScene. */
+/** Claves globales de videos cinemáticos cargados en BootScene o escenas de video. */
 export const VIDEO_KEYS = {
   INTRO: 'intro_video',
+  OUTRO: 'outro_video',
 } as const;
 
 /** Claves de escenas registradas en Phaser 4. */
@@ -49,6 +50,7 @@ export const SCENE_KEYS = {
   BOOT: 'BootScene',
   KIOSK_ATTRACT: 'KioskAttractScene',
   INTRO_VIDEO: 'IntroVideoScene',
+  OUTRO_VIDEO: 'OutroVideoScene',
   LETTER_CREATOR: 'LetterCreatorScene',
   MINIGAME_PANEL: 'MinigamePanelScene',
   CHARACTER_SELECT: 'CharacterSelectScene',

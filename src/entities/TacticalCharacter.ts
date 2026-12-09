@@ -226,9 +226,15 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
       this.frontArmSprite.setVisible(false).setRotation(0).setScale(1, 1);
 
       // Aplica gesto articulado en el hombro correspondiente
-      if (this.gesture === 'salute' || this.gesture === 'thumbsup' || this.gesture === 'tablet') {
-        const g = gestures[this.gesture];
-        const frame = `${p}_arm_${this.gesture}`;
+      if (
+        this.gesture === 'salute' ||
+        this.gesture === 'wave' ||
+        this.gesture === 'thumbsup' ||
+        this.gesture === 'tablet'
+      ) {
+        const anchorKey = this.gesture === 'wave' ? 'salute' : this.gesture;
+        const g = gestures[anchorKey];
+        const frame = `${p}_arm_${anchorKey}`;
         if (g.replacesSide === 'left') {
           this.leftArmSprite.setVisible(false);
         } else {
@@ -237,7 +243,7 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
 
         const scaleX = g.scaleX ?? 1;
         const scaleY = g.scaleY ?? 1;
-        const angleDeg = g.angleDeg ?? 0;
+        const angleDeg = (g.angleDeg ?? 0) + (this.gesture === 'wave' ? -20 : 0);
 
         if (g.inFrontOfTorso) {
           this.frontArmSprite
@@ -534,7 +540,15 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
       this.bodyPivot.setScale(1 - breath * 0.006, 1 + breath * 0.012);
       this.shadow.setScale(1, 1);
 
-      if (this.gesture === 'idle' && !this.shouldUseStaticBody()) {
+      if (this.gesture === 'wave' && !this.shouldUseStaticBody()) {
+        // Oscilación alegre de brazo elevado saludando y balanceo sutil de cabeza/cuerpo
+        const baseWaveAngle = (this.spec.gestures.salute.angleDeg ?? 0) - 20;
+        const waveOsc = Math.sin(this.animClock * 9.5);
+        this.frontArmSprite.setAngle(baseWaveAngle + waveOsc * 16);
+        this.headContainer.setAngle(Math.sin(this.animClock * 4.75) * 3.5);
+        this.bodyPivot.setRotation(Math.sin(this.animClock * 4.75) * 0.018);
+        this.rightArmSprite.rotation = -0.05 + Math.sin(this.animClock * 4.75) * 0.07;
+      } else if (this.gesture === 'idle' && !this.shouldUseStaticBody()) {
         this.leftArmSprite.rotation = breath * 0.03;
         this.rightArmSprite.rotation = -breath * 0.03;
       }
