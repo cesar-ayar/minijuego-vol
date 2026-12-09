@@ -334,14 +334,175 @@ export interface PatrolModeRules {
   rankingEnabled: boolean;
 }
 
-/** Meta oficial de distancia para finalizar el modo historia (metros). */
+/** Meta por defecto de distancia para finalizar el modo historia (metros). */
 export const STORY_TARGET_DISTANCE_METERS = 3000;
+
+/** Límite mínimo configurable para la distancia del modo historia (metros). */
+export const STORY_DISTANCE_MIN_METERS = 200;
+
+/** Límite máximo configurable para la distancia del modo historia (metros). */
+export const STORY_DISTANCE_MAX_METERS = 20000;
+
+/** Distancias predefinidas recomendadas para selección rápida en kiosco (metros). */
+export const STORY_DISTANCE_PRESETS = [500, 1000, 1500, 2000, 3000, 5000] as const;
+
+/** Clave de respaldo local para persistir la distancia configurada del modo historia. */
+export const STORY_DISTANCE_STORAGE_KEY = 'pn3e_story_distance_meters_v1';
 
 /** Alias mantenido por compatibilidad para la meta de 3,000 metros. */
 export const KIOSK_TARGET_DISTANCE_METERS = STORY_TARGET_DISTANCE_METERS;
 
 /** Tiempo de relevo automático en la pantalla de cierre del kiosco (segundos). */
 export const KIOSK_FINISH_AUTO_RETURN_SEC = 18;
+
+/** Opciones de resolución de la distancia objetivo del modo historia. */
+export interface ResolveStoryDistanceOptions {
+  explicitDistance?: unknown;
+  registryDistance?: unknown;
+  search?: string | null;
+  storedDistance?: unknown;
+  envDistance?: unknown;
+}
+
+/**
+ * Parsea una entrada arbitraria de distancia en metros y la acota al rango seguro
+ * `[STORY_DISTANCE_MIN_METERS, STORY_DISTANCE_MAX_METERS]`. Devuelve `null` si es inválida.
+ */
+export function parseStoryDistanceInput(value: unknown): number | null {
+  let numeric: number;
+  if (typeof value === 'number') {
+    numeric = value;
+  } else if (typeof value === 'string') {
+    const cleaned = value.trim().replace(/[,\s_]/g, '');
+    if (cleaned.length === 0) return null;
+    numeric = Number(cleaned);
+  } else {
+    return null;
+  }
+
+  if (!Number.isFinite(numeric) || numeric <= 0) {
+    return null;
+  }
+
+  return Math.max(
+    STORY_DISTANCE_MIN_METERS,
+    Math.min(STORY_DISTANCE_MAX_METERS, Math.round(numeric))
+  );
+}
+
+/** Normaliza una distancia del modo historia devolviendo `fallback` si la entrada no es válida. */
+export function normalizeStoryDistanceMeters(
+  value: unknown,
+  fallback = STORY_TARGET_DISTANCE_METERS
+): number {
+  const parsed = parseStoryDistanceInput(value);
+  return parsed ?? fallback;
+}
+
+/** Formatea una distancia en metros con separador de miles legible para kiosco (ej. `3,000 m`). */
+export function formatDistanceMeters(meters: number): string {
+  const safe = Math.max(0, Math.round(Number.isFinite(meters) ? meters : 0));
+  return `${safe.toLocaleString('es-MX')} m`;
+}
+
+/** Lee la distancia del modo historia desde parámetros de URL (`?storyDistance=` o `?distancia=`). */
+export function readStoryDistanceFromSearch(search: string): number | null {
+  if (!search) return null;
+  const params = new URLSearchParams(search);
+  const raw = params.get('storyDistance') ?? params.get('distancia');
+  return parseStoryDistanceInput(raw);
+}
+
+/** Obtiene la distancia por defecto configurada vía `VITE_STORY_DISTANCE_METERS` o `3000` m. */
+export function getDefaultStoryDistanceMeters(envValue?: unknown): number {
+  const rawEnv =
+    envValue !== undefined
+      ? envValue
+      : (import.meta as unknown as { env?: Record<string, unknown> }).env?.VITE_STORY_DISTANCE_METERS;
+  return normalizeStoryDistanceMeters(rawEnv, STORY_TARGET_DISTANCE_METERS);
+}
+
+/** Lee la distancia guardada en `localStorage` (seguro en entornos sin navegador). */
+export function loadSavedStoryDistanceMeters(): number | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(STORY_DISTANCE_STORAGE_KEY);
+    return parseStoryDistanceInput(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** Guarda en `localStorage` la distancia normalizada del modo historia y devuelve el valor aplicado. */
+export function saveStoryDistanceMeters(meters: number): number {
+  const normalized = normalizeStoryDistanceMeters(meters, getDefaultStoryDistanceMeters());
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORY_DISTANCE_STORAGE_KEY, String(normalized));
+    }
+  } catch {
+    // En kioscos sin almacenamiento persistente se conserva únicamente en memoria
+  }
+  return normalized;
+}
+
+/** Elimina la preferencia personalizada guardada para restaurar el valor por defecto o de entorno. */
+export function clearSavedStoryDistanceMeters(): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(STORY_DISTANCE_STORAGE_KEY);
+    }
+  } catch {
+    // Sin acción si `localStorage` no está disponible
+  }
+}
+
+/**
+ * Resuelve la distancia efectiva del modo historia según prioridad:
+ * 1. Parámetro explícito de escena (`explicitDistance`)
+ * 2. Configuración activa en `registry` (`registryDistance`)
+ * 3. Parámetro de URL (`?storyDistance=` o `?distancia=`)
+ * 4. Preferencia guardada en kiosco (`localStorage`)
+ * 5. Variable de entorno (`VITE_STORY_DISTANCE_METERS`)
+ * 6. Valor oficial por defecto (`3000` m)
+ */
+export function resolveStoryTargetDistanceMeters(
+  options: ResolveStoryDistanceOptions = {}
+): number {
+  const explicit = parseStoryDistanceInput(options.explicitDistance);
+  if (explicit !== null) return explicit;
+
+  const fromRegistry = parseStoryDistanceInput(options.registryDistance);
+  if (fromRegistry !== null) return fromRegistry;
+
+  const searchString =
+    options.search !== undefined
+      ? options.search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : null;
+  if (searchString) {
+    const fromUrl = readStoryDistanceFromSearch(searchString);
+    if (fromUrl !== null) return fromUrl;
+  }
+
+  const stored =
+    options.storedDistance !== undefined
+      ? parseStoryDistanceInput(options.storedDistance)
+      : loadSavedStoryDistanceMeters();
+  if (stored !== null) return stored;
+
+  return getDefaultStoryDistanceMeters(options.envDistance);
+}
+
+/** Calcula la anticipación segura (m) para desplegar el Cuartel del Polo Norte antes de la meta. */
+export function computeFinishBaseSpawnLeadMeters(
+  targetMeters: number,
+  defaultLeadMeters = 120
+): number {
+  const safeTarget = normalizeStoryDistanceMeters(targetMeters);
+  return Math.min(defaultLeadMeters, Math.max(40, Math.round(safeTarget * 0.4)));
+}
 
 /**
  * Resuelve el modo de juego según el origen de entrada:
@@ -366,12 +527,18 @@ export function resolvePatrolGameMode(options: {
 }
 
 /** Devuelve las reglas efectivas de meta, vidas, tiempo y ranking para el modo elegido. */
-export function getPatrolModeRules(mode: PatrolGameMode): PatrolModeRules {
+export function getPatrolModeRules(
+  mode: PatrolGameMode,
+  storyTargetDistanceMeters?: number
+): PatrolModeRules {
   if (mode === 'story') {
     return {
       mode: 'story',
       label: 'MODO HISTORIA',
-      targetDistanceMeters: STORY_TARGET_DISTANCE_METERS,
+      targetDistanceMeters: normalizeStoryDistanceMeters(
+        storyTargetDistanceMeters,
+        STORY_TARGET_DISTANCE_METERS
+      ),
       hasLifeLimit: false,
       tracksTimeOnly: true,
       rankingEnabled: false,
