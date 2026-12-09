@@ -367,7 +367,7 @@ export class NorthPoleFinishBase {
     layer.add(santaHalo);
     this.lampGlows.push(santaHalo);
 
-    // Comandante Santa articulado saludando con la mano elevada y expresión feliz
+    // Comandante Santa con las nuevas siluetas dando la bienvenida en la meta
     const santaScale = 0.56;
     const santaY = groundY - Math.round(170 * santaScale);
     this.santa = new TacticalCharacter(this.scene, santaX, santaY, {
@@ -375,7 +375,7 @@ export class NorthPoleFinishBase {
       facing: 'front',
       gesture: 'wave',
       expression: 'happy',
-      visualMode: 'modular',
+      visualMode: 'auto',
     });
     this.santa.setScale(santaScale);
     layer.add(this.santa);
@@ -585,17 +585,22 @@ export class NorthPoleFinishBase {
     if (this.celebrated) return;
     this.celebrated = true;
     this.revealSantaSpeech();
-    this.santa.setGesture('wave');
+    this.santa.setFacing('left');
+    this.santa.setGesture('jump');
     this.santa.setExpression('happy');
 
     // Salto alegre de bienvenida de Comandante Santa al recibir el convoy
     this.scene.tweens.add({
       targets: this.santa,
-      y: this.santa.y - 12,
+      y: this.santa.y - 14,
       duration: 210,
       yoyo: true,
       repeat: 2,
       ease: 'Sine.easeOut',
+      onComplete: () => {
+        this.santa.setFacing('front');
+        this.santa.setGesture('thumbsup');
+      },
     });
   }
 

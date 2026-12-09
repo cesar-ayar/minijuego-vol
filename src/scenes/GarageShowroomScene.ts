@@ -197,9 +197,19 @@ export class GarageShowroomScene extends Phaser.Scene {
       victoriaSelected ? '★ SGTO. VICTORIA (Gesto)' : 'SGTO. VICTORIA (Gesto)',
       204,
       () => {
-        const gestures: CharacterGesture[] = ['idle', 'tablet', 'salute', 'thumbsup', 'aim'];
+        const gestures: CharacterGesture[] = [
+          'idle',
+          'salute',
+          'thumbsup',
+          'tablet',
+          'walk',
+          'run',
+          'jump',
+          'board_car',
+        ];
         this.victoriaGestureIndex = (this.victoriaGestureIndex + 1) % gestures.length;
         const g = gestures[this.victoriaGestureIndex];
+        this.victoria.setFacing(g === 'idle' || g === 'salute' || g === 'thumbsup' ? 'front' : 'right');
         this.victoria.setGesture(g);
         this.victoria.setExpression(g === 'idle' ? 'neutral' : this.victoriaGestureIndex % 2 === 0 ? 'happy' : 'talk');
       },
@@ -212,11 +222,21 @@ export class GarageShowroomScene extends Phaser.Scene {
       bravoSelected ? '★ SGTO. BRAVO (Gesto)' : 'SGTO. BRAVO (Gesto)',
       180,
       () => {
-        const gestures: CharacterGesture[] = ['idle', 'salute', 'thumbsup', 'tablet', 'aim'];
+        const gestures: CharacterGesture[] = [
+          'idle',
+          'salute',
+          'thumbsup',
+          'tablet',
+          'walk',
+          'run',
+          'jump',
+          'board_car',
+        ];
         this.bravoGestureIndex = (this.bravoGestureIndex + 1) % gestures.length;
         const g = gestures[this.bravoGestureIndex];
         this.bravo.stopMoving(true);
         this.bravoPatrolBtn.setActiveState(false).setLabel('Patrullar');
+        this.bravo.setFacing(g === 'idle' || g === 'salute' || g === 'thumbsup' ? 'front' : 'left');
         this.bravo.setGesture(g);
         this.bravo.setExpression(g === 'idle' ? 'neutral' : g === 'salute' ? 'alert' : 'happy');
       },

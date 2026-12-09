@@ -1242,12 +1242,13 @@ export class VehicleSelectScene extends Phaser.Scene {
       holidayKitVisible: this.holidayKitVisible,
     });
 
-    // Cierra puertas y simula arranque antes del fundido
+    // Cierra puertas y muestra al escolta abordando rumbo al vehículo antes del fundido
     if (this.doorsOpen) {
       this.doorsOpen = false;
       this.vehicle.setDoorsOpen(false);
     }
-    this.escortCharacter.setGesture('thumbsup');
+    this.escortCharacter.setFacing('right');
+    this.escortCharacter.setGesture('board_car');
     this.escortCharacter.setExpression('happy');
     this.vehicle.setSpeed(Math.max(this.rollSpeed, 180));
 
