@@ -3,6 +3,8 @@ dist/
 .venv-atlas/
 .DS_Store
 *.log
+.env
 imagenes
 raw_assets
 package-lock.json
+
