@@ -108,8 +108,9 @@ export class BootScene extends Phaser.Scene {
       '/assets/atlas_world.json'
     );
 
-    // Registro del video de introducción del juego (con pista de audio habilitada)
+    // Registro de videos cinemáticos del juego (introducción y conclusión con audio habilitado)
     this.load.video(VIDEO_KEYS.INTRO, '/videos/intro/intro.mp4', false);
+    this.load.video(VIDEO_KEYS.OUTRO, '/videos/intro/fin.mp4', false);
   }
 
   public create(): void {

@@ -1,4 +1,4 @@
-// OutroVideoScene: Cinemática de conclusión del Modo Historia (/videos/outro/conclusion.mp4)
+// OutroVideoScene: Cinemática de conclusión del Modo Historia (/videos/intro/fin.mp4)
 
 import Phaser from 'phaser';
 import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
@@ -6,7 +6,7 @@ import { SCENE_KEYS, VIDEO_KEYS } from '@/types/game';
 import { TacticalButton } from '@/ui/TacticalButton';
 
 /** Ruta oficial del video de conclusión del Modo Historia servido desde `public/`. */
-export const OUTRO_VIDEO_URL = '/videos/outro/conclusion.mp4';
+export const OUTRO_VIDEO_URL = '/videos/intro/fin.mp4';
 
 /** Datos opcionales recibidos desde `PatrolMissionScene` al completar los 3,000 m en Modo Historia. */
 export interface OutroVideoSceneData {
@@ -54,7 +54,7 @@ export class OutroVideoScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#060a12');
     this.cameras.main.fadeIn(300, 6, 10, 18);
 
-    // Usa el video precargado en caché si existe; de lo contrario carga directo desde `public/videos/outro/`
+    // Usa el video precargado en BootScene si existe; de lo contrario carga directo desde `public/videos/intro/fin.mp4`
     const hasCached = this.cache.video.exists(VIDEO_KEYS.OUTRO);
     const video = hasCached
       ? this.add.video(cx, cy, VIDEO_KEYS.OUTRO)
