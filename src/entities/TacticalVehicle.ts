@@ -3,11 +3,26 @@
 import Phaser from 'phaser';
 import { VEHICLE_SPECS, type VehicleSpec } from '@/config/vehicles';
 import {
+  computeTurretRhythm,
+  createVehicleAirState,
+  type VehicleAirState,
+} from '@/rules/patrolGameplay';
+import {
   ATLAS_KEYS,
   type VehicleId,
   type VehicleView,
   type WheelMode,
 } from '@/types/game';
+
+/** Contexto dinámico opcional de conducción para sincronizar torreta y vuelo 2.5D. */
+export interface VehicleMotionContext {
+  /** Entrada de aceleración (-1 frenando, 0 crucero, +1 acelerando). */
+  throttleInput?: number;
+  /** Velocidad vertical de cambio de carril (px/s). */
+  lateralVelocity?: number;
+  /** Estado aéreo 2.5D del vehículo (salto o vuelo en rampa). */
+  airState?: Readonly<VehicleAirState>;
+}
 
 /** Opciones iniciales al instanciar un vehículo táctico navideño. */
 export interface TacticalVehicleOptions {
@@ -42,6 +57,14 @@ export class TacticalVehicle extends Phaser.GameObjects.Container {
   public angularVelocity = 0;
   /** Ángulo objetivo de la torreta en grados. */
   private turretAngleDeg = 0;
+  /** Ángulo manual suavizado de la torreta al combinar con movimiento rítmico. */
+  private smoothedManualTurretDeg = 0;
+  /** Activa el movimiento automático de la torreta al ritmo del vehículo (modo patrulla). */
+  private turretRhythmEnabled = false;
+  /** Telemetría de conducción y vuelo sincronizada desde la escena. */
+  private throttleInput = 0;
+  private lateralVelocity = 0;
+  private airState: VehicleAirState = createVehicleAirState();
   /** Acumulador interno para parpadeo estroboscópico y luces navideñas. */
   private fxClock = 0;
 
@@ -445,6 +468,9 @@ export class TacticalVehicle extends Phaser.GameObjects.Container {
   /** Gira la torreta superior a un ángulo en grados (con inclinación suave). */
   public setTurretAngle(angleDeg: number): void {
     this.turretAngleDeg = Phaser.Math.Clamp(angleDeg, -22, 22);
+    if (this.turretRhythmEnabled) {
+      return;
+    }
     this.scene.tweens.killTweensOf(this.turretContainer);
     this.scene.tweens.add({
       targets: this.turretContainer,
@@ -452,6 +478,37 @@ export class TacticalVehicle extends Phaser.GameObjects.Container {
       duration: 220,
       ease: 'Sine.easeOut',
     });
+  }
+
+  /** Activa o desactiva el movimiento rítmico automático de la torreta según el vehículo. */
+  public setTurretRhythmEnabled(enabled: boolean): void {
+    this.turretRhythmEnabled = enabled;
+    if (enabled) {
+      this.scene.tweens.killTweensOf(this.turretContainer);
+      this.smoothedManualTurretDeg = this.turretAngleDeg;
+    } else {
+      this.turretContainer.setPosition(this.spec.anchors.turret.x, this.spec.anchors.turret.y);
+      this.turretContainer.setAngle(this.turretAngleDeg);
+    }
+  }
+
+  /** Actualiza la telemetría de marcha, cambio de carril y vuelo 2.5D para animar el chasis y torreta. */
+  public setMotionContext(context: VehicleMotionContext): void {
+    if (context.throttleInput !== undefined) {
+      this.throttleInput = Phaser.Math.Clamp(context.throttleInput, -1, 1);
+    }
+    if (context.lateralVelocity !== undefined) {
+      this.lateralVelocity = context.lateralVelocity;
+    }
+    if (context.airState) {
+      this.airState.height = context.airState.height;
+      this.airState.velocity = context.airState.velocity;
+      this.airState.isRampFlight = context.airState.isRampFlight;
+      this.airState.jumpBufferSec = context.airState.jumpBufferSec;
+      this.airState.rampBoostSec = context.airState.rampBoostSec;
+      this.airState.pitchDeg = context.airState.pitchDeg;
+      this.airState.landingSquash = context.airState.landingSquash;
+    }
   }
 
   /** Establece la velocidad lineal (px/s) que controla el giro físico de las ruedas. */
@@ -492,35 +549,88 @@ export class TacticalVehicle extends Phaser.GameObjects.Container {
   public getExhaustWorldPoint(): Phaser.Math.Vector2 {
     const flip = this.modularRoot.scaleX;
     const localX = this.spec.anchors.exhaust.x * flip * this.scaleX;
-    const localY = this.spec.anchors.exhaust.y * this.scaleY;
+    const localY = (this.spec.anchors.exhaust.y + this.modularRoot.y) * this.scaleY;
     return new Phaser.Math.Vector2(this.x + localX, this.y + localY);
   }
 
-  /** Actualización cuadro a cuadro (60 FPS): ruedas, sirenas, luces navideñas y banderín. */
+  /** Actualización cuadro a cuadro (60 FPS): ruedas, suspensión, vuelo, torreta rítmica, sirenas y faros. */
   public updateVehicle(_time: number, delta: number): void {
     const dt = delta / 1000;
     this.fxClock += dt;
 
+    const airHeight = this.airState.height;
+    const isAirborne = airHeight > 0.5;
+    const landingSquash = this.airState.landingSquash;
+
     // 1. Rotación sincronizada de ruedas según velocidad lineal (w = v / r)
     const dirSign = this.spec.naturalFacing;
-    this.angularVelocity = (this.linearSpeed / this.spec.wheelRadius) * dirSign;
+    const wheelSpeedFactor = isAirborne ? 1.15 : 1;
+    this.angularVelocity = ((this.linearSpeed * wheelSpeedFactor) / this.spec.wheelRadius) * dirSign;
     if (Math.abs(this.linearSpeed) > 0.5) {
       this.wheelFrontSprite.rotation += this.angularVelocity * dt;
       this.wheelRearSprite.rotation += this.angularVelocity * dt;
 
-      // Micro-vibración de suspensión y rebote suave de regalos al rodar
-      const bounce = Math.sin(this.fxClock * 18) * Math.min(2.6, Math.abs(this.linearSpeed) * 0.008);
-      this.suspensionRoot.y = bounce;
-      this.giftSackSprite.y = this.spec.anchors.giftSack.y + bounce * 0.7;
+      // Micro-vibración de suspensión en suelo y rebote amortiguado al despegar/aterrizar
+      const groundBounce = isAirborne
+        ? 0
+        : Math.sin(this.fxClock * 18) * Math.min(2.6, Math.abs(this.linearSpeed) * 0.008);
+      this.suspensionRoot.y = groundBounce + landingSquash * 8.5;
+      this.giftSackSprite.y =
+        this.spec.anchors.giftSack.y +
+        groundBounce * 0.7 +
+        (isAirborne ? -Math.min(4, airHeight * 0.025) : landingSquash * 4);
     } else {
       // Respiración mínima del motor en ralentí
-      this.suspensionRoot.y = Math.sin(this.fxClock * 6.5) * 0.65;
+      this.suspensionRoot.y = Math.sin(this.fxClock * 6.5) * 0.65 + landingSquash * 8.5;
       this.giftSackSprite.y = this.spec.anchors.giftSack.y;
     }
 
+    // 1b. Elevación 2.5D (salto / vuelo en rampa), cabeceo, sombra dinámica y compresión de aterrizaje
+    const isSide = this.currentView === 'left' || this.currentView === 'right';
+    if (isSide) {
+      this.modularRoot.y = -airHeight;
+      const facingSign = this.currentView === 'left' ? -1 : 1;
+      this.modularRoot.angle = -this.airState.pitchDeg * facingSign;
+
+      // Squash & stretch suave en suspensión al aterrizar o elevarse
+      const stretchY = isAirborne
+        ? 1 + Phaser.Math.Clamp(this.airState.velocity / 14000, -0.025, 0.045)
+        : 1 - landingSquash * 0.1;
+      const stretchX = isAirborne ? 1 / stretchY : 1 + landingSquash * 0.055;
+      this.suspensionRoot.setScale(stretchX, stretchY);
+
+      // Sombra de contacto anclada al suelo que se reduce y suaviza con la altura de vuelo
+      const shadowScale = Phaser.Math.Clamp(1 - airHeight / 340, 0.42, 1);
+      this.shadowEllipse.setScale(shadowScale, shadowScale * 0.96);
+      this.shadowEllipse.setAlpha(Phaser.Math.Clamp(0.36 - airHeight * 0.001, 0.13, 0.36));
+
+      // 1c. Movimiento rítmico de la torreta acoplado a la marcha, carril y vuelo del vehículo
+      if (this.turretRhythmEnabled) {
+        this.smoothedManualTurretDeg = Phaser.Math.Linear(
+          this.smoothedManualTurretDeg,
+          this.turretAngleDeg,
+          Math.min(1, dt * 10)
+        );
+        const rhythm = computeTurretRhythm({
+          clockSec: this.fxClock,
+          linearSpeed: this.linearSpeed,
+          throttleInput: this.throttleInput,
+          lateralVelocity: this.lateralVelocity,
+          airState: this.airState,
+          manualOffsetDeg: this.smoothedManualTurretDeg,
+        });
+        const flip = this.modularRoot.scaleX;
+        this.turretContainer.setPosition(
+          this.spec.anchors.turret.x + rhythm.offsetX * flip,
+          this.spec.anchors.turret.y + rhythm.offsetY
+        );
+        this.turretContainer.setAngle(rhythm.screenAngleDeg * flip);
+      }
+    }
+
     // 2. Ondeo suave del banderín táctico "N-III-E"
-    const windFreq = 4.2 + Math.min(8, Math.abs(this.linearSpeed) * 0.02);
-    this.pennantSprite.rotation = Math.sin(this.fxClock * windFreq) * 0.08;
+    const windFreq = 4.2 + Math.min(8, Math.abs(this.linearSpeed) * 0.02) + (isAirborne ? 4.5 : 0);
+    this.pennantSprite.rotation = Math.sin(this.fxClock * windFreq) * (isAirborne ? 0.14 : 0.08);
 
     // 3. Parpadeo estroboscópico alternado rojo / azul (barra SEDENA)
     if (this.sirensOn) {
