@@ -74,6 +74,7 @@ export function attachKioskIdleMonitor(
       headlightsOn: true,
       holidayKitVisible: true,
       christmasLetter: null,
+      lastStoryRun: null,
     });
 
     // Detiene escenas activas y lanza limpiamente el protector de pantalla

@@ -1,7 +1,6 @@
 // OutroVideoScene: Cinemática de conclusión del Modo Historia (/videos/intro/fin.mp4)
 
 import Phaser from 'phaser';
-import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
 import { SCENE_KEYS, VIDEO_KEYS } from '@/types/game';
 import { TacticalButton } from '@/ui/TacticalButton';
 
@@ -16,9 +15,9 @@ export interface OutroVideoSceneData {
 }
 
 /**
- * Escena final del Modo Historia que reproduce el video de conclusión a pantalla completa (1280×720).
+ * Escena de cinemática final del Modo Historia que reproduce el video de conclusión a pantalla completa (1280×720).
  * Incluye respaldo ante bloqueo de autoplay con audio, control de sonido, barra de progreso,
- * respaldo elegante si aún no se coloca el archivo MP4 y relevo limpio de kiosco al finalizar.
+ * respaldo elegante si aún no se coloca el archivo MP4 y transición a la carta final del niño.
  */
 export class OutroVideoScene extends Phaser.Scene {
   private outroVideo?: Phaser.GameObjects.Video;
@@ -91,9 +90,9 @@ export class OutroVideoScene extends Phaser.Scene {
       this.refreshSoundControl();
     });
 
-    // Al concluir el video, purga la sesión del turno y vuelve al protector del kiosco
+    // Al concluir el video, pasa al momento final con la carta del niño para enviar o guardar
     video.once(Phaser.GameObjects.Events.VIDEO_COMPLETE, () => {
-      this.finishAndReturnToKiosk();
+      this.proceedToFinalLetter();
     });
 
     // Si el archivo aún no existe o falla la decodificación, muestra respaldo limpio sin bloquear el kiosco
@@ -156,13 +155,13 @@ export class OutroVideoScene extends Phaser.Scene {
     }).setDepth(30);
 
     new TacticalButton(this, width - 134, height - 34, {
-      label: 'FINALIZAR TURNO →',
+      label: 'VER MI CARTA →',
       width: 220,
       height: 36,
       accentColor: 0xd8a33a,
       active: true,
       fontSize: '13px',
-      onClick: () => this.finishAndReturnToKiosk(),
+      onClick: () => this.proceedToFinalLetter(),
     }).setDepth(30);
   }
 
@@ -220,26 +219,26 @@ export class OutroVideoScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const continueBtn = new TacticalButton(this, 0, 82, {
-      label: 'Nuevo Turno (Kiosco) [ENTER]',
+      label: 'Ver Mi Carta Final [ENTER]',
       width: 280,
       height: 44,
       accentColor: 0x2fb36c,
       active: true,
-      onClick: () => this.finishAndReturnToKiosk(),
+      onClick: () => this.proceedToFinalLetter(),
     });
 
     box.add([bg, title, info, continueBtn]);
     this.fallbackContainer = box;
   }
 
-  /** Registra atajos de teclado para kiosco (Espacio/Enter/Esc cierran; M alterna sonido). */
+  /** Registra atajos de teclado para kiosco (Espacio/Enter/Esc avanzan a la carta; M alterna sonido). */
   private bindKeyboardShortcuts(): void {
     const kb = this.input.keyboard;
     if (!kb) return;
 
-    kb.on('keydown-SPACE', () => this.finishAndReturnToKiosk());
-    kb.on('keydown-ENTER', () => this.finishAndReturnToKiosk());
-    kb.on('keydown-ESC', () => this.finishAndReturnToKiosk());
+    kb.on('keydown-SPACE', () => this.proceedToFinalLetter());
+    kb.on('keydown-ENTER', () => this.proceedToFinalLetter());
+    kb.on('keydown-ESC', () => this.proceedToFinalLetter());
     kb.on('keydown-M', () => this.toggleMute());
   }
 
@@ -276,8 +275,8 @@ export class OutroVideoScene extends Phaser.Scene {
     this.fallbackContainer = undefined;
   }
 
-  /** Purga la sesión efímera del turno y regresa suavemente a `KioskAttractScene`. */
-  private finishAndReturnToKiosk(): void {
+  /** Avanza suavemente al momento final donde el niño puede enviar o guardar su carta oficial. */
+  private proceedToFinalLetter(): void {
     if (this.isTransitioning) return;
     this.isTransitioning = true;
 
@@ -285,27 +284,12 @@ export class OutroVideoScene extends Phaser.Scene {
       this.outroVideo.stop(false);
     }
 
-    // Purga estado efímero del turno al completar la historia del kiosco
-    this.registry.set({
-      kioskMode: true,
-      gameMode: 'story',
-      launchSource: 'letter',
-      rankingMode: false,
-      selectedMinigameId: null,
-      selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
-      selectedVehicle: 'ocelot',
-      weatherPhase: 'night',
-      wheelMode: 'chains',
-      sirensOn: true,
-      xmasLightsOn: true,
-      headlightsOn: true,
-      holidayKitVisible: true,
-      christmasLetter: null,
-    });
-
     this.cameras.main.fadeOut(320, 6, 10, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(SCENE_KEYS.KIOSK_ATTRACT);
+      this.scene.start(SCENE_KEYS.LETTER_DELIVERY, {
+        elapsedTimeLabel: this.elapsedTimeLabel,
+        folio: this.folio,
+      });
     });
   }
 
