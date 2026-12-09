@@ -12,6 +12,7 @@ import {
   type CharacterGesture,
   type CharacterId,
 } from '@/types/game';
+import { TacticalButton } from '@/ui/TacticalButton';
 import { WinterWorldMap } from '@/world/WinterWorldMap';
 
 /** Estado y metadatos de cada personaje mostrado en el protector de pantalla. */
@@ -423,9 +424,18 @@ export class KioskAttractScene extends Phaser.Scene {
       this.startExperience();
     });
 
+    // Botón directo al Panel de Minijuegos (Modo Minijuego con 3 vidas y ranking)
+    new TacticalButton(this, width - 154, btnY, {
+      label: '★ Panel de Minijuegos [M]',
+      width: 244,
+      height: 48,
+      accentColor: 0xf2c14e,
+      onClick: () => this.openMinigamePanel(),
+    }).setDepth(56);
+
     // Indicador de teclado debajo del botón
     this.add
-      .text(cx, 694, 'Toca ARRANCAR o pulsa [ESPACIO] / [ENTER] para comenzar', {
+      .text(cx, 694, 'Toca ARRANCAR [ESPACIO / ENTER] (Historia)  •  [M] Panel de Minijuegos (Ranking)', {
         fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
         fontSize: '13px',
         fontStyle: 'bold',
@@ -467,6 +477,7 @@ export class KioskAttractScene extends Phaser.Scene {
 
     kb.on('keydown-SPACE', () => this.startExperience());
     kb.on('keydown-ENTER', () => this.startExperience());
+    kb.on('keydown-M', () => this.openMinigamePanel());
   }
 
   /** Inicia los ciclos automáticos de coreografía de personajes y rotación de subtítulos. */
@@ -586,10 +597,12 @@ export class KioskAttractScene extends Phaser.Scene {
     if (this.isTransitioning) return;
     this.isTransitioning = true;
 
-    // Restablece sesión limpia en `this.registry` para el nuevo turno del kiosco
+    // Restablece sesión limpia en `this.registry` para el nuevo turno del kiosco (ruta historia)
     this.registry.set({
       kioskMode: true,
-      rankingMode: true,
+      gameMode: 'story',
+      launchSource: 'letter',
+      rankingMode: false,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
@@ -611,6 +624,33 @@ export class KioskAttractScene extends Phaser.Scene {
     this.cameras.main.fadeOut(320, 6, 10, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.start(SCENE_KEYS.INTRO_VIDEO);
+    });
+  }
+
+  /** Abre directamente el Panel de Minijuegos configurando el modo minijuego (3 vidas + ranking). */
+  private openMinigamePanel(): void {
+    if (this.isTransitioning) return;
+    this.isTransitioning = true;
+
+    this.registry.set({
+      kioskMode: true,
+      gameMode: 'minigame',
+      launchSource: 'minigames_panel',
+      rankingMode: true,
+      selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
+      selectedVehicle: 'ocelot',
+      weatherPhase: 'night',
+      wheelMode: 'chains',
+      sirensOn: true,
+      xmasLightsOn: true,
+      headlightsOn: true,
+      holidayKitVisible: true,
+      christmasLetter: null,
+    });
+
+    this.cameras.main.fadeOut(280, 6, 10, 18);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.start(SCENE_KEYS.MINIGAME_PANEL);
     });
   }
 

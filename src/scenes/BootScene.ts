@@ -116,7 +116,9 @@ export class BootScene extends Phaser.Scene {
     // Inicializa el registro efímero de sesión para el kiosco
     this.registry.set({
       kioskMode: true,
-      rankingMode: true,
+      gameMode: 'story',
+      launchSource: 'letter',
+      rankingMode: false,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',

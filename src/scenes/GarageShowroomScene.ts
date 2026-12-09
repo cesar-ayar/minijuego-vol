@@ -646,10 +646,12 @@ export class GarageShowroomScene extends Phaser.Scene {
     );
   }
 
-  /** Guarda la configuración activa y pasa a la escena de patrulla con parallax (modo ranking libre). */
+  /** Guarda la configuración activa y pasa a la escena de patrulla en Modo Minijuego (ranking). */
   private launchPatrolMission(): void {
     this.registry.set({
       kioskMode: false,
+      gameMode: 'minigame',
+      launchSource: 'showroom',
       rankingMode: true,
       christmasLetter: null,
       selectedVehicle: this.activeVehicleId,

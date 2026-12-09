@@ -462,14 +462,16 @@ export class LetterCreatorScene extends Phaser.Scene {
       sigStatus.textContent = 'Sin firmar';
     });
 
-    // Opción exprés para jugar sin carta (activa modo ranking con 3 vidas y pasa al Momento 3)
+    // Opción exprés para jugar sin carta: abre el Panel de Minijuegos (Modo Minijuego + ranking)
     skipBtn.addEventListener('click', () => {
       if (this.isTransitioning) return;
       this.registry.set({
         christmasLetter: null,
+        gameMode: 'minigame',
+        launchSource: 'minigames_panel',
         rankingMode: true,
       });
-      this.proceedToCharacterSelect();
+      this.proceedToMinigamePanel();
     });
 
     // Envío y sellado oficial de la carta
@@ -507,9 +509,11 @@ export class LetterCreatorScene extends Phaser.Scene {
       const finalLetter = buildChristmasLetterData(draft);
       if (!finalLetter) return;
 
-      // Guarda la carta en memoria efímera del turno y desactiva límite de vidas (ruta carta)
+      // Guarda la carta en memoria efímera del turno y activa Modo Historia (3000 m, sin límite de vidas)
       this.registry.set({
         christmasLetter: finalLetter,
+        gameMode: 'story',
+        launchSource: 'letter',
         rankingMode: false,
       });
       this.isTransitioning = true;
@@ -544,14 +548,30 @@ export class LetterCreatorScene extends Phaser.Scene {
     });
   }
 
-  /** Transiciona suavemente al selector de personaje (Momento 3) tras completar u omitir la carta. */
+  /** Transiciona suavemente al selector de personaje en Modo Historia tras sellar la carta. */
   private proceedToCharacterSelect(alreadyLocked = false): void {
     if (!alreadyLocked && this.isTransitioning) return;
     this.isTransitioning = true;
 
     this.cameras.main.fadeOut(320, 6, 10, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(SCENE_KEYS.CHARACTER_SELECT);
+      this.scene.start(SCENE_KEYS.CHARACTER_SELECT, {
+        targetScene: SCENE_KEYS.PATROL_MISSION,
+        backScene: SCENE_KEYS.LETTER_CREATOR,
+        requiresVehicle: true,
+        missionTitle: 'Patrulla Invernal (Modo Historia)',
+      });
+    });
+  }
+
+  /** Abre el Panel de Minijuegos cuando el visitante elige jugar sin carta navideña. */
+  private proceedToMinigamePanel(): void {
+    if (this.isTransitioning) return;
+    this.isTransitioning = true;
+
+    this.cameras.main.fadeOut(280, 6, 10, 18);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.start(SCENE_KEYS.MINIGAME_PANEL);
     });
   }
 

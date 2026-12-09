@@ -25,6 +25,8 @@ import { WinterWorldMap } from '@/world/WinterWorldMap';
 export interface CharacterSelectSceneData {
   /** Escena destino del minijuego/misión tras elegir personaje. */
   targetScene?: string;
+  /** Escena previa a la que regresa el botón Volver (carta navideña o panel de minijuegos). */
+  backScene?: string;
   /** Indica si la misión destino utiliza vehículo y debe pasar por `VehicleSelectScene`. */
   requiresVehicle?: boolean;
   /** Etiqueta de la misión para el selector de vehículo. */
@@ -74,6 +76,7 @@ export class CharacterSelectScene extends Phaser.Scene {
   private hoveredCardId: PlayableCharacterId | null = null;
   private isTransitioning = false;
   private targetScene: string = SCENE_KEYS.PATROL_MISSION;
+  private backScene: string = SCENE_KEYS.LETTER_CREATOR;
   private requiresVehicle = true;
   private missionTitle = 'Patrulla Invernal';
 
@@ -96,6 +99,7 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.hoveredCardId = null;
     this.isTransitioning = false;
     this.targetScene = data?.targetScene ?? SCENE_KEYS.PATROL_MISSION;
+    this.backScene = data?.backScene ?? SCENE_KEYS.LETTER_CREATOR;
     this.requiresVehicle = data?.requiresVehicle ?? true;
     this.missionTitle = data?.missionTitle ?? 'Patrulla Invernal';
     this.confirmHovered = false;
@@ -656,14 +660,14 @@ export class CharacterSelectScene extends Phaser.Scene {
     });
   }
 
-  /** Regresa al Creador de Cartas si el visitante desea redactar o corregir su carta. */
+  /** Regresa a la escena previa (Carta Navideña en modo historia o Panel de Minijuegos). */
   private returnToLetterCreator(): void {
     if (this.isTransitioning) return;
     this.isTransitioning = true;
 
     this.cameras.main.fadeOut(260, 6, 10, 18);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start(SCENE_KEYS.LETTER_CREATOR);
+      this.scene.start(this.backScene);
     });
   }
 
