@@ -6,10 +6,10 @@ import { TacticalVehicle } from '@/entities/TacticalVehicle';
 import { DEFAULT_PLAYABLE_CHARACTER, getPlayableCharacterOption, normalizePlayableCharacter } from '@/rules/characterSelection';
 import {
   KIOSK_FINISH_AUTO_RETURN_SEC,
-  KIOSK_TARGET_DISTANCE_METERS,
   PATROL_DISTANCE_POINTS_STEP_METERS,
   PATROL_HAZARD_SPECS,
   RANKING_MAX_LIVES,
+  STORY_TARGET_DISTANCE_METERS,
   addPatrolPoints,
   applyObstacleCollision,
   computeKioskProgress,
@@ -18,18 +18,28 @@ import {
   createPatrolScoreState,
   createVehicleAirState,
   evaluateHazardInteraction,
+  formatElapsedTime,
   formatLivesHearts,
+  getPatrolModeRules,
   isKioskGoalReached,
   pickNextHazardSpawn,
   requestVehicleJump,
-  resolveLivesEnabledFromSession,
+  resolvePatrolGameMode,
   stepVehicleAir,
   triggerRampFlight,
+  type PatrolGameMode,
   type PatrolHazardKind,
   type PatrolHazardSpec,
+  type PatrolLaunchSource,
+  type PatrolModeRules,
   type PatrolScoreState,
   type VehicleAirState,
 } from '@/rules/patrolGameplay';
+import {
+  fetchRankingEntries,
+  submitRankingScore,
+  type RankingEntry,
+} from '@/rules/patrolRanking';
 import {
   ATLAS_KEYS,
   SCENE_KEYS,
@@ -112,16 +122,22 @@ export class PatrolMissionScene extends Phaser.Scene {
   private hudLivesText!: Phaser.GameObjects.Text;
   private hudCycleText!: Phaser.GameObjects.Text;
 
-  // Estado dinámico de patrulla, meta de kiosco (3000 m), modo ranking y ciclo Día -> Tarde -> Noche
+  // Estado dinámico de patrulla, Modo Historia (3000 m, tiempo) vs Modo Minijuego (3 vidas, ranking)
   private kioskMode = true;
-  private rankingMode = true;
+  private gameMode: PatrolGameMode = 'story';
+  private launchSource: PatrolLaunchSource = 'letter';
+  private modeRules: PatrolModeRules = getPatrolModeRules('story');
+  private rankingMode = false;
+  private elapsedTimeSec = 0;
   private missionCompleted = false;
   private finishReason: 'goal_reached' | 'out_of_lives' = 'goal_reached';
   private finishBannerSpawned = false;
   private finishInputReady = false;
+  private isTypingRankingName = false;
   private finishReturnCountdown: number = KIOSK_FINISH_AUTO_RETURN_SEC;
   private finishLineContainer?: Phaser.GameObjects.Container;
   private finishOverlay?: Phaser.GameObjects.Container;
+  private rankingFormDom?: Phaser.GameObjects.DOMElement;
   private finishCountdownText?: Phaser.GameObjects.Text;
   private kioskProgressBarBg?: Phaser.GameObjects.Graphics;
   private kioskProgressBarFill?: Phaser.GameObjects.Graphics;
@@ -141,25 +157,34 @@ export class PatrolMissionScene extends Phaser.Scene {
     super(SCENE_KEYS.PATROL_MISSION);
   }
 
-  public init(data?: { kioskMode?: boolean; rankingMode?: boolean }): void {
+  public init(data?: {
+    kioskMode?: boolean;
+    gameMode?: PatrolGameMode;
+    launchSource?: PatrolLaunchSource;
+    rankingMode?: boolean;
+  }): void {
     const registryKiosk = this.registry.get('kioskMode');
     this.kioskMode =
       typeof data?.kioskMode === 'boolean' ? data.kioskMode : registryKiosk !== false;
 
+    const rawSource = (data?.launchSource ?? this.registry.get('launchSource')) as
+      | PatrolLaunchSource
+      | undefined;
+    const rawExplicitMode = (data?.gameMode ?? this.registry.get('gameMode')) as
+      | PatrolGameMode
+      | undefined;
     const hasChristmasLetter = Boolean(this.registry.get('christmasLetter'));
-    const registryRanking = this.registry.get('rankingMode');
-    const explicitRanking =
-      typeof data?.rankingMode === 'boolean'
-        ? data.rankingMode
-        : typeof registryRanking === 'boolean'
-          ? registryRanking
-          : undefined;
 
-    // Si se completó previamente la carta navideña, no hay límite de vidas; sin carta aplican 3 vidas
-    this.rankingMode = resolveLivesEnabledFromSession({
+    // Resuelve modo oficial: desde carta navideña -> 'story'; desde panel de minijuegos -> 'minigame'
+    this.gameMode = resolvePatrolGameMode({
+      launchSource: rawSource ?? null,
+      explicitMode: rawExplicitMode ?? null,
       hasChristmasLetter,
-      explicitRankingMode: explicitRanking,
     });
+    this.launchSource =
+      rawSource ?? (this.gameMode === 'story' ? 'letter' : 'minigames_panel');
+    this.modeRules = getPatrolModeRules(this.gameMode);
+    this.rankingMode = this.modeRules.hasLifeLimit && this.modeRules.rankingEnabled;
   }
 
   public create(): void {
@@ -174,15 +199,18 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.holidayKitVisible = (this.registry.get('holidayKitVisible') as boolean) ?? true;
     this.cycleProgress = Math.max(0, WEATHER_ORDER.indexOf(initialPhase));
     this.distanceMeters = 0;
+    this.elapsedTimeSec = 0;
     this.scrollSpeed = 210;
     this.currentSpeedTier = 1;
     this.missionCompleted = false;
     this.finishReason = 'goal_reached';
     this.finishBannerSpawned = false;
     this.finishInputReady = false;
+    this.isTypingRankingName = false;
     this.finishReturnCountdown = KIOSK_FINISH_AUTO_RETURN_SEC;
     this.finishLineContainer = undefined;
     this.finishOverlay = undefined;
+    this.rankingFormDom = undefined;
     this.finishCountdownText = undefined;
     this.kioskProgressBarBg = undefined;
     this.kioskProgressBarFill = undefined;
@@ -214,9 +242,11 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.bindControls();
     this.updateWeatherCycle(0);
 
-    // Limpieza segura de cámara al salir de la escena
+    // Limpieza segura de cámara y formulario DOM al salir de la escena
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.cameras.main.setScroll(0, 0);
+      this.rankingFormDom?.destroy();
+      this.rankingFormDom = undefined;
     });
   }
 
@@ -425,8 +455,14 @@ export class PatrolMissionScene extends Phaser.Scene {
       },
     }).setDepth(54);
 
+    const exitBtnLabel =
+      this.launchSource === 'showroom'
+        ? '← Garage Showroom'
+        : this.gameMode === 'minigame'
+          ? '← Panel Minijuegos'
+          : '← Inicio Kiosco';
     new TacticalButton(this, width - 108, 31, {
-      label: this.kioskMode ? '← Inicio Kiosco' : '← Garage Showroom',
+      label: exitBtnLabel,
       width: 168,
       height: 34,
       accentColor: 0xd8a33a,
@@ -434,8 +470,8 @@ export class PatrolMissionScene extends Phaser.Scene {
       onClick: () => this.exitPatrolScene(),
     }).setDepth(54);
 
-    // En modo kiosco muestra barra de progreso hacia la meta de 3,000 m justo debajo del HUD
-    if (this.kioskMode) {
+    // En Modo Historia muestra barra de progreso hacia la meta de 3,000 m justo debajo del HUD
+    if (this.modeRules.targetDistanceMeters !== null) {
       this.kioskProgressBarBg = this.add.graphics().setDepth(51);
       this.kioskProgressBarBg.fillStyle(0x091321, 0.9);
       this.kioskProgressBarBg.fillRect(0, 62, width, 8);
@@ -444,7 +480,12 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
 
     // Guía inferior discreta de teclado y ratón
-    const exitHint = this.kioskMode ? 'ESC: Kiosco' : 'ESC: Showroom';
+    const exitHint =
+      this.launchSource === 'showroom'
+        ? 'ESC: Showroom'
+        : this.gameMode === 'minigame'
+          ? 'ESC: Panel Minijuegos'
+          : 'ESC: Kiosco';
     this.add
       .text(
         width / 2,
@@ -475,10 +516,11 @@ export class PatrolMissionScene extends Phaser.Scene {
 
       // Espacio o J: saltar (o cerrar/reintentar pantalla final tras pausa de seguridad)
       kb.on('keydown-SPACE', () => {
+        if (this.isTypingRankingName) return;
         if (this.missionCompleted) {
           if (this.finishInputReady) {
             if (this.finishReason === 'out_of_lives') {
-              this.scene.restart({ kioskMode: this.kioskMode, rankingMode: this.rankingMode });
+              this.restartCurrentMode();
             } else {
               this.exitPatrolScene();
             }
@@ -488,42 +530,46 @@ export class PatrolMissionScene extends Phaser.Scene {
         this.triggerManualJump();
       });
       kb.on('keydown-J', () => {
-        if (!this.missionCompleted) this.triggerManualJump();
+        if (!this.missionCompleted && !this.isTypingRankingName) this.triggerManualJump();
       });
 
-      // ENTER en pantalla final vuelve al inicio/showroom; R reinicia la patrulla
+      // ENTER en pantalla final vuelve al destino de salida; R reinicia la patrulla
       kb.on('keydown-ENTER', () => {
-        if (this.missionCompleted && this.finishInputReady) {
+        if (this.missionCompleted && this.finishInputReady && !this.isTypingRankingName) {
           this.exitPatrolScene();
         }
       });
       kb.on('keydown-R', () => {
-        if (this.missionCompleted && this.finishInputReady) {
-          this.scene.restart({ kioskMode: this.kioskMode, rankingMode: this.rankingMode });
+        if (this.missionCompleted && this.finishInputReady && !this.isTypingRankingName) {
+          this.restartCurrentMode();
         }
       });
 
       // T: barrido táctico manual superpuesto al ritmo automático de la torreta
       kb.on('keydown-T', () => {
-        if (!this.missionCompleted) this.triggerTurretSweep();
+        if (!this.missionCompleted && !this.isTypingRankingName) this.triggerTurretSweep();
       });
 
       kb.on('keydown-L', () => {
+        if (this.isTypingRankingName) return;
         this.headlightsOn = !this.headlightsOn;
         this.vehicle.setHeadlightsActive(this.headlightsOn);
       });
 
       kb.on('keydown-K', () => {
+        if (this.isTypingRankingName) return;
         this.sirensOn = !this.sirensOn;
         this.vehicle.setSirensActive(this.sirensOn);
       });
 
       kb.on('keydown-C', () => {
+        if (this.isTypingRankingName) return;
         this.cycleProgress = (Math.floor(this.cycleProgress) + 1) % 3;
         this.updateWeatherCycle(0);
       });
 
       kb.on('keydown-ESC', () => {
+        if (this.isTypingRankingName) return;
         this.exitPatrolScene();
       });
     }
@@ -536,19 +582,19 @@ export class PatrolMissionScene extends Phaser.Scene {
     });
   }
 
-  /** Actualiza el indicador de vidas en la barra superior (3 vidas en ranking, ∞ tras carta). */
+  /** Actualiza el indicador superior: Modo Historia (sin límite de vidas) o Modo Minijuego (3 vidas). */
   private refreshLivesHud(pulseLoss = false): void {
     if (!this.hudLivesText) return;
-    if (!this.scoreState.rankingMode) {
+    if (!this.modeRules.hasLifeLimit) {
       this.hudLivesText.setVisible(true);
-      this.hudLivesText.setText('RUTA CARTA  •  VIDAS: ∞');
+      this.hudLivesText.setText('MODO HISTORIA  •  VIDAS: ∞');
       this.hudLivesText.setColor('#ffe082');
       return;
     }
 
     const hearts = formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives);
     this.hudLivesText.setVisible(true);
-    this.hudLivesText.setText(`RANKING  •  VIDAS: ${hearts}`);
+    this.hudLivesText.setText(`MODO MINIJUEGO  •  ${hearts}`);
     this.hudLivesText.setColor(this.scoreState.lives <= 1 ? '#ff4757' : '#ff7b89');
 
     if (pulseLoss) {
@@ -563,11 +609,20 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
   }
 
-  /** Redibuja la barra superior de progreso hacia los 3,000 metros en modo kiosco. */
+  /** Reinicia la patrulla preservando el modo y origen activos. */
+  private restartCurrentMode(): void {
+    this.scene.restart({
+      kioskMode: this.kioskMode,
+      gameMode: this.gameMode,
+      launchSource: this.launchSource,
+    });
+  }
+
+  /** Redibuja la barra superior de progreso hacia los 3,000 metros en Modo Historia. */
   private drawKioskProgressBar(): void {
-    if (!this.kioskProgressBarFill) return;
+    if (!this.kioskProgressBarFill || this.modeRules.targetDistanceMeters === null) return;
     const { width } = this.scale;
-    const progress = computeKioskProgress(this.distanceMeters, KIOSK_TARGET_DISTANCE_METERS);
+    const progress = computeKioskProgress(this.distanceMeters, this.modeRules.targetDistanceMeters);
     const fillW = Math.max(0, Math.round(width * progress));
     this.kioskProgressBarFill.clear();
     if (fillW > 0) {
@@ -576,20 +631,26 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
   }
 
-  /** Sale de la patrulla regresando al protector del kiosco o al Showroom según el modo activo. */
+  /** Sale de la patrulla regresando al Panel de Minijuegos, Showroom o Inicio de Kiosco según origen. */
   private exitPatrolScene(): void {
-    if (this.kioskMode) {
-      this.returnToKioskAttract();
-    } else {
+    if (this.launchSource === 'showroom') {
       this.scene.start(SCENE_KEYS.GARAGE_SHOWROOM);
+      return;
     }
+    if (this.gameMode === 'minigame') {
+      this.scene.start(SCENE_KEYS.MINIGAME_PANEL);
+      return;
+    }
+    this.returnToKioskAttract();
   }
 
   /** Purga los datos efímeros del turno y devuelve el kiosco limpiamente a `KioskAttractScene`. */
   private returnToKioskAttract(): void {
     this.registry.set({
       kioskMode: true,
-      rankingMode: true,
+      gameMode: 'story',
+      launchSource: 'letter',
+      rankingMode: false,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
@@ -642,13 +703,13 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.finishLineContainer = gate;
   }
 
-  /** Finaliza el turno por meta alcanzada (3,000 m en kiosco) o por agotar las 3 vidas de ranking. */
+  /** Finaliza el turno por meta de 3,000 m (Modo Historia) o por agotar 3 vidas (Modo Minijuego). */
   private finishPatrolRun(reason: 'goal_reached' | 'out_of_lives'): void {
     if (this.missionCompleted) return;
     this.missionCompleted = true;
     this.finishReason = reason;
     if (reason === 'goal_reached') {
-      this.distanceMeters = KIOSK_TARGET_DISTANCE_METERS;
+      this.distanceMeters = STORY_TARGET_DISTANCE_METERS;
     }
     this.finishReturnCountdown = KIOSK_FINISH_AUTO_RETURN_SEC;
     this.drawKioskProgressBar();
@@ -668,10 +729,20 @@ export class PatrolMissionScene extends Phaser.Scene {
       this.starSparkEmitter.explode(26, this.vehicle.x + 20, this.vehicle.y - 60);
       this.starSparkEmitter.explode(22, width * 0.42, 230);
       this.starSparkEmitter.explode(22, width * 0.62, 200);
-      this.spawnFloatingCallout(this.vehicle.x + 10, this.vehicle.y - 96, '¡META 3,000 m ALCANZADA!', '#ffe680');
+      this.spawnFloatingCallout(
+        this.vehicle.x + 10,
+        this.vehicle.y - 96,
+        `¡META 3,000 m!  ${formatElapsedTime(this.elapsedTimeSec)}`,
+        '#ffe680'
+      );
     } else {
       this.burstSnowEmitter.explode(24, this.vehicle.x, this.vehicle.y);
-      this.spawnFloatingCallout(this.vehicle.x + 10, this.vehicle.y - 90, 'SIN VIDAS — FIN DE RANKING', '#ff7b89');
+      this.spawnFloatingCallout(
+        this.vehicle.x + 10,
+        this.vehicle.y - 90,
+        'SIN VIDAS — FIN DE MINIJUEGO',
+        '#ff7b89'
+      );
     }
 
     // Presenta tarjeta de cierre tras breve pausa para disfrutar el remate visual
@@ -684,41 +755,41 @@ export class PatrolMissionScene extends Phaser.Scene {
     });
   }
 
-  /** Construye el panel modal de cierre (meta 3,000 m o fin de 3 vidas en ranking) con Comandante Santa. */
+  /** Construye el panel modal de cierre: Modo Historia (solo tiempo + 3000 m) o Modo Minijuego (ranking). */
   private showPatrolSummaryOverlay(reason: 'goal_reached' | 'out_of_lives'): void {
     const { width, height } = this.scale;
     const cx = width / 2;
-    const cy = height / 2 + 12;
-    const isVictory = reason === 'goal_reached';
+    const cy = height / 2 + 10;
+    const isStoryVictory = this.gameMode === 'story' || reason === 'goal_reached';
+    const timeLabel = formatElapsedTime(this.elapsedTimeSec);
 
     const overlay = this.add.container(0, 0).setDepth(80).setAlpha(0);
 
     // Fondo oscurecido que bloquea clics hacia la calzada
     const backdrop = this.add
-      .rectangle(width / 2, height / 2, width, height, 0x07111f, 0.76)
+      .rectangle(width / 2, height / 2, width, height, 0x07111f, 0.78)
       .setInteractive();
     overlay.add(backdrop);
 
-    // Tarjeta principal festiva
-    const cardW = 810;
-    const cardH = 436;
+    // Tarjeta principal festiva (más alta en Modo Minijuego para alojar el registro en ranking)
+    const cardW = 860;
+    const cardH = isStoryVictory ? 430 : 510;
     const cardBg = this.add.graphics();
     cardBg.fillStyle(0x102236, 0.97);
     cardBg.fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
-    cardBg.lineStyle(4, isVictory ? 0xf2c14e : 0xff6b7a, 1);
+    cardBg.lineStyle(4, isStoryVictory ? 0xf2c14e : 0xff6b7a, 1);
     cardBg.strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
-    // Franja superior festiva
-    cardBg.fillStyle(isVictory ? 0xb72830 : 0x7a1c2d, 1);
-    cardBg.fillRoundedRect(cx - cardW / 2 + 14, cy - cardH / 2 + 14, cardW - 28, 62, 12);
+    cardBg.fillStyle(isStoryVictory ? 0xb72830 : 0x7a1c2d, 1);
+    cardBg.fillRoundedRect(cx - cardW / 2 + 14, cy - cardH / 2 + 14, cardW - 28, 60, 12);
     overlay.add(cardBg);
 
-    const headerLabel = isVictory
-      ? '★  ¡MISIÓN CUMPLIDA! — 3,000 METROS  ★'
-      : '★  FIN DE PATRULLA — MODO RANKING  ★';
+    const headerLabel = isStoryVictory
+      ? '★  MODO HISTORIA COMPLETADO — 3,000 METROS  ★'
+      : '★  FIN DE MINIJUEGO — RANKING OFICIAL  ★';
     const headerTitle = this.add
-      .text(cx, cy - cardH / 2 + 45, headerLabel, {
+      .text(cx, cy - cardH / 2 + 44, headerLabel, {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: '26px',
+        fontSize: '25px',
         fontStyle: 'bold',
         color: '#ffe680',
       })
@@ -727,53 +798,55 @@ export class PatrolMissionScene extends Phaser.Scene {
 
     // Comandante Santa celebrando/animando a la izquierda de la tarjeta
     const santaSprite = this.add
-      .image(cx - 266, cy + 36, ATLAS_KEYS.ENTITIES, 'santa_full_front')
-      .setScale(0.68);
+      .image(cx - 294, cy + (isStoryVictory ? 32 : 12), ATLAS_KEYS.ENTITIES, 'santa_full_front')
+      .setScale(0.66);
     overlay.add(santaSprite);
 
     const spec = this.vehicle.getSpec();
     const characterOption = getPlayableCharacterOption(this.selectedCharacter);
     const folio = createMissionFolio();
-    const hearts = formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives);
-    const distanceShown = isVictory
-      ? `${KIOSK_TARGET_DISTANCE_METERS.toLocaleString('es-MX')} m (Meta)`
-      : `${Math.floor(this.distanceMeters).toLocaleString('es-MX')} m`;
 
-    const greetingLine = isVictory
-      ? `¡Excelente patrulla, ${characterOption.displayName}!\nCompletaste los 3,000 m con ${spec.displayName}.`
-      : `¡Buen esfuerzo, ${characterOption.displayName}!\nSe agotaron tus 3 vidas con ${spec.displayName}. ¡Inténtalo de nuevo!`;
+    const greetingLine = isStoryVictory
+      ? `¡Misión cumplida, ${characterOption.displayName}!\nLlegaste con Comandante Santa en ${timeLabel} con ${spec.displayName}.`
+      : `¡Gran corrida, ${characterOption.displayName}!\nRegistra tu puntaje de ${this.scoreState.score} pts en el ranking oficial.`;
 
     const greetingText = this.add
-      .text(cx - 128, cy - 108, greetingLine, {
+      .text(cx - 154, cy - cardH / 2 + 92, greetingLine, {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: '18px',
+        fontSize: '17px',
         fontStyle: 'bold',
         color: '#eef7ff',
-        lineSpacing: 6,
+        lineSpacing: 5,
       })
       .setOrigin(0, 0);
     overlay.add(greetingText);
 
-    // Panel de estadísticas del recorrido y ranking
+    // Panel de estadísticas diferenciado por modo
+    const statsTop = cy - cardH / 2 + 150;
+    const statsH = isStoryVictory ? 124 : 112;
     const statsBg = this.add.graphics();
-    statsBg.fillStyle(0x091626, 0.9);
-    statsBg.fillRoundedRect(cx - 128, cy - 40, 496, 134, 12);
+    statsBg.fillStyle(0x091626, 0.92);
+    statsBg.fillRoundedRect(cx - 154, statsTop, 548, statsH, 12);
     statsBg.lineStyle(2, 0x3b6388, 1);
-    statsBg.strokeRoundedRect(cx - 128, cy - 40, 496, 134, 12);
+    statsBg.strokeRoundedRect(cx - 154, statsTop, 548, statsH, 12);
     overlay.add(statsBg);
 
-    const livesLine = this.scoreState.rankingMode
-      ? `VIDAS RANKING:  ${hearts}  (${this.scoreState.lives}/${this.scoreState.maxLives})`
-      : 'MODALIDAD:      RUTA CARTA (SIN LÍMITE DE VIDAS)';
-    const statsLines = [
-      `DISTANCIA:      ${distanceShown}`,
-      `PUNTAJE FINAL:  ${this.scoreState.score} pts`,
-      livesLine,
-      `ACCIÓN:         ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos  •  ${this.scoreState.collisions} choques`,
-      `FOLIO OFICIAL:  ${folio}`,
-    ];
+    const statsLines = isStoryVictory
+      ? [
+          `META HISTORIA:   ${STORY_TARGET_DISTANCE_METERS.toLocaleString('es-MX')} m`,
+          `TIEMPO TOTAL:    ${timeLabel}`,
+          `VIDAS:           SIN LÍMITE (MODO HISTORIA)`,
+          `RECORRIDO:       ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos en rampa`,
+          `FOLIO OFICIAL:   ${folio}`,
+        ]
+      : [
+          `PUNTAJE FINAL:   ${this.scoreState.score} pts`,
+          `DISTANCIA / TIEMPO:  ${Math.floor(this.distanceMeters).toLocaleString('es-MX')} m  •  ${timeLabel}`,
+          `VIDAS / ACCIÓN:  ${formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives)}  •  ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos`,
+          `FOLIO OFICIAL:   ${folio}`,
+        ];
     const statsText = this.add
-      .text(cx - 108, cy - 28, statsLines.join('\n'), {
+      .text(cx - 136, statsTop + 12, statsLines.join('\n'), {
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         fontSize: '14px',
         fontStyle: 'bold',
@@ -783,34 +856,49 @@ export class PatrolMissionScene extends Phaser.Scene {
       .setOrigin(0, 0);
     overlay.add(statsText);
 
-    // Botones de cierre, reintento y relevo de kiosco
-    const exitLabel = this.kioskMode ? 'Nuevo Turno (Kiosco)' : '← Garage Showroom';
-    const exitBtn = new TacticalButton(this, cx - 8, cy + 134, {
+    // En Modo Minijuego monta formulario de envío y vista previa del Top Ranking
+    if (this.modeRules.rankingEnabled) {
+      this.mountMinigameRankingWidget(cx + 120, statsTop + statsH + 62);
+    }
+
+    // Botones inferiores de salida y reintento
+    const btnY = cy + cardH / 2 - (isStoryVictory ? 66 : 44);
+    const exitLabel =
+      this.launchSource === 'showroom'
+        ? '← Garage Showroom'
+        : this.gameMode === 'minigame'
+          ? '← Panel Minijuegos'
+          : 'Nuevo Turno (Kiosco)';
+    const exitBtn = new TacticalButton(this, cx - 22, btnY, {
       label: exitLabel,
-      width: 230,
-      height: 46,
+      width: 234,
+      height: 44,
       accentColor: 0xd8a33a,
-      active: isVictory,
+      active: isStoryVictory,
       onClick: () => this.exitPatrolScene(),
     });
-    const replayBtn = new TacticalButton(this, cx + 236, cy + 134, {
+    const replayBtn = new TacticalButton(this, cx + 230, btnY, {
       label: 'Volver a Jugar [R]',
       width: 210,
-      height: 46,
+      height: 44,
       accentColor: 0x2fb36c,
-      active: !isVictory,
-      onClick: () =>
-        this.scene.restart({ kioskMode: this.kioskMode, rankingMode: this.rankingMode }),
+      active: !isStoryVictory,
+      onClick: () => this.restartCurrentMode(),
     });
     overlay.add([exitBtn, replayBtn]);
 
-    if (this.kioskMode) {
+    if (isStoryVictory && this.kioskMode) {
       this.finishCountdownText = this.add
-        .text(cx + 114, cy + 182, `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`, {
-          fontFamily: 'system-ui, sans-serif',
-          fontSize: '13px',
-          color: '#a8d6f0',
-        })
+        .text(
+          cx + 104,
+          cy + cardH / 2 - 22,
+          `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`,
+          {
+            fontFamily: 'system-ui, sans-serif',
+            fontSize: '13px',
+            color: '#a8d6f0',
+          }
+        )
         .setOrigin(0.5);
       overlay.add(this.finishCountdownText);
     }
@@ -822,6 +910,82 @@ export class PatrolMissionScene extends Phaser.Scene {
       duration: 320,
       ease: 'Cubic.easeOut',
     });
+  }
+
+  /** Monta el widget DOM para registrar puntaje en el ranking oficial (solo Modo Minijuego). */
+  private mountMinigameRankingWidget(centerX: number, centerY: number): void {
+    this.rankingFormDom?.destroy();
+    const html = `
+      <div style="width:548px;background:rgba(9,22,38,0.96);border:2px solid #f2c14e;border-radius:12px;padding:10px 12px;box-sizing:border-box;font-family:system-ui,sans-serif;color:#eef7ff;">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+          <input id="ranking-name-input" type="text" maxlength="20" placeholder="Tu nombre para el ranking..."
+            style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #5c9ce6;background:#0e2036;color:#ffffff;font-size:14px;font-weight:600;outline:none;" />
+          <button id="ranking-save-btn" type="button"
+            style="padding:8px 14px;border-radius:8px;border:none;background:#f2c14e;color:#102033;font-size:13px;font-weight:800;cursor:pointer;">
+            ★ Guardar Ranking
+          </button>
+        </div>
+        <div id="ranking-status" style="font-size:12px;color:#ffe680;font-weight:700;min-height:16px;margin-bottom:4px;"></div>
+        <div id="ranking-top-list" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#bde3ff;line-height:1.45;white-space:pre;">Cargando Top Ranking...</div>
+      </div>
+    `;
+    const dom = this.add.dom(centerX, centerY).createFromHTML(html).setDepth(86);
+    this.rankingFormDom = dom;
+
+    const root = dom.node as HTMLElement;
+    const input = root.querySelector<HTMLInputElement>('#ranking-name-input');
+    const saveBtn = root.querySelector<HTMLButtonElement>('#ranking-save-btn');
+    const statusEl = root.querySelector<HTMLElement>('#ranking-status');
+    const listEl = root.querySelector<HTMLElement>('#ranking-top-list');
+
+    const renderTop = (entries: readonly RankingEntry[]): void => {
+      if (!listEl) return;
+      if (entries.length === 0) {
+        listEl.textContent = 'Sin puntajes aún — ¡sé el #1 del ranking!';
+        return;
+      }
+      listEl.textContent = entries
+        .slice(0, 4)
+        .map((e, i) => `#${i + 1} ${e.nombre.slice(0, 14).padEnd(14, ' ')}  ${String(e.puntaje).padStart(5, ' ')} pts`)
+        .join('\n');
+    };
+
+    void fetchRankingEntries().then((entries) => {
+      if (this.scene.isActive()) renderTop(entries);
+    });
+
+    if (input) {
+      input.addEventListener('focus', () => {
+        this.isTypingRankingName = true;
+      });
+      input.addEventListener('blur', () => {
+        this.isTypingRankingName = false;
+      });
+      input.addEventListener('keydown', (evt) => evt.stopPropagation());
+      input.addEventListener('keyup', (evt) => evt.stopPropagation());
+    }
+
+    if (saveBtn && input && statusEl) {
+      let saved = false;
+      saveBtn.addEventListener('click', () => {
+        if (saved) return;
+        saved = true;
+        saveBtn.disabled = true;
+        input.disabled = true;
+        this.isTypingRankingName = false;
+        statusEl.textContent = 'Guardando en ranking...';
+
+        void submitRankingScore({
+          nombre: input.value,
+          juego: 'Patrulla Invernal',
+          puntaje: this.scoreState.score,
+        }).then((result) => {
+          if (!this.scene.isActive()) return;
+          renderTop(result.entries);
+          statusEl.textContent = `★ ¡Guardado! Posición #${result.rankPosition} en el ranking.`;
+        });
+      });
+    }
   }
 
   /** Ejecuta un salto manual 2.5D con efectos de nieve y respuesta en la torreta. */
@@ -972,9 +1136,10 @@ export class PatrolMissionScene extends Phaser.Scene {
   private updateHazards(dt: number, baseDx: number): void {
     const { width } = this.scale;
 
-    // 1. Generación espaciada por distancia recorrida (se detiene cerca de la meta 3,000 m en kiosco)
+    // 1. Generación espaciada por distancia recorrida (se detiene cerca de la meta 3,000 m en Modo Historia)
     const allowNewSpawns =
-      !this.kioskMode || this.distanceMeters < KIOSK_TARGET_DISTANCE_METERS - 90;
+      this.modeRules.targetDistanceMeters === null ||
+      this.distanceMeters < this.modeRules.targetDistanceMeters - 90;
 
     if (allowNewSpawns) {
       this.spawnDistanceAcc += baseDx;
@@ -1080,7 +1245,9 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
 
     item.resolved = true;
-    addPatrolPoints(this.scoreState, item.spec.bonusPoints);
+    if (!this.modeRules.tracksTimeOnly) {
+      addPatrolPoints(this.scoreState, item.spec.bonusPoints);
+    }
     this.rampFlights += 1;
     const boostProfile = computeProgressiveSpeedProfile(this.distanceMeters, true);
     this.scrollSpeed = Math.max(this.scrollSpeed, boostProfile.cruiseSpeed);
@@ -1090,7 +1257,10 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.starSparkEmitter.explode(22, launchX, launchY);
     this.burstSnowEmitter.explode(14, launchX - 18, item.container.y - 6);
     this.addCameraTrauma(0.28);
-    this.spawnFloatingCallout(this.vehicle.x + 20, this.vehicle.y - 76, '¡VUELO NAVIDEÑO! +250', '#ffe680');
+    const launchLabel = this.modeRules.tracksTimeOnly
+      ? '¡VUELO NAVIDEÑO!'
+      : `¡VUELO NAVIDEÑO! +${item.spec.bonusPoints}`;
+    this.spawnFloatingCallout(this.vehicle.x + 20, this.vehicle.y - 76, launchLabel, '#ffe680');
 
     // Pulso alegre de la torreta acompañando el despegue
     this.vehicle.setTurretAngle(-15);
@@ -1106,11 +1276,19 @@ export class PatrolMissionScene extends Phaser.Scene {
   private handleObstacleCleared(item: HazardPoolItem): void {
     item.resolved = true;
     const pts = this.airState.isRampFlight ? item.spec.bonusPoints + 40 : item.spec.bonusPoints;
-    addPatrolPoints(this.scoreState, pts);
+    if (!this.modeRules.tracksTimeOnly) {
+      addPatrolPoints(this.scoreState, pts);
+    }
     this.jumpsCleared += 1;
 
     this.starSparkEmitter.explode(12, item.container.x, item.container.y - 54);
-    const tag = this.airState.isRampFlight ? `¡VUELO! +${pts}` : `¡SALTO! +${pts}`;
+    const tag = this.modeRules.tracksTimeOnly
+      ? this.airState.isRampFlight
+        ? '¡VUELO!'
+        : '¡SALTO!'
+      : this.airState.isRampFlight
+        ? `¡VUELO! +${pts}`
+        : `¡SALTO! +${pts}`;
     this.spawnFloatingCallout(item.container.x, item.container.y - 84, tag, '#95f2c0');
   }
 
@@ -1140,18 +1318,22 @@ export class PatrolMissionScene extends Phaser.Scene {
       return;
     }
 
-    // Resta puntos del marcador y descuenta 1 vida en modo ranking
-    const collision = applyObstacleCollision(this.scoreState, item.spec.collisionPenalty);
-    this.refreshLivesHud(this.scoreState.rankingMode);
+    // En Modo Minijuego resta puntos del marcador y descuenta 1 vida; en Modo Historia solo frena sin vidas
+    const collision = this.modeRules.tracksTimeOnly
+      ? null
+      : applyObstacleCollision(this.scoreState, item.spec.collisionPenalty);
+    if (collision) {
+      this.refreshLivesHud(this.modeRules.hasLifeLimit);
+    }
 
     this.hitInvulnSec = 0.9;
     const currentProfile = computeProgressiveSpeedProfile(this.distanceMeters, false);
     this.scrollSpeed = Math.max(currentProfile.minSpeed, this.scrollSpeed * 0.66);
     this.addCameraTrauma(0.38);
 
-    const penaltyLabel = this.scoreState.rankingMode
-      ? `¡CHOQUE! -${collision.penaltyPoints} PTS  •  -1 VIDA`
-      : `¡CHOQUE! -${collision.penaltyPoints} PTS`;
+    const penaltyLabel = !collision
+      ? '¡CUIDADO! SALTA CON ESPACIO'
+      : `¡CHOQUE! -${collision.penaltyPoints} PTS  •  -1 VIDA`;
     this.spawnFloatingCallout(this.vehicle.x + 28, this.vehicle.y - 54, penaltyLabel, '#ff6b7a');
 
     // Parpadeo breve de invulnerabilidad para evitar choques consecutivos injustos
@@ -1166,7 +1348,7 @@ export class PatrolMissionScene extends Phaser.Scene {
       onComplete: () => this.vehicle.setAlpha(1),
     });
 
-    if (collision.isGameOver) {
+    if (collision?.isGameOver) {
       this.finishPatrolRun('out_of_lives');
     }
   }
@@ -1212,8 +1394,8 @@ export class PatrolMissionScene extends Phaser.Scene {
       if (this.scrollSpeed < 2) this.scrollSpeed = 0;
       this.vehicleBody.setVelocity(0, 0);
 
-      // Cuenta regresiva de relevo automático al protector del kiosco (solo en modo kiosco)
-      if (this.kioskMode && this.finishOverlay) {
+      // Cuenta regresiva de relevo automático al protector del kiosco (solo en Modo Historia de kiosco)
+      if (this.gameMode === 'story' && this.kioskMode && this.finishOverlay) {
         this.finishReturnCountdown = Math.max(0, this.finishReturnCountdown - dt);
         this.finishCountdownText?.setText(
           `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`
@@ -1298,22 +1480,28 @@ export class PatrolMissionScene extends Phaser.Scene {
       }
     }
 
-    // 3. Desplazamiento parallax multicapa del mapa, arco de meta y obstáculos navideños
+    // 3. Desplazamiento parallax multicapa del mapa, cronómetro, arco de meta y obstáculos navideños
     const baseDx = this.scrollSpeed * dt;
     if (!this.missionCompleted) {
+      this.elapsedTimeSec += dt;
       this.distanceMeters += baseDx * 0.08;
-      // Otorga +5 pts por cada 25 m de avance continuo para que el marcador crezca al patrullar
-      while (this.distanceMeters >= this.nextDistancePointsMark) {
-        addPatrolPoints(this.scoreState, 5);
-        this.nextDistancePointsMark += PATROL_DISTANCE_POINTS_STEP_METERS;
+
+      if (!this.modeRules.tracksTimeOnly) {
+        // En Modo Minijuego otorga +5 pts por cada 25 m de avance continuo para el ranking
+        while (this.distanceMeters >= this.nextDistancePointsMark) {
+          addPatrolPoints(this.scoreState, 5);
+          this.nextDistancePointsMark += PATROL_DISTANCE_POINTS_STEP_METERS;
+        }
       }
-      if (this.kioskMode) {
+
+      if (this.modeRules.targetDistanceMeters !== null) {
+        const goalMeters = this.modeRules.targetDistanceMeters;
         this.drawKioskProgressBar();
         // Despliega el arco de meta ~72 m antes de llegar para que coincida al cruzar los 3,000 m
-        if (this.distanceMeters >= KIOSK_TARGET_DISTANCE_METERS - 72) {
+        if (this.distanceMeters >= goalMeters - 72) {
           this.spawnFinishLineBanner();
         }
-        if (isKioskGoalReached(this.distanceMeters, this.kioskMode)) {
+        if (isKioskGoalReached(this.distanceMeters, true, goalMeters)) {
           this.finishPatrolRun('goal_reached');
         }
       }
@@ -1354,20 +1542,25 @@ export class PatrolMissionScene extends Phaser.Scene {
 
     const fps = Math.round(this.game.loop.actualFps);
     const kmh = Math.round(effectiveSpeed * 0.18);
-    const distLabel = this.kioskMode
-      ? `${Math.min(KIOSK_TARGET_DISTANCE_METERS, Math.floor(this.distanceMeters))}/${KIOSK_TARGET_DISTANCE_METERS}m`
-      : `${Math.floor(this.distanceMeters)}m`;
+    const targetMeters = this.modeRules.targetDistanceMeters;
+    const distLabel =
+      targetMeters !== null
+        ? `${Math.min(targetMeters, Math.floor(this.distanceMeters))}/${targetMeters}m`
+        : `${Math.floor(this.distanceMeters)}m`;
     const airBadge = this.missionCompleted
       ? this.finishReason === 'goal_reached'
-        ? '  |  ★ META'
-        : '  |  ✕ SIN VIDAS'
+        ? ' | ★ META'
+        : ' | ✕ FIN'
       : this.airState.isRampFlight
-        ? '  |  ✦ VUELO'
+        ? ' | ✦ VUELO'
         : this.airState.height > 2
-          ? '  |  ▲ AIRE'
+          ? ' | ▲ AIRE'
           : '';
+    const metricLabel = this.modeRules.tracksTimeOnly
+      ? `TIEMPO: ${formatElapsedTime(this.elapsedTimeSec)}`
+      : `PTS: ${this.scoreState.score}`;
     this.hudStatusText.setText(
-      `VEL: ${kmh} km/h | DIST: ${distLabel} | PTS: ${this.scoreState.score} | S:${this.jumpsCleared} R:${this.rampFlights}${airBadge} | ${fps} FPS`
+      `VEL: ${kmh} km/h | DIST: ${distLabel} | ${metricLabel} | S:${this.jumpsCleared} R:${this.rampFlights}${airBadge} | ${fps} FPS`
     );
   }
 }
