@@ -3,9 +3,11 @@
 import Phaser from 'phaser';
 import { WEATHER_ORDER, WEATHER_PALETTES, interpolateWeather, type WeatherPalette } from '@/config/weather';
 import { TacticalVehicle } from '@/entities/TacticalVehicle';
+import { getPlayableCharacterOption, normalizePlayableCharacter } from '@/rules/characterSelection';
 import {
   ATLAS_KEYS,
   SCENE_KEYS,
+  type PlayableCharacterId,
   type VehicleId,
   type WeatherPhase,
   type WheelMode,
@@ -21,6 +23,7 @@ import { WinterWorldMap } from '@/world/WinterWorldMap';
 export class PatrolMissionScene extends Phaser.Scene {
   private vehicle!: TacticalVehicle;
   private vehicleBody!: Phaser.Physics.Arcade.Body;
+  private selectedCharacter: PlayableCharacterId = 'bravo';
   private preferredWheelMode: WheelMode = 'chains';
 
   // Mapa modular multicapa (BaseMilitar -> CaminoNevado)
@@ -46,18 +49,23 @@ export class PatrolMissionScene extends Phaser.Scene {
   private cycleProgress = 0;
   private autoCycleEnabled = true;
   private sirensOn = true;
+  private xmasLightsOn = true;
   private headlightsOn = true;
+  private holidayKitVisible = true;
 
   constructor() {
     super(SCENE_KEYS.PATROL_MISSION);
   }
 
   public create(): void {
+    this.selectedCharacter = normalizePlayableCharacter(this.registry.get('selectedCharacter'));
     const selectedVehicle = (this.registry.get('selectedVehicle') as VehicleId) ?? 'ocelot';
     const initialPhase = (this.registry.get('weatherPhase') as WeatherPhase) ?? 'day';
     this.preferredWheelMode = (this.registry.get('wheelMode') as WheelMode) ?? 'chains';
     this.sirensOn = (this.registry.get('sirensOn') as boolean) ?? true;
+    this.xmasLightsOn = (this.registry.get('xmasLightsOn') as boolean) ?? true;
     this.headlightsOn = (this.registry.get('headlightsOn') as boolean) ?? true;
+    this.holidayKitVisible = (this.registry.get('holidayKitVisible') as boolean) ?? true;
     this.cycleProgress = WEATHER_ORDER.indexOf(initialPhase);
     this.distanceMeters = 0;
     this.scrollSpeed = 200;
@@ -82,9 +90,9 @@ export class PatrolMissionScene extends Phaser.Scene {
       view: 'right',
       wheelMode: this.preferredWheelMode,
       sirensOn: this.sirensOn,
-      xmasLightsOn: true,
+      xmasLightsOn: this.xmasLightsOn,
       headlightsOn: this.headlightsOn,
-      holidayKitVisible: true,
+      holidayKitVisible: this.holidayKitVisible,
     });
     this.vehicle.setScale(this.vehicle.getSpec().baseScale * 0.82);
     this.vehicle.setDepth(26);
@@ -147,13 +155,19 @@ export class PatrolMissionScene extends Phaser.Scene {
     hudBar.lineBetween(0, 62, width, 62);
 
     const spec = this.vehicle.getSpec();
+    const characterOption = getPlayableCharacterOption(this.selectedCharacter);
     this.add
-      .text(22, 11, `PATRULLA INVERNAL  |  ${spec.displayName.toUpperCase()} (${spec.code})`, {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: '#ffe082',
-      })
+      .text(
+        22,
+        11,
+        `PATRULLA INVERNAL  |  ${characterOption.shortLabel}  •  ${spec.displayName.toUpperCase()} (${spec.code})`,
+        {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: '#ffe082',
+        }
+      )
       .setDepth(52);
 
     this.hudStatusText = this.add

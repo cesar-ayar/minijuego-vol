@@ -6,9 +6,15 @@ import { WEATHER_ORDER, WEATHER_PALETTES, interpolateWeather, type WeatherPalett
 import { TacticalCharacter } from '@/entities/TacticalCharacter';
 import { TacticalVehicle } from '@/entities/TacticalVehicle';
 import {
+  DEFAULT_PLAYABLE_CHARACTER,
+  getPlayableCharacterOption,
+  normalizePlayableCharacter,
+} from '@/rules/characterSelection';
+import {
   ATLAS_KEYS,
   SCENE_KEYS,
   type CharacterGesture,
+  type PlayableCharacterId,
   type VehicleId,
   type VehicleView,
   type WeatherPhase,
@@ -30,6 +36,7 @@ export class GarageShowroomScene extends Phaser.Scene {
   private bravo!: TacticalCharacter;
 
   // Estado actual del showroom
+  private activeCharacterId: PlayableCharacterId = DEFAULT_PLAYABLE_CHARACTER;
   private activeVehicleId: VehicleId = 'ocelot';
   private activeView: VehicleView = 'left';
   private activeWheelMode: WheelMode = 'chains';
@@ -81,6 +88,7 @@ export class GarageShowroomScene extends Phaser.Scene {
 
   public create(): void {
     // Recupera preferencias guardadas en el registro de sesión
+    this.activeCharacterId = normalizePlayableCharacter(this.registry.get('selectedCharacter'));
     this.activeVehicleId = (this.registry.get('selectedVehicle') as VehicleId) ?? 'ocelot';
     this.activeWeather = (this.registry.get('weatherPhase') as WeatherPhase) ?? 'night';
     this.activeWheelMode = (this.registry.get('wheelMode') as WheelMode) ?? 'chains';
@@ -131,22 +139,24 @@ export class GarageShowroomScene extends Phaser.Scene {
     });
     this.vehicle.setDepth(25);
 
-    // Teniente Victoria a la izquierda (usa V_Bravo_Victoria estático en reposo y rig unido en gestos)
+    // Sargento Victoria a la izquierda (usa V_Bravo_Victoria estático en reposo y rig unido en gestos)
+    const victoriaSelected = this.activeCharacterId === 'victoria';
     this.victoria = new TacticalCharacter(this, 198, 412, {
       characterId: 'victoria',
       facing: 'front',
-      gesture: 'idle',
-      expression: 'neutral',
+      gesture: victoriaSelected ? 'salute' : 'idle',
+      expression: victoriaSelected ? 'happy' : 'neutral',
       visualMode: 'auto',
     });
     this.victoria.setDepth(28);
 
     // Sargento Bravo a la derecha con cuerpo unificado y capacidad de desplazamiento/patrullaje
+    const bravoSelected = this.activeCharacterId === 'bravo';
     this.bravo = new TacticalCharacter(this, 1086, 412, {
       characterId: 'bravo',
       facing: 'front',
-      gesture: 'idle',
-      expression: 'neutral',
+      gesture: bravoSelected ? 'salute' : 'idle',
+      expression: bravoSelected ? 'happy' : 'neutral',
       visualMode: 'auto',
       moveSpeed: 165,
     });
@@ -180,24 +190,38 @@ export class GarageShowroomScene extends Phaser.Scene {
       });
     });
 
-    // Botones compactos bajo las botas (sin tapar los pies de los personajes)
-    this.createCharacterBadge(198, 534, 'TTE. VICTORIA (Gesto)', 190, () => {
-      const gestures: CharacterGesture[] = ['idle', 'tablet', 'salute', 'thumbsup', 'aim'];
-      this.victoriaGestureIndex = (this.victoriaGestureIndex + 1) % gestures.length;
-      const g = gestures[this.victoriaGestureIndex];
-      this.victoria.setGesture(g);
-      this.victoria.setExpression(g === 'idle' ? 'neutral' : this.victoriaGestureIndex % 2 === 0 ? 'happy' : 'talk');
-    });
+    // Botones compactos bajo las botas (resalta al personaje elegido en el Momento 3)
+    this.createCharacterBadge(
+      198,
+      534,
+      victoriaSelected ? '★ SGTO. VICTORIA (Gesto)' : 'SGTO. VICTORIA (Gesto)',
+      204,
+      () => {
+        const gestures: CharacterGesture[] = ['idle', 'tablet', 'salute', 'thumbsup', 'aim'];
+        this.victoriaGestureIndex = (this.victoriaGestureIndex + 1) % gestures.length;
+        const g = gestures[this.victoriaGestureIndex];
+        this.victoria.setGesture(g);
+        this.victoria.setExpression(g === 'idle' ? 'neutral' : this.victoriaGestureIndex % 2 === 0 ? 'happy' : 'talk');
+      },
+      victoriaSelected
+    );
 
-    this.createCharacterBadge(1024, 534, 'SGT. BRAVO (Gesto)', 166, () => {
-      const gestures: CharacterGesture[] = ['idle', 'salute', 'thumbsup', 'tablet', 'aim'];
-      this.bravoGestureIndex = (this.bravoGestureIndex + 1) % gestures.length;
-      const g = gestures[this.bravoGestureIndex];
-      this.bravo.stopMoving(true);
-      this.bravoPatrolBtn.setActiveState(false).setLabel('Patrullar');
-      this.bravo.setGesture(g);
-      this.bravo.setExpression(g === 'idle' ? 'neutral' : g === 'salute' ? 'alert' : 'happy');
-    });
+    this.createCharacterBadge(
+      1020,
+      534,
+      bravoSelected ? '★ SGTO. BRAVO (Gesto)' : 'SGTO. BRAVO (Gesto)',
+      180,
+      () => {
+        const gestures: CharacterGesture[] = ['idle', 'salute', 'thumbsup', 'tablet', 'aim'];
+        this.bravoGestureIndex = (this.bravoGestureIndex + 1) % gestures.length;
+        const g = gestures[this.bravoGestureIndex];
+        this.bravo.stopMoving(true);
+        this.bravoPatrolBtn.setActiveState(false).setLabel('Patrullar');
+        this.bravo.setGesture(g);
+        this.bravo.setExpression(g === 'idle' ? 'neutral' : g === 'salute' ? 'alert' : 'happy');
+      },
+      bravoSelected
+    );
 
     this.bravoPatrolBtn = new TacticalButton(this, 1166, 534, {
       label: 'Patrullar',
@@ -220,14 +244,16 @@ export class GarageShowroomScene extends Phaser.Scene {
     y: number,
     text: string,
     width: number,
-    onClick: () => void
+    onClick: () => void,
+    highlighted = false
   ): void {
     const btn = new TacticalButton(this, x, y, {
       label: text,
       width,
       height: 28,
       fontSize: '11px',
-      accentColor: 0x3b6e8c,
+      accentColor: highlighted ? 0xd8a33a : 0x3b6e8c,
+      active: highlighted,
       onClick,
     });
     btn.setDepth(50);
@@ -608,14 +634,15 @@ export class GarageShowroomScene extends Phaser.Scene {
     this.vehicle.setWeatherHeadlightBoost(p.headlightBoost);
   }
 
-  /** Refresca los textos descriptivos de cabecera con la unidad y vista actuales. */
+  /** Refresca los textos descriptivos de cabecera con la unidad, personaje y vista actuales. */
   private refreshHeaderInfo(): void {
     const spec = this.vehicle.getSpec();
+    const characterOption = getPlayableCharacterOption(this.activeCharacterId);
     this.vehicleTitleText.setText(
       `GARAGE SHOWROOM  |  ${spec.displayName.toUpperCase()} (${spec.code})`
     );
     this.vehicleMetaText.setText(
-      `${spec.role}  •  Vista: ${this.activeView.toUpperCase()}  •  Clima: ${WEATHER_PALETTES[this.activeWeather].label}`
+      `Personaje: ${characterOption.displayName}  •  Vista: ${this.activeView.toUpperCase()}  •  Clima: ${WEATHER_PALETTES[this.activeWeather].label}`
     );
   }
 

@@ -6,6 +6,9 @@ import { attachKioskIdleMonitor } from '@/kiosk/idleMonitor';
 import { BootScene } from '@/scenes/BootScene';
 import { KioskAttractScene } from '@/scenes/KioskAttractScene';
 import { IntroVideoScene } from '@/scenes/IntroVideoScene';
+import { LetterCreatorScene } from '@/scenes/LetterCreatorScene';
+import { CharacterSelectScene } from '@/scenes/CharacterSelectScene';
+import { VehicleSelectScene } from '@/scenes/VehicleSelectScene';
 import { GarageShowroomScene } from '@/scenes/GarageShowroomScene';
 import { PatrolMissionScene } from '@/scenes/PatrolMissionScene';
 
@@ -16,6 +19,9 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
   width: 1280,
   height: 720,
   backgroundColor: '#0c1726',
+  dom: {
+    createContainer: true,
+  },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -35,7 +41,16 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, KioskAttractScene, IntroVideoScene, GarageShowroomScene, PatrolMissionScene],
+  scene: [
+    BootScene,
+    KioskAttractScene,
+    IntroVideoScene,
+    LetterCreatorScene,
+    CharacterSelectScene,
+    VehicleSelectScene,
+    GarageShowroomScene,
+    PatrolMissionScene,
+  ],
 };
 
 // Inicializa una única instancia del juego en el contenedor del kiosco

@@ -1,6 +1,7 @@
 // Monitor de inactividad para kiosco: purga sesión y vuelve al protector de pantalla tras idleTimeout
 
 import Phaser from 'phaser';
+import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
 import { SCENE_KEYS } from '@/types/game';
 
 /** Tiempo de inactividad por defecto (90 segundos) antes de volver al protector de pantalla. */
@@ -58,12 +59,15 @@ export function attachKioskIdleMonitor(
 
     // Purga estado efímero de sesión antes del relevo de kiosco
     game.registry.set({
+      selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
       wheelMode: 'chains',
       sirensOn: true,
       xmasLightsOn: true,
       headlightsOn: true,
+      holidayKitVisible: true,
+      christmasLetter: null,
     });
 
     // Detiene escenas activas y lanza limpiamente el protector de pantalla

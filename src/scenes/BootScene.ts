@@ -1,6 +1,7 @@
 // BootScene: carga de atlas_entities y atlas_world con barra de progreso e inicio limpio
 
 import Phaser from 'phaser';
+import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
 import { ATLAS_KEYS, SCENE_KEYS, VIDEO_KEYS } from '@/types/game';
 
 /**
@@ -114,12 +115,15 @@ export class BootScene extends Phaser.Scene {
   public create(): void {
     // Inicializa el registro efímero de sesión para el kiosco
     this.registry.set({
+      selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
       wheelMode: 'chains',
       sirensOn: true,
       xmasLightsOn: true,
       headlightsOn: true,
+      holidayKitVisible: true,
+      christmasLetter: null,
     });
 
     // Inicia en el protector de pantalla del kiosco con personajes y botón de arrancar

@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { CHARACTER_SPECS } from '@/config/characters';
 import { WEATHER_ORDER, WEATHER_PALETTES, interpolateWeather, type WeatherPalette } from '@/config/weather';
 import { TacticalCharacter } from '@/entities/TacticalCharacter';
+import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
 import {
   ATLAS_KEYS,
   SCENE_KEYS,
@@ -587,12 +588,15 @@ export class KioskAttractScene extends Phaser.Scene {
 
     // Restablece sesión limpia en `this.registry` para el nuevo turno del kiosco
     this.registry.set({
+      selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
       wheelMode: 'chains',
       sirensOn: true,
       xmasLightsOn: true,
       headlightsOn: true,
+      holidayKitVisible: true,
+      christmasLetter: null,
     });
 
     // Los tres personajes despiden con saludo entusiasta antes del fundido
