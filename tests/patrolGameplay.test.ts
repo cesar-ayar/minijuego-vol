@@ -4,9 +4,12 @@ import {
   KIOSK_TARGET_DISTANCE_METERS,
   PATROL_HAZARD_SPECS,
   RANKING_MAX_LIVES,
+  STORY_DISTANCE_MAX_METERS,
+  STORY_DISTANCE_MIN_METERS,
   STORY_TARGET_DISTANCE_METERS,
   addPatrolPoints,
   applyObstacleCollision,
+  computeFinishBaseSpawnLeadMeters,
   computeKioskProgress,
   computeProgressiveSpeedProfile,
   computeTurretRhythm,
@@ -14,14 +17,19 @@ import {
   createPatrolScoreState,
   createVehicleAirState,
   evaluateHazardInteraction,
+  formatDistanceMeters,
   formatElapsedTime,
   formatLivesHearts,
   getPatrolModeRules,
   isKioskGoalReached,
+  normalizeStoryDistanceMeters,
+  parseStoryDistanceInput,
   pickNextHazardSpawn,
+  readStoryDistanceFromSearch,
   requestVehicleJump,
   resolveLivesEnabledFromSession,
   resolvePatrolGameMode,
+  resolveStoryTargetDistanceMeters,
   stepVehicleAir,
   triggerRampFlight,
 } from '../src/rules/patrolGameplay.ts';
@@ -316,4 +324,87 @@ test('modo minijuego (desde panel de minijuegos) activa límite de vidas y ranki
   });
   assert.equal(inserted.rankPosition, 2);
   assert.equal(inserted.updated[1].nombre, 'Mateo');
+});
+
+test('distancia del modo historia valida rango, parseo, prioridad y anticipación de meta', () => {
+  // Parseo y acotado a límites seguros [200..20000]
+  assert.equal(parseStoryDistanceInput(1500), 1500);
+  assert.equal(parseStoryDistanceInput(' 1,250 '), 1250);
+  assert.equal(parseStoryDistanceInput(50), STORY_DISTANCE_MIN_METERS);
+  assert.equal(parseStoryDistanceInput(999999), STORY_DISTANCE_MAX_METERS);
+  assert.equal(parseStoryDistanceInput(-100), null);
+  assert.equal(parseStoryDistanceInput('abc'), null);
+  assert.equal(normalizeStoryDistanceMeters('invalid'), STORY_TARGET_DISTANCE_METERS);
+
+  // Parámetros de URL (?storyDistance= y ?distancia=)
+  assert.equal(readStoryDistanceFromSearch('?storyDistance=1200'), 1200);
+  assert.equal(readStoryDistanceFromSearch('?distancia=850'), 850);
+  assert.equal(readStoryDistanceFromSearch('?otro=500'), null);
+
+  // Precedencia: explícito > registry > URL > guardado > entorno > defecto
+  assert.equal(
+    resolveStoryTargetDistanceMeters({
+      explicitDistance: 900,
+      registryDistance: 1200,
+      search: '?storyDistance=1500',
+      storedDistance: 1800,
+      envDistance: '2400',
+    }),
+    900
+  );
+  assert.equal(
+    resolveStoryTargetDistanceMeters({
+      registryDistance: 1200,
+      search: '?storyDistance=1500',
+      storedDistance: 1800,
+      envDistance: '2400',
+    }),
+    1200
+  );
+  assert.equal(
+    resolveStoryTargetDistanceMeters({
+      search: '?distancia=1500',
+      storedDistance: 1800,
+      envDistance: '2400',
+    }),
+    1500
+  );
+  assert.equal(
+    resolveStoryTargetDistanceMeters({
+      search: '',
+      storedDistance: 1800,
+      envDistance: '2400',
+    }),
+    1800
+  );
+  assert.equal(
+    resolveStoryTargetDistanceMeters({
+      search: '',
+      storedDistance: null,
+      envDistance: '2400',
+    }),
+    2400
+  );
+  assert.equal(
+    resolveStoryTargetDistanceMeters({
+      search: '',
+      storedDistance: null,
+      envDistance: undefined,
+    }),
+    STORY_TARGET_DISTANCE_METERS
+  );
+
+  // Reglas del modo historia reflejan la distancia configurada; minijuego permanece ilimitado
+  assert.equal(getPatrolModeRules('story', 1200).targetDistanceMeters, 1200);
+  assert.equal(getPatrolModeRules('minigame', 1200).targetDistanceMeters, null);
+  assert.equal(isKioskGoalReached(1199, true, 1200), false);
+  assert.equal(isKioskGoalReached(1200, true, 1200), true);
+  assert.equal(computeKioskProgress(600, 1200), 0.5);
+
+  // Anticipación del Cuartel del Polo Norte se adapta para metas cortas
+  assert.equal(computeFinishBaseSpawnLeadMeters(3000), 120);
+  assert.equal(computeFinishBaseSpawnLeadMeters(200), 80);
+
+  // Formato legible en metros
+  assert.match(formatDistanceMeters(1500), /1[.,\s]?500 m/);
 });
