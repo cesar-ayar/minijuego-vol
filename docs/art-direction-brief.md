@@ -42,6 +42,7 @@
   - `assets/characters/{santa,bravo,victoria}/{char}_{pose}.png`
   - Poses: `board_car`, `jump`, `walk`, `run`, `salute`, `thumbsup`, `walk_tablet`
   - Hojas de contacto: `assets/characters/{char}_preview_sheet.png` y `assets/characters/all_characters_preview.png`.
+  - UI / utilería de carta (pendiente): `assets/ui/letter_stamp.png` (`512x512` RGBA, pivote `center`, sello circular navideño militar para `LetterCreatorScene`).
 
 ## Visual target
 
@@ -51,6 +52,6 @@
   - `scripts/overrides/bravo_full_salute.png` y `scripts/overrides/victoria_full_salute.png` (poses de saludo ya aprobadas en el proyecto)
 - Required do/don't examples:
   - DO: Mantener proporciones chibi idénticas, contorno negro uniforme, uniforme y parches fieles al turnaround, extremidades bien separadas del torso para lectura clara de silueta.
-  - DON'T: Cambiar estilo a realista/3D, omitir gorra/bigote/barba/chongo, dibujar el vehículo en `board_car`, dejar halos grises o texto corrupto en la tableta.
+  - DON'T: Cambiar estilo a realista/3D, omitir gorra/bigote/barba/chongo, dibujar el vehículo en `board_car`, dejar halos grises o texto corrupto en la tableta, no cambiar los nombres de VICTORIA y BRAVO.
 - Native-scale gameplay capture: Revisión mediante hojas de contacto (`build_preview_sheet.py`) y validación de usuario en escena del juego a `1280x720`.
 - Approval owner/date: Pendiente revisión final de usuario en ejecución (2026-12-08).

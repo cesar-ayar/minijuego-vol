@@ -610,6 +610,35 @@
         "technical_checks_passed": false,
         "approved_by": ""
       }
+    },
+    {
+      "id": "letter-official-stamp",
+      "role": "Sello oficial navideño militar para aprobar y sellar la carta en LetterCreatorScene",
+      "path": "assets/ui/letter_stamp.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "512x512",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator o SVG/vector limpio (pendiente)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Diseño oficial Plan Navidad-III-E (sello circular rojo/dorado con copo de nieve, estrella táctica y texto en código o vector limpio)",
+        "prompt_or_source_record": "Pendiente: crear sello circular navideño militar sin texto corrupto (preferir SVG/vector o PNG RGBA 512x512 con centro limpio para superponer texto/folio nativo)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
     }
   ]
 }
