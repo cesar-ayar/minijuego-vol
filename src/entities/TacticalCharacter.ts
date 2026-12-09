@@ -162,13 +162,30 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
     this.refreshParts();
   }
 
+  /** Indica si existe una vista estática de cuerpo completo saludando para este personaje. */
+  private hasStaticSaluteFrame(): boolean {
+    const tex = this.scene.textures.get(ATLAS_KEYS.ENTITIES);
+    return Boolean(tex && tex.has(`${this.spec.prefix}_full_salute`));
+  }
+
+  /** Indica si debe usarse la vista completa estática de saludo en el estado actual. */
+  private shouldUseStaticSalute(): boolean {
+    return (
+      !this.sitting &&
+      !this.isMoving &&
+      this.gesture === 'salute' &&
+      this.facing === 'front' &&
+      this.hasStaticSaluteFrame()
+    );
+  }
+
   /** Determina si corresponde renderizar el cuerpo estático de `V_Bravo_Victoria` o el rig modular. */
   private shouldUseStaticBody(): boolean {
     if (this.visualMode === 'static') return true;
     if (this.visualMode === 'modular') return false;
-    // En modo 'auto': usa las vistas estáticas de cuerpo completo cuando camina o está en reposo,
-    // y el rig modular unido al ejecutar gestos específicos o sentarse.
-    return !this.sitting && (this.isMoving || this.gesture === 'idle');
+    // En modo 'auto': usa vistas estáticas completas en reposo, caminata y saludo frontal dedicado;
+    // reserva el rig modular unido para otros gestos o postura sentado.
+    return !this.sitting && (this.isMoving || this.gesture === 'idle' || this.shouldUseStaticSalute());
   }
 
   /** Actualiza visibilidad, frames y articulaciones de cada pieza sin huecos. */
@@ -180,8 +197,9 @@ export class TacticalCharacter extends Phaser.GameObjects.Container {
     this.staticBodySprite.setVisible(useStatic);
     this.modularGroup.setVisible(!useStatic);
 
-    // Mantiene siempre sincronizada la vista estática de `V_Bravo_Victoria` / `V_Santa` y su pivote en botas
-    this.staticBodySprite.setFrame(`${p}_full_${this.facing}`).setOrigin(0.5, 1.0);
+    // Selecciona la vista completa estática (saludo frontal dedicado o vista direccional base)
+    const staticFrame = this.shouldUseStaticSalute() ? `${p}_full_salute` : `${p}_full_${this.facing}`;
+    this.staticBodySprite.setFrame(staticFrame).setOrigin(0.5, 1.0);
 
     if (!useStatic) {
       const legMode = this.sitting ? 'sit' : 'stand';
