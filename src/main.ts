@@ -7,6 +7,7 @@ import { BootScene } from '@/scenes/BootScene';
 import { KioskAttractScene } from '@/scenes/KioskAttractScene';
 import { IntroVideoScene } from '@/scenes/IntroVideoScene';
 import { LetterCreatorScene } from '@/scenes/LetterCreatorScene';
+import { MinigamePanelScene } from '@/scenes/MinigamePanelScene';
 import { CharacterSelectScene } from '@/scenes/CharacterSelectScene';
 import { VehicleSelectScene } from '@/scenes/VehicleSelectScene';
 import { GarageShowroomScene } from '@/scenes/GarageShowroomScene';
@@ -46,6 +47,7 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
     KioskAttractScene,
     IntroVideoScene,
     LetterCreatorScene,
+    MinigamePanelScene,
     CharacterSelectScene,
     VehicleSelectScene,
     GarageShowroomScene,

@@ -3,6 +3,12 @@
 /** Identificadores de los vehículos tácticos jugables e inspeccionables. */
 export type VehicleId = 'ocelot' | 'cheyenne' | 'humvee';
 
+/** Modalidad activa de la patrulla: historia (desde carta) o minijuego (desde panel con ranking). */
+export type GamePlayMode = 'story' | 'minigame';
+
+/** Origen desde el cual se lanzó el minijuego para resolver automáticamente su modalidad. */
+export type GameLaunchSource = 'letter' | 'minigames_panel' | 'showroom';
+
 /** Vistas disponibles en el Garage Showroom. */
 export type VehicleView = 'front' | 'left' | 'right' | 'rear';
 
@@ -44,6 +50,7 @@ export const SCENE_KEYS = {
   KIOSK_ATTRACT: 'KioskAttractScene',
   INTRO_VIDEO: 'IntroVideoScene',
   LETTER_CREATOR: 'LetterCreatorScene',
+  MINIGAME_PANEL: 'MinigamePanelScene',
   CHARACTER_SELECT: 'CharacterSelectScene',
   VEHICLE_SELECT: 'VehicleSelectScene',
   GARAGE_SHOWROOM: 'GarageShowroomScene',
