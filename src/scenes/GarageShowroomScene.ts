@@ -646,9 +646,12 @@ export class GarageShowroomScene extends Phaser.Scene {
     );
   }
 
-  /** Guarda la configuración activa y pasa a la escena de patrulla con parallax. */
+  /** Guarda la configuración activa y pasa a la escena de patrulla con parallax (modo ranking libre). */
   private launchPatrolMission(): void {
     this.registry.set({
+      kioskMode: false,
+      rankingMode: true,
+      christmasLetter: null,
       selectedVehicle: this.activeVehicleId,
       weatherPhase: this.activeWeather,
       wheelMode: this.activeWheelMode,

@@ -462,10 +462,13 @@ export class LetterCreatorScene extends Phaser.Scene {
       sigStatus.textContent = 'Sin firmar';
     });
 
-    // Opción exprés para jugar sin carta (limpia carta de sesión y pasa al Momento 3)
+    // Opción exprés para jugar sin carta (activa modo ranking con 3 vidas y pasa al Momento 3)
     skipBtn.addEventListener('click', () => {
       if (this.isTransitioning) return;
-      this.registry.set('christmasLetter', null);
+      this.registry.set({
+        christmasLetter: null,
+        rankingMode: true,
+      });
       this.proceedToCharacterSelect();
     });
 
@@ -504,8 +507,11 @@ export class LetterCreatorScene extends Phaser.Scene {
       const finalLetter = buildChristmasLetterData(draft);
       if (!finalLetter) return;
 
-      // Guarda la carta exclusivamente en memoria efímera del turno (`this.registry`)
-      this.registry.set('christmasLetter', finalLetter);
+      // Guarda la carta en memoria efímera del turno y desactiva límite de vidas (ruta carta)
+      this.registry.set({
+        christmasLetter: finalLetter,
+        rankingMode: false,
+      });
       this.isTransitioning = true;
 
       // Bloquea controles durante la animación del sello oficial

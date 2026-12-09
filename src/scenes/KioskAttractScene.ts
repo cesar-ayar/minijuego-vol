@@ -588,6 +588,8 @@ export class KioskAttractScene extends Phaser.Scene {
 
     // Restablece sesión limpia en `this.registry` para el nuevo turno del kiosco
     this.registry.set({
+      kioskMode: true,
+      rankingMode: true,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',

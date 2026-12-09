@@ -59,6 +59,8 @@ export function attachKioskIdleMonitor(
 
     // Purga estado efímero de sesión antes del relevo de kiosco
     game.registry.set({
+      kioskMode: true,
+      rankingMode: true,
       selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
       selectedVehicle: 'ocelot',
       weatherPhase: 'night',
