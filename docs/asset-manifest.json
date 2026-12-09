@@ -1,0 +1,615 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/art-direction-brief.md",
+  "assets": [
+    {
+      "id": "santa-board-car",
+      "role": "Comandante Santa subiendo al vehículo táctico",
+      "path": "assets/characters/santa/santa_board_car.png",
+      "status": "ready",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "santa_board_car sobre fondo #C8C8C8 normalizado a 640x768 RGBA; nota QA: texto menor 'DEATHTIG' heredado de V_Santa.jpg en parche rojo de manga"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "santa-jump",
+      "role": "Comandante Santa saltando",
+      "path": "assets/characters/santa/santa_jump.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "santa-walk",
+      "role": "Comandante Santa caminando",
+      "path": "assets/characters/santa/santa_walk.png",
+      "status": "ready",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "santa_walk sobre fondo #C8C8C8 normalizado a 640x768 RGBA; nota QA: parche rojo de manga hereda texto menor garabateado de V_Santa.jpg"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "santa-run",
+      "role": "Comandante Santa corriendo",
+      "path": "assets/characters/santa/santa_run.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "santa-salute",
+      "role": "Comandante Santa saludando como soldado",
+      "path": "assets/characters/santa/santa_salute.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "santa-thumbsup",
+      "role": "Comandante Santa alzando el pulgar",
+      "path": "assets/characters/santa/santa_thumbsup.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "santa-walk-tablet",
+      "role": "Comandante Santa caminando con tableta militar",
+      "path": "assets/characters/santa/santa_walk_tablet.png",
+      "status": "ready",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
+        "prompt_or_source_record": "santa_walk_tablet con tableta táctica verde radar sobre #C8C8C8 normalizado a 640x768 RGBA; nota QA: parche rojo de manga hereda 'DEATHTIG' de V_Santa.jpg"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bravo-board-car",
+      "role": "Sargento Bravo subiendo al vehículo táctico",
+      "path": "assets/characters/bravo/bravo_board_car.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 0)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bravo-jump",
+      "role": "Sargento Bravo saltando",
+      "path": "assets/characters/bravo/bravo_jump.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 0)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bravo-walk",
+      "role": "Sargento Bravo caminando",
+      "path": "assets/characters/bravo/bravo_walk.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 0)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bravo-run",
+      "role": "Sargento Bravo corriendo",
+      "path": "assets/characters/bravo/bravo_run.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 0)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bravo-salute",
+      "role": "Sargento Bravo saludando como soldado",
+      "path": "assets/characters/bravo/bravo_salute.png",
+      "status": "ready",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "existing-project-asset",
+        "url_or_tool": "scripts/overrides/bravo_full_salute.png + scripts/normalize_character_views.py",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Override aprobado del repositorio derivado de imagenes/V_Bravo_Victoria.jpg",
+        "prompt_or_source_record": "Normalizado desde scripts/overrides/bravo_full_salute.png a 640x768 RGBA"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "repo-existing"
+      }
+    },
+    {
+      "id": "bravo-thumbsup",
+      "role": "Sargento Bravo alzando el pulgar",
+      "path": "assets/characters/bravo/bravo_thumbsup.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 0)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bravo-walk-tablet",
+      "role": "Sargento Bravo caminando con tableta militar",
+      "path": "assets/characters/bravo/bravo_walk_tablet.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 0)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "victoria-board-car",
+      "role": "Sargento Victoria subiendo al vehículo táctico",
+      "path": "assets/characters/victoria/victoria_board_car.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "victoria-jump",
+      "role": "Sargento Victoria saltando",
+      "path": "assets/characters/victoria/victoria_jump.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "victoria-walk",
+      "role": "Sargento Victoria caminando",
+      "path": "assets/characters/victoria/victoria_walk.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "victoria-run",
+      "role": "Sargento Victoria corriendo",
+      "path": "assets/characters/victoria/victoria_run.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "victoria-salute",
+      "role": "Sargento Victoria saludando como soldado",
+      "path": "assets/characters/victoria/victoria_salute.png",
+      "status": "ready",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "existing-project-asset",
+        "url_or_tool": "scripts/overrides/victoria_full_salute.png + scripts/normalize_character_views.py",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Override aprobado del repositorio derivado de imagenes/V_Bravo_Victoria.jpg",
+        "prompt_or_source_record": "Normalizado desde scripts/overrides/victoria_full_salute.png a 640x768 RGBA"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "repo-existing"
+      }
+    },
+    {
+      "id": "victoria-thumbsup",
+      "role": "Sargento Victoria alzando el pulgar",
+      "path": "assets/characters/victoria/victoria_thumbsup.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "victoria-walk-tablet",
+      "role": "Sargento Victoria caminando con tableta militar",
+      "path": "assets/characters/victoria/victoria_walk_tablet.png",
+      "status": "planned",
+      "technical": {
+        "dimensions": "640x768",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "creator": "Plan Navidad-III-E",
+        "created_at": "2026-12-08",
+        "license": "project-internal",
+        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~59m)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    }
+  ]
+}
