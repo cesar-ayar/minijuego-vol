@@ -507,7 +507,18 @@ export class KioskAttractScene extends Phaser.Scene {
     const backdrop = this.add
       .rectangle(cx, cy, width, height, 0x06101d, 0.78)
       .setInteractive();
-    backdrop.on('pointerup', () => this.closeDistanceConfigModal());
+    // Solo cierra al hacer clic/toque real sobre el lienzo fuera del modal DOM
+    let backdropPressedOnCanvas = false;
+    backdrop.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      backdropPressedOnCanvas = pointer.event?.target === this.game.canvas;
+    });
+    backdrop.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const endedOnCanvas = pointer.event?.target === this.game.canvas;
+      if (backdropPressedOnCanvas && endedOnCanvas) {
+        this.closeDistanceConfigModal();
+      }
+      backdropPressedOnCanvas = false;
+    });
     overlay.add(backdrop);
     this.distanceModalOverlay = overlay;
 
@@ -547,8 +558,8 @@ export class KioskAttractScene extends Phaser.Scene {
           Distancia personalizada (metros)
         </label>
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
-          <input id="story-dist-input" type="number" min="${STORY_DISTANCE_MIN_METERS}" max="${STORY_DISTANCE_MAX_METERS}" step="100" value="${this.storyDistanceMeters}"
-            style="flex:1;padding:10px 12px;border-radius:10px;border:2px solid #5c9ce6;background:#091728;color:#ffffff;font-size:17px;font-weight:800;outline:none;" />
+          <input id="story-dist-input" type="number" min="${STORY_DISTANCE_MIN_METERS}" max="${STORY_DISTANCE_MAX_METERS}" step="1" value="${this.storyDistanceMeters}"
+            style="flex:1;padding:10px 12px;border-radius:10px;border:2px solid #5c9ce6;background:#091728;color:#ffffff;font-size:17px;font-weight:800;outline:none;user-select:text;-webkit-user-select:text;" />
           <span style="font-size:15px;font-weight:800;color:#ffe082;">metros</span>
         </div>
 
@@ -577,6 +588,30 @@ export class KioskAttractScene extends Phaser.Scene {
     this.distanceModalDom = dom;
 
     const root = dom.node as HTMLElement;
+    // Aísla eventos de ratón, toque y teclado del modal para que Phaser no dispare el backdrop
+    const stopModalEvent = (evt: Event): void => {
+      evt.stopPropagation();
+    };
+    for (const eventName of [
+      'mousedown',
+      'mouseup',
+      'pointerdown',
+      'pointerup',
+      'touchstart',
+      'touchend',
+      'click',
+      'keyup',
+    ] as const) {
+      root.addEventListener(eventName, stopModalEvent);
+    }
+    root.addEventListener('keydown', (evt) => {
+      evt.stopPropagation();
+      if (evt.key === 'Escape') {
+        evt.preventDefault();
+        this.closeDistanceConfigModal();
+      }
+    });
+
     const input = root.querySelector<HTMLInputElement>('#story-dist-input');
     const feedback = root.querySelector<HTMLElement>('#story-dist-feedback');
     const saveBtn = root.querySelector<HTMLButtonElement>('#story-dist-save');
@@ -660,8 +695,11 @@ export class KioskAttractScene extends Phaser.Scene {
         }
       });
       input.addEventListener('keyup', (evt) => evt.stopPropagation());
-      input.focus();
-      input.select();
+      window.requestAnimationFrame(() => {
+        if (!this.isDistanceConfigOpen) return;
+        input.focus();
+        input.select();
+      });
     }
 
     saveBtn?.addEventListener('click', handleSave);
