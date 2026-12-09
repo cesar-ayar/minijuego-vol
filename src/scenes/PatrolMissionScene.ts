@@ -11,6 +11,7 @@ import {
   STORY_TARGET_DISTANCE_METERS,
   addPatrolPoints,
   applyObstacleCollision,
+  computeFinishBaseSpawnLeadMeters,
   computeKioskProgress,
   computeProgressiveSpeedProfile,
   createMissionFolio,
@@ -24,6 +25,7 @@ import {
   pickNextHazardSpawn,
   requestVehicleJump,
   resolvePatrolGameMode,
+  resolveStoryTargetDistanceMeters,
   stepVehicleAir,
   triggerRampFlight,
   type PatrolGameMode,
@@ -131,10 +133,12 @@ export class PatrolMissionScene extends Phaser.Scene {
   private hudLivesText!: Phaser.GameObjects.Text;
   private hudCycleText!: Phaser.GameObjects.Text;
 
-  // Estado dinámico de patrulla, Modo Historia (3000 m, tiempo) vs Modo Minijuego (3 vidas, ranking)
+  // Estado dinámico de patrulla, Modo Historia (distancia configurable, tiempo) vs Modo Minijuego (3 vidas, ranking)
   private kioskMode = true;
   private gameMode: PatrolGameMode = 'story';
   private launchSource: PatrolLaunchSource = 'letter';
+  private storyTargetDistanceMeters = STORY_TARGET_DISTANCE_METERS;
+  private finishBaseSpawnLeadMeters = FINISH_BASE_SPAWN_LEAD_METERS;
   private modeRules: PatrolModeRules = getPatrolModeRules('story');
   private rankingMode = false;
   private elapsedTimeSec = 0;
@@ -170,6 +174,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     gameMode?: PatrolGameMode;
     launchSource?: PatrolLaunchSource;
     rankingMode?: boolean;
+    storyTargetDistanceMeters?: number;
   }): void {
     const registryKiosk = this.registry.get('kioskMode');
     this.kioskMode =
@@ -183,6 +188,16 @@ export class PatrolMissionScene extends Phaser.Scene {
       | undefined;
     const hasChristmasLetter = Boolean(this.registry.get('christmasLetter'));
 
+    // Resuelve la distancia objetivo configurable para Modo Historia
+    this.storyTargetDistanceMeters = resolveStoryTargetDistanceMeters({
+      explicitDistance: data?.storyTargetDistanceMeters,
+      registryDistance: this.registry.get('storyTargetDistanceMeters'),
+    });
+    this.finishBaseSpawnLeadMeters = computeFinishBaseSpawnLeadMeters(
+      this.storyTargetDistanceMeters,
+      FINISH_BASE_SPAWN_LEAD_METERS
+    );
+
     // Resuelve modo oficial: desde carta navideña -> 'story'; desde panel de minijuegos -> 'minigame'
     this.gameMode = resolvePatrolGameMode({
       launchSource: rawSource ?? null,
@@ -191,7 +206,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     });
     this.launchSource =
       rawSource ?? (this.gameMode === 'story' ? 'letter' : 'minigames_panel');
-    this.modeRules = getPatrolModeRules(this.gameMode);
+    this.modeRules = getPatrolModeRules(this.gameMode, this.storyTargetDistanceMeters);
     this.rankingMode = this.modeRules.hasLifeLimit && this.modeRules.rankingEnabled;
   }
 
@@ -619,12 +634,13 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
   }
 
-  /** Reinicia la patrulla preservando el modo y origen activos. */
+  /** Reinicia la patrulla preservando el modo, origen y distancia configurada activos. */
   private restartCurrentMode(): void {
     this.scene.restart({
       kioskMode: this.kioskMode,
       gameMode: this.gameMode,
       launchSource: this.launchSource,
+      storyTargetDistanceMeters: this.storyTargetDistanceMeters,
     });
   }
 
@@ -675,26 +691,27 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.scene.start(SCENE_KEYS.KIOSK_ATTRACT);
   }
 
-  /** Despliega el Cuartel Militar del Polo Norte con Comandante Santa saludando en la meta de 3,000 m. */
+  /** Despliega el Cuartel Militar del Polo Norte con Comandante Santa saludando en la meta configurada. */
   private spawnFinishLineBanner(goalMeters: number): NorthPoleFinishBase | undefined {
     if (this.finishBannerSpawned) return this.northPoleFinishBase;
     this.finishBannerSpawned = true;
 
     const initialX = FINISH_LINE_GOAL_X + Math.max(0, goalMeters - this.distanceMeters) * 12.5;
-    this.northPoleFinishBase = new NorthPoleFinishBase(this, initialX);
+    this.northPoleFinishBase = new NorthPoleFinishBase(this, initialX, goalMeters);
     if (this.currentWeatherPalette) {
       this.northPoleFinishBase.applyWeatherTint(this.currentWeatherPalette);
     }
     return this.northPoleFinishBase;
   }
 
-  /** Finaliza el turno por meta de 3,000 m (Modo Historia) o por agotar 3 vidas (Modo Minijuego). */
+  /** Finaliza el turno por meta de distancia (Modo Historia) o por agotar 3 vidas (Modo Minijuego). */
   private finishPatrolRun(reason: 'goal_reached' | 'out_of_lives'): void {
     if (this.missionCompleted) return;
     this.missionCompleted = true;
     this.finishReason = reason;
+    const activeGoalMeters = this.modeRules.targetDistanceMeters ?? this.storyTargetDistanceMeters;
     if (reason === 'goal_reached') {
-      this.distanceMeters = STORY_TARGET_DISTANCE_METERS;
+      this.distanceMeters = activeGoalMeters;
     }
     this.drawKioskProgressBar();
 
@@ -711,7 +728,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     if (reason === 'goal_reached') {
       // Garantiza que el Cuartel Militar del Polo Norte esté visible y activa el saludo de Santa
       const finishBase =
-        this.northPoleFinishBase ?? this.spawnFinishLineBanner(STORY_TARGET_DISTANCE_METERS);
+        this.northPoleFinishBase ?? this.spawnFinishLineBanner(activeGoalMeters);
       if (finishBase && finishBase.getX() > FINISH_LINE_GOAL_X) {
         finishBase.setX(FINISH_LINE_GOAL_X);
       }
@@ -770,7 +787,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.registry.set('lastStoryRun', {
       elapsedTimeSec: this.elapsedTimeSec,
       elapsedTimeLabel,
-      distanceMeters: STORY_TARGET_DISTANCE_METERS,
+      distanceMeters: this.modeRules.targetDistanceMeters ?? this.storyTargetDistanceMeters,
       jumpsCleared: this.jumpsCleared,
       rampFlights: this.rampFlights,
       folio,
@@ -1138,7 +1155,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     // 1. Generación espaciada por distancia recorrida (se detiene al divisar el Cuartel del Polo Norte)
     const allowNewSpawns =
       this.modeRules.targetDistanceMeters === null ||
-      this.distanceMeters < this.modeRules.targetDistanceMeters - FINISH_BASE_SPAWN_LEAD_METERS;
+      this.distanceMeters < this.modeRules.targetDistanceMeters - this.finishBaseSpawnLeadMeters;
 
     if (allowNewSpawns) {
       this.spawnDistanceAcc += baseDx;
@@ -1489,8 +1506,8 @@ export class PatrolMissionScene extends Phaser.Scene {
       if (this.modeRules.targetDistanceMeters !== null) {
         const goalMeters = this.modeRules.targetDistanceMeters;
         this.drawKioskProgressBar();
-        // Despliega el Cuartel Militar del Polo Norte al entrar al tramo final antes de los 3,000 m
-        if (this.distanceMeters >= goalMeters - FINISH_BASE_SPAWN_LEAD_METERS) {
+        // Despliega el Cuartel Militar del Polo Norte al entrar al tramo final antes de la meta
+        if (this.distanceMeters >= goalMeters - this.finishBaseSpawnLeadMeters) {
           this.spawnFinishLineBanner(goalMeters);
         }
         if (isKioskGoalReached(this.distanceMeters, true, goalMeters)) {
@@ -1500,7 +1517,7 @@ export class PatrolMissionScene extends Phaser.Scene {
     }
     this.worldMap.update(delta, this.scrollSpeed);
     if (this.northPoleFinishBase) {
-      const targetMeters = this.modeRules.targetDistanceMeters ?? STORY_TARGET_DISTANCE_METERS;
+      const targetMeters = this.modeRules.targetDistanceMeters ?? this.storyTargetDistanceMeters;
       if (!this.missionCompleted) {
         // Sincroniza exactamente el avance del cuartel con los metros restantes hacia la meta
         const syncedX = FINISH_LINE_GOAL_X + Math.max(0, targetMeters - this.distanceMeters) * 12.5;

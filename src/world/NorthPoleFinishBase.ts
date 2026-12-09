@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import type { WeatherPalette } from '@/config/weather';
 import { TacticalCharacter } from '@/entities/TacticalCharacter';
+import { STORY_TARGET_DISTANCE_METERS, formatDistanceMeters } from '@/rules/patrolGameplay';
 import { ATLAS_KEYS } from '@/types/game';
 
 /** Elemento de iluminación ambiental sincronizable con el ciclo Día/Tarde/Noche. */
@@ -23,6 +24,7 @@ interface BaseTintedProp {
 export class NorthPoleFinishBase {
   private scene: Phaser.Scene;
   private baseX: number;
+  private targetDistanceMeters: number;
 
   private backdropLayer!: Phaser.GameObjects.Container;
   private finishStripLayer!: Phaser.GameObjects.Container;
@@ -45,9 +47,14 @@ export class NorthPoleFinishBase {
   private animClock = 0;
   private celebrated = false;
 
-  constructor(scene: Phaser.Scene, startX: number) {
+  constructor(
+    scene: Phaser.Scene,
+    startX: number,
+    targetDistanceMeters = STORY_TARGET_DISTANCE_METERS
+  ) {
     this.scene = scene;
     this.baseX = startX;
+    this.targetDistanceMeters = targetDistanceMeters;
 
     this.buildBackdropLayer();
     this.buildFinishStripLayer();
@@ -322,7 +329,7 @@ export class NorthPoleFinishBase {
     strip.strokeRoundedRect(-124, -298, 248, 48, 11);
 
     const bannerText = this.scene.add
-      .text(0, -274, '★ META 3,000 m • POLO NORTE ★', {
+      .text(0, -274, `★ META ${formatDistanceMeters(this.targetDistanceMeters)} • POLO NORTE ★`, {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '14px',
         fontStyle: 'bold',
