@@ -250,8 +250,9 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.updateWeatherCycle(0);
 
     // Limpieza segura de cámara, complejo de meta y formulario DOM al salir de la escena
+    // Nota: en Phaser 4, CameraManager.shutdown() limpia `cameras.main` antes de los listeners de escena
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.cameras.main.setScroll(0, 0);
+      this.cameras?.main?.setScroll(0, 0);
       this.northPoleFinishBase?.destroy();
       this.northPoleFinishBase = undefined;
       this.rankingFormDom?.destroy();

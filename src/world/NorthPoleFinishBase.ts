@@ -625,7 +625,7 @@ export class NorthPoleFinishBase {
 
   /** Destruye todas las capas y libera recursos al salir o reiniciar la escena. */
   public destroy(): void {
-    this.scene.tweens.killTweensOf([this.speechBubble, this.santa]);
+    this.scene?.tweens?.killTweensOf([this.speechBubble, this.santa]);
     this.backdropLayer?.destroy(true);
     this.finishStripLayer?.destroy(true);
     this.welcomeLayer?.destroy(true);
