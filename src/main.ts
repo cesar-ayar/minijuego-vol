@@ -6,6 +6,7 @@ import { attachKioskIdleMonitor } from '@/kiosk/idleMonitor';
 import { BootScene } from '@/scenes/BootScene';
 import { KioskAttractScene } from '@/scenes/KioskAttractScene';
 import { IntroVideoScene } from '@/scenes/IntroVideoScene';
+import { OutroVideoScene } from '@/scenes/OutroVideoScene';
 import { LetterCreatorScene } from '@/scenes/LetterCreatorScene';
 import { MinigamePanelScene } from '@/scenes/MinigamePanelScene';
 import { CharacterSelectScene } from '@/scenes/CharacterSelectScene';
@@ -52,6 +53,7 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
     VehicleSelectScene,
     GarageShowroomScene,
     PatrolMissionScene,
+    OutroVideoScene,
   ],
 };
 
