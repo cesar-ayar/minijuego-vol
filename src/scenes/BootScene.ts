@@ -1,7 +1,7 @@
 // BootScene: carga de atlas_entities y atlas_world con barra de progreso e inicio limpio
 
 import Phaser from 'phaser';
-import { ATLAS_KEYS, SCENE_KEYS } from '@/types/game';
+import { ATLAS_KEYS, SCENE_KEYS, VIDEO_KEYS } from '@/types/game';
 
 /**
  * Escena inicial encargada de precargar los Texture Atlases JSON Hash en WebGL2
@@ -92,7 +92,7 @@ export class BootScene extends Phaser.Scene {
     });
 
     this.load.on('complete', () => {
-      this.statusText.setText('Atlas cargados. Accediendo al Garage Showroom...');
+      this.statusText.setText('Recursos cargados. Activando protector de pantalla del kiosco...');
     });
 
     // Carga estricta de ambos Texture Atlases en formato JSON Hash
@@ -106,6 +106,9 @@ export class BootScene extends Phaser.Scene {
       '/assets/atlas_world.png',
       '/assets/atlas_world.json'
     );
+
+    // Registro del video de introducción del juego (con pista de audio habilitada)
+    this.load.video(VIDEO_KEYS.INTRO, '/videos/intro/intro.mp4', false);
   }
 
   public create(): void {
@@ -119,9 +122,9 @@ export class BootScene extends Phaser.Scene {
       headlightsOn: true,
     });
 
-    // Pasa al Garage Showroom interactivo tras un breve respiro visual
-    this.time.delayedCall(260, () => {
-      this.scene.start(SCENE_KEYS.GARAGE_SHOWROOM);
+    // Inicia en el protector de pantalla del kiosco con personajes y botón de arrancar
+    this.time.delayedCall(120, () => {
+      this.scene.start(SCENE_KEYS.KIOSK_ATTRACT);
     });
   }
 }

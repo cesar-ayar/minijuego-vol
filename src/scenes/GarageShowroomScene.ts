@@ -262,13 +262,24 @@ export class GarageShowroomScene extends Phaser.Scene {
       .setDepth(52);
 
     this.telemetryText = this.add
-      .text(width - 242, 24, '', {
+      .text(width - 372, 24, '', {
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         fontSize: '12px',
         color: '#8ee6b5',
       })
       .setOrigin(1, 0.5)
       .setDepth(52);
+
+    // Botón de kiosco para regresar al protector de pantalla y relevar turno
+    new TacticalButton(this, width - 294, 33, {
+      label: 'Protector',
+      width: 118,
+      height: 40,
+      accentColor: 0x3b6e8c,
+      active: false,
+      fontSize: '12px',
+      onClick: () => this.scene.start(SCENE_KEYS.KIOSK_ATTRACT),
+    }).setDepth(54);
 
     // Botón para lanzar la escena de patrulla con el vehículo configurado
     new TacticalButton(this, width - 120, 33, {

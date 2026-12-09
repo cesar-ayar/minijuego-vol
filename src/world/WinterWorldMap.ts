@@ -5,7 +5,7 @@ import type { WeatherPalette } from '@/config/weather';
 import { ATLAS_KEYS } from '@/types/game';
 
 /** Modos de mapa soportados por `WinterWorldMap`. */
-export type WorldMapMode = 'base-showroom' | 'patrol-route';
+export type WorldMapMode = 'base-showroom' | 'kiosk-attract' | 'patrol-route';
 
 /** Elemento desplazable en parallax con luz cálida opcional sincronizada. */
 interface ParallaxProp {
@@ -50,7 +50,9 @@ export class WinterWorldMap {
 
     this.buildSkyLayer();
     if (mode === 'base-showroom') {
-      this.buildBaseShowroomMap();
+      this.buildBaseShowroomMap(true);
+    } else if (mode === 'kiosk-attract') {
+      this.buildBaseShowroomMap(false);
     } else {
       this.buildPatrolRouteMap();
     }
@@ -75,8 +77,10 @@ export class WinterWorldMap {
       .setScale(0.84)
       .setDepth(2);
 
+    // En showroom deja libre la consola inferior; en protector y patrulla cubre los 720 px completos
+    const overlayHeight = this.mode === 'base-showroom' ? 550 : 720;
     this.ambientOverlay = this.scene.add
-      .rectangle(width / 2, this.mode === 'base-showroom' ? 275 : 360, width, this.mode === 'base-showroom' ? 550 : 720, 0x0b1a36, 0.2)
+      .rectangle(width / 2, overlayHeight / 2, width, overlayHeight, 0x0b1a36, 0.2)
       .setDepth(38);
   }
 
@@ -145,9 +149,10 @@ export class WinterWorldMap {
 
   /**
    * Construye el patio festivo de la Base Militar para `GarageShowroomScene`
-   * usando Fachada del Cuartel, Torre de Vigilancia, Garita, Letrero, Fogata y Muñeco de Nieve.
+   * o `KioskAttractScene` usando Fachada del Cuartel, Torre de Vigilancia,
+   * Garita, Letrero, Fogata y Muñeco de Nieve.
    */
-  private buildBaseShowroomMap(): void {
+  private buildBaseShowroomMap(includeTurntable: boolean): void {
     const { width, height } = this.scene.scale;
 
     // Nubes y bancos invernales
@@ -219,11 +224,27 @@ export class WinterWorldMap {
     });
     this.addWorldProp(1174, 522, 'base_barrier', { depth: 17, scale: 0.56, tintLayer: 'ground' });
 
-    // Plataforma giratoria central del Showroom
-    this.scene.add
-      .image(640, 488, ATLAS_KEYS.WORLD, 'world_garage_turntable')
-      .setScale(1.18)
-      .setDepth(18);
+    // Plataforma giratoria central en Showroom; en modo protector decora patio despejado hasta el borde inferior
+    if (includeTurntable) {
+      this.scene.add
+        .image(640, 488, ATLAS_KEYS.WORLD, 'world_garage_turntable')
+        .setScale(1.18)
+        .setDepth(18);
+    } else {
+      // Adornos navideños adicionales en fachada y patio inferior despejado para los personajes
+      this.addWorldProp(488, 354, 'base_lights_string_1', { depth: 12, scale: 0.9, tintLayer: 'pine' });
+      this.addWorldProp(792, 354, 'base_lights_string_2', { depth: 12, scale: 0.9, tintLayer: 'pine' });
+      this.addWorldProp(274, 466, 'base_bush_lights', { depth: 16, scale: 0.85, tintLayer: 'ground' });
+      this.addWorldProp(1008, 466, 'base_bush_lights', { depth: 16, scale: 0.85, flipX: true, tintLayer: 'ground' });
+
+      // Segunda hilera de losetas y nieve compacta en el tercio inferior (y = 560..720)
+      this.addWorldProp(220, 610, 'base_ground_tiles', { depth: 15, scale: 1.08, originY: 0.5, tintLayer: 'ground' });
+      this.addWorldProp(640, 610, 'base_ground_snow', { depth: 15, scale: 1.12, originY: 0.5, tintLayer: 'ground' });
+      this.addWorldProp(1060, 610, 'base_ground_tiles', { depth: 15, scale: 1.08, originY: 0.5, tintLayer: 'ground' });
+
+      this.addWorldProp(110, 728, 'road_snow_mound_1', { depth: 34, scale: 0.92, tintLayer: 'ground' });
+      this.addWorldProp(1170, 728, 'road_snow_mound_2', { depth: 34, scale: 0.94, tintLayer: 'ground' });
+    }
   }
 
   /**

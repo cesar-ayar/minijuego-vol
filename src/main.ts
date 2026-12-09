@@ -2,7 +2,10 @@
 
 import Phaser from 'phaser';
 import './style.css';
+import { attachKioskIdleMonitor } from '@/kiosk/idleMonitor';
 import { BootScene } from '@/scenes/BootScene';
+import { KioskAttractScene } from '@/scenes/KioskAttractScene';
+import { IntroVideoScene } from '@/scenes/IntroVideoScene';
 import { GarageShowroomScene } from '@/scenes/GarageShowroomScene';
 import { PatrolMissionScene } from '@/scenes/PatrolMissionScene';
 
@@ -32,8 +35,11 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, GarageShowroomScene, PatrolMissionScene],
+  scene: [BootScene, KioskAttractScene, IntroVideoScene, GarageShowroomScene, PatrolMissionScene],
 };
 
 // Inicializa una única instancia del juego en el contenedor del kiosco
-new Phaser.Game(gameConfig);
+const game = new Phaser.Game(gameConfig);
+
+// Activa el retorno automático al protector de pantalla tras inactividad en el kiosco
+attachKioskIdleMonitor(game);

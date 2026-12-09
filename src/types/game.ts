@@ -30,9 +30,16 @@ export const ATLAS_KEYS = {
   WORLD: 'atlas_world',
 } as const;
 
+/** Claves globales de videos cinemáticos cargados en BootScene. */
+export const VIDEO_KEYS = {
+  INTRO: 'intro_video',
+} as const;
+
 /** Claves de escenas registradas en Phaser 4. */
 export const SCENE_KEYS = {
   BOOT: 'BootScene',
+  KIOSK_ATTRACT: 'KioskAttractScene',
+  INTRO_VIDEO: 'IntroVideoScene',
   GARAGE_SHOWROOM: 'GarageShowroomScene',
   PATROL_MISSION: 'PatrolMissionScene',
 } as const;
