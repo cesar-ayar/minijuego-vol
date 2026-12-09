@@ -36,7 +36,15 @@ FLOOD_DELTA = 18
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT_DIR / "raw_assets"
+OVERRIDES_DIR = ROOT_DIR / "scripts" / "overrides"
 OUT_DIR = ROOT_DIR / "public" / "assets"
+
+# Proporción de altura de overrides de brazo de saludo respecto al brazo en reposo (`arm_down_l`)
+SALUTE_OVERRIDE_HEIGHT_RATIO: Dict[str, float] = {
+    "bravo": 0.945,
+    "victoria": 0.95,
+    "santa": 1.09,
+}
 
 
 @dataclass
@@ -611,11 +619,30 @@ def extract_character_sheet(
     ]
 
     sprites: List[ExtractedSprite] = []
+    arm_down_h: Optional[int] = None
     for row_boxes, (names, pivot) in zip(rows, row_schemas):
         for box, suffix in zip(row_boxes, names):
-            sprites.append(
-                crop_trimmed_sprite(rgba, box, f"{prefix}_{suffix}", scale, pivot=pivot)
-            )
+            sp = crop_trimmed_sprite(rgba, box, f"{prefix}_{suffix}", scale, pivot=pivot)
+            if suffix == "arm_down_l":
+                arm_down_h = sp.image.height
+            # Si existe un sprite regenerado en `scripts/overrides/{prefix}_{suffix}.png`, lo prioriza
+            override_path = OVERRIDES_DIR / f"{prefix}_{suffix}.png"
+            if suffix == "arm_salute" and override_path.exists() and arm_down_h is not None:
+                ov_im = Image.open(override_path).convert("RGBA")
+                ratio = SALUTE_OVERRIDE_HEIGHT_RATIO.get(prefix, 0.95)
+                target_h = max(2, int(round(arm_down_h * ratio)))
+                target_w = max(2, int(round(ov_im.width * (target_h / ov_im.height))))
+                ov_resized = ov_im.resize((target_w, target_h), Image.Resampling.LANCZOS)
+                sp = ExtractedSprite(
+                    name=f"{prefix}_{suffix}",
+                    image=ov_resized,
+                    source_w=target_w,
+                    source_h=target_h,
+                    trim_x=0,
+                    trim_y=0,
+                    pivot=(0.86, 0.84),
+                )
+            sprites.append(sp)
     return sprites
 
 
@@ -691,16 +718,47 @@ def extract_character_turnaround_sheet(
     )
     sprites: List[ExtractedSprite] = []
     for row_boxes, prefix in zip(selected_rows, row_prefixes):
+        front_h: Optional[int] = None
         for box, suffix in zip(row_boxes, view_names):
+            sp = crop_trimmed_sprite(
+                rgba_clean,
+                box,
+                f"{prefix}_{suffix}",
+                target_scale=scale,
+                bg_color=bg,
+                punch_holes=True,
+                pivot=(0.5, 0.92),
+            )
+            if suffix == "full_front":
+                front_h = sp.image.height
+            sprites.append(sp)
+
+        # Vista estática completa de saludo militar (`{prefix}_full_salute.png`) alineada a las botas
+        salute_override = OVERRIDES_DIR / f"{prefix}_full_salute.png"
+        if salute_override.exists() and front_h is not None:
+            ov_im = Image.open(salute_override).convert("RGBA")
+            target_h = front_h
+            target_w = max(2, int(round(ov_im.width * (target_h / ov_im.height))))
+            ov_resized = ov_im.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+            # Calcula el centro horizontal real de las botas (último 20% vertical) para evitar saltos en X
+            ov_arr = np.array(ov_resized)
+            boots_mask = ov_arr[int(target_h * 0.80) :, :, 3] > 20
+            bxs = np.where(boots_mask)[1]
+            boot_cx = float((bxs.min() + bxs.max()) / 2.0) if len(bxs) > 0 else target_w * 0.5
+            half_w = max(boot_cx, target_w - boot_cx)
+            source_w = int(math.ceil(half_w * 2.0))
+            trim_x = max(0, int(round(source_w * 0.5 - boot_cx)))
+
             sprites.append(
-                crop_trimmed_sprite(
-                    rgba_clean,
-                    box,
-                    f"{prefix}_{suffix}",
-                    target_scale=scale,
-                    bg_color=bg,
-                    punch_holes=True,
-                    pivot=(0.5, 0.92),
+                ExtractedSprite(
+                    name=f"{prefix}_full_salute",
+                    image=ov_resized,
+                    source_w=source_w,
+                    source_h=target_h,
+                    trim_x=trim_x,
+                    trim_y=0,
+                    pivot=(0.5, 1.0),
                 )
             )
     return sprites
