@@ -27,8 +27,29 @@ export type PlayableCharacterId = 'bravo' | 'victoria';
 /** Orientaciones disponibles para los personajes modulares. */
 export type CharacterFacing = 'front' | 'left' | 'right' | 'back';
 
-/** Gestos articulados de brazos para los personajes. */
-export type CharacterGesture = 'idle' | 'salute' | 'wave' | 'thumbsup' | 'tablet' | 'aim' | 'drive';
+/** Poses completas disponibles en las siluetas normalizadas (`atlas_characters`). */
+export type CharacterPoseName =
+  | 'salute'
+  | 'thumbsup'
+  | 'walk'
+  | 'walk_tablet'
+  | 'run'
+  | 'jump'
+  | 'board_car';
+
+/** Gestos y acciones articuladas o de silueta completa para los personajes. */
+export type CharacterGesture =
+  | 'idle'
+  | 'salute'
+  | 'wave'
+  | 'thumbsup'
+  | 'tablet'
+  | 'walk'
+  | 'run'
+  | 'jump'
+  | 'board_car'
+  | 'aim'
+  | 'drive';
 
 /** Expresiones faciales/reacción de cabeza. */
 export type CharacterExpression = 'neutral' | 'happy' | 'alert' | 'talk';
@@ -36,6 +57,7 @@ export type CharacterExpression = 'neutral' | 'happy' | 'alert' | 'talk';
 /** Claves globales de Texture Atlases cargados en BootScene. */
 export const ATLAS_KEYS = {
   ENTITIES: 'atlas_entities',
+  CHARACTERS: 'atlas_characters',
   WORLD: 'atlas_world',
 } as const;
 

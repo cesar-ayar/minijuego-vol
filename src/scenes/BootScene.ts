@@ -97,11 +97,16 @@ export class BootScene extends Phaser.Scene {
       this.statusText.setText('Recursos cargados. Activando protector de pantalla del kiosco...');
     });
 
-    // Carga estricta de ambos Texture Atlases en formato JSON Hash
+    // Carga estricta de los Texture Atlases en formato JSON Hash
     this.load.atlas(
       ATLAS_KEYS.ENTITIES,
       '/assets/atlas_entities.png',
       '/assets/atlas_entities.json'
+    );
+    this.load.atlas(
+      ATLAS_KEYS.CHARACTERS,
+      '/assets/atlas_characters.png',
+      '/assets/atlas_characters.json'
     );
     this.load.atlas(
       ATLAS_KEYS.WORLD,
