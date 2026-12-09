@@ -51,6 +51,7 @@ export const SCENE_KEYS = {
   KIOSK_ATTRACT: 'KioskAttractScene',
   INTRO_VIDEO: 'IntroVideoScene',
   OUTRO_VIDEO: 'OutroVideoScene',
+  LETTER_DELIVERY: 'LetterDeliveryScene',
   LETTER_CREATOR: 'LetterCreatorScene',
   MINIGAME_PANEL: 'MinigamePanelScene',
   CHARACTER_SELECT: 'CharacterSelectScene',
