@@ -1,9 +1,35 @@
-// PatrolMissionScene: Escenario principal con parallax multicapa, física arcade, nieve y ciclo Día->Tarde->Noche
+// PatrolMissionScene: Patrulla invernal 2.5D con torreta rítmica, obstáculos navideños, salto y rampas de vuelo
 
 import Phaser from 'phaser';
 import { WEATHER_ORDER, WEATHER_PALETTES, interpolateWeather, type WeatherPalette } from '@/config/weather';
 import { TacticalVehicle } from '@/entities/TacticalVehicle';
-import { getPlayableCharacterOption, normalizePlayableCharacter } from '@/rules/characterSelection';
+import { DEFAULT_PLAYABLE_CHARACTER, getPlayableCharacterOption, normalizePlayableCharacter } from '@/rules/characterSelection';
+import {
+  KIOSK_FINISH_AUTO_RETURN_SEC,
+  KIOSK_TARGET_DISTANCE_METERS,
+  PATROL_DISTANCE_POINTS_STEP_METERS,
+  PATROL_HAZARD_SPECS,
+  RANKING_MAX_LIVES,
+  addPatrolPoints,
+  applyObstacleCollision,
+  computeKioskProgress,
+  computeProgressiveSpeedProfile,
+  createMissionFolio,
+  createPatrolScoreState,
+  createVehicleAirState,
+  evaluateHazardInteraction,
+  formatLivesHearts,
+  isKioskGoalReached,
+  pickNextHazardSpawn,
+  requestVehicleJump,
+  resolveLivesEnabledFromSession,
+  stepVehicleAir,
+  triggerRampFlight,
+  type PatrolHazardKind,
+  type PatrolHazardSpec,
+  type PatrolScoreState,
+  type VehicleAirState,
+} from '@/rules/patrolGameplay';
 import {
   ATLAS_KEYS,
   SCENE_KEYS,
@@ -13,12 +39,33 @@ import {
   type WheelMode,
 } from '@/types/game';
 import { TacticalButton } from '@/ui/TacticalButton';
+import { PATROL_HAZARD_TEXTURE_KEYS, ensurePatrolHazardTextures } from '@/world/PatrolHazardTextures';
 import { WinterWorldMap } from '@/world/WinterWorldMap';
+
+/** Elemento reciclable de obstáculo navideño o rampa de vuelo sobre la calzada. */
+interface HazardPoolItem {
+  container: Phaser.GameObjects.Container;
+  shadow: Phaser.GameObjects.Ellipse;
+  sprite: Phaser.GameObjects.Image;
+  glow: Phaser.GameObjects.Image;
+  active: boolean;
+  kind: PatrolHazardKind;
+  spec: PatrolHazardSpec;
+  laneY: number;
+  resolved: boolean;
+  scattering: boolean;
+  wobblePhase: number;
+  baseScale: number;
+}
+
+/** Desfase vertical entre la coordenada Y del vehículo y su línea de contacto con el pavimento. */
+const VEHICLE_GROUND_OFFSET_Y = 76;
 
 /**
  * Escena central de patrulla invernal (Gameplay Core).
- * Combina capas en parallax (0.0 a 1.2), desplazamiento con física Arcade,
- * partículas de nieve y transición continua Día -> Tarde -> Noche.
+ * Combina capas en parallax (0.0 a 1.22), desplazamiento Arcade,
+ * torreta animada al ritmo del vehículo, obstáculos navideños,
+ * salto manual 2.5D y rampas festivas de vuelo.
  */
 export class PatrolMissionScene extends Phaser.Scene {
   private vehicle!: TacticalVehicle;
@@ -29,9 +76,31 @@ export class PatrolMissionScene extends Phaser.Scene {
   // Mapa modular multicapa (BaseMilitar -> CaminoNevado)
   private worldMap!: WinterWorldMap;
 
+  // Pool de obstáculos navideños y rampas
+  private hazardPool: HazardPoolItem[] = [];
+  private spawnDistanceAcc = 0;
+  private nextSpawnDistance = 420;
+  private spawnCount = 0;
+  private lastSpawnLane = 1;
+  private pendingFollowUp: { kind: PatrolHazardKind; laneIndex: number; laneY: number; delayPx: number } | null =
+    null;
+
+  // Estado aéreo 2.5D, marcador con 3 vidas (modo ranking), colisiones y sacudida de cámara
+  private airState: VehicleAirState = createVehicleAirState();
+  private scoreState: PatrolScoreState = createPatrolScoreState(true, RANKING_MAX_LIVES);
+  private nextDistancePointsMark = PATROL_DISTANCE_POINTS_STEP_METERS;
+  private hitInvulnSec = 0;
+  private cameraTrauma = 0;
+  private traumaClock = 0;
+  private flightTrailClock = 0;
+  private jumpsCleared = 0;
+  private rampFlights = 0;
+
   // Efectos climáticos y partículas
   private snowEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private exhaustEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private burstSnowEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private starSparkEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
 
   // Controles e indicadores
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -40,10 +109,24 @@ export class PatrolMissionScene extends Phaser.Scene {
   private keyW!: Phaser.Input.Keyboard.Key;
   private keyS!: Phaser.Input.Keyboard.Key;
   private hudStatusText!: Phaser.GameObjects.Text;
+  private hudLivesText!: Phaser.GameObjects.Text;
   private hudCycleText!: Phaser.GameObjects.Text;
 
-  // Estado dinámico de patrulla y ciclo Día -> Tarde -> Noche
-  private scrollSpeed = 190;
+  // Estado dinámico de patrulla, meta de kiosco (3000 m), modo ranking y ciclo Día -> Tarde -> Noche
+  private kioskMode = true;
+  private rankingMode = true;
+  private missionCompleted = false;
+  private finishReason: 'goal_reached' | 'out_of_lives' = 'goal_reached';
+  private finishBannerSpawned = false;
+  private finishInputReady = false;
+  private finishReturnCountdown: number = KIOSK_FINISH_AUTO_RETURN_SEC;
+  private finishLineContainer?: Phaser.GameObjects.Container;
+  private finishOverlay?: Phaser.GameObjects.Container;
+  private finishCountdownText?: Phaser.GameObjects.Text;
+  private kioskProgressBarBg?: Phaser.GameObjects.Graphics;
+  private kioskProgressBarFill?: Phaser.GameObjects.Graphics;
+  private scrollSpeed = 210;
+  private currentSpeedTier = 1;
   private distanceMeters = 0;
   /** Reloj normalizado [0, 3) del ciclo continuo: 0=Día, 1=Tarde, 2=Noche. */
   private cycleProgress = 0;
@@ -52,12 +135,35 @@ export class PatrolMissionScene extends Phaser.Scene {
   private xmasLightsOn = true;
   private headlightsOn = true;
   private holidayKitVisible = true;
+  private currentGroundTint = 0xffffff;
 
   constructor() {
     super(SCENE_KEYS.PATROL_MISSION);
   }
 
+  public init(data?: { kioskMode?: boolean; rankingMode?: boolean }): void {
+    const registryKiosk = this.registry.get('kioskMode');
+    this.kioskMode =
+      typeof data?.kioskMode === 'boolean' ? data.kioskMode : registryKiosk !== false;
+
+    const hasChristmasLetter = Boolean(this.registry.get('christmasLetter'));
+    const registryRanking = this.registry.get('rankingMode');
+    const explicitRanking =
+      typeof data?.rankingMode === 'boolean'
+        ? data.rankingMode
+        : typeof registryRanking === 'boolean'
+          ? registryRanking
+          : undefined;
+
+    // Si se completó previamente la carta navideña, no hay límite de vidas; sin carta aplican 3 vidas
+    this.rankingMode = resolveLivesEnabledFromSession({
+      hasChristmasLetter,
+      explicitRankingMode: explicitRanking,
+    });
+  }
+
   public create(): void {
+    // Reinicia el estado de la corrida al entrar o reiniciar la escena
     this.selectedCharacter = normalizePlayableCharacter(this.registry.get('selectedCharacter'));
     const selectedVehicle = (this.registry.get('selectedVehicle') as VehicleId) ?? 'ocelot';
     const initialPhase = (this.registry.get('weatherPhase') as WeatherPhase) ?? 'day';
@@ -66,16 +172,52 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.xmasLightsOn = (this.registry.get('xmasLightsOn') as boolean) ?? true;
     this.headlightsOn = (this.registry.get('headlightsOn') as boolean) ?? true;
     this.holidayKitVisible = (this.registry.get('holidayKitVisible') as boolean) ?? true;
-    this.cycleProgress = WEATHER_ORDER.indexOf(initialPhase);
+    this.cycleProgress = Math.max(0, WEATHER_ORDER.indexOf(initialPhase));
     this.distanceMeters = 0;
-    this.scrollSpeed = 200;
+    this.scrollSpeed = 210;
+    this.currentSpeedTier = 1;
+    this.missionCompleted = false;
+    this.finishReason = 'goal_reached';
+    this.finishBannerSpawned = false;
+    this.finishInputReady = false;
+    this.finishReturnCountdown = KIOSK_FINISH_AUTO_RETURN_SEC;
+    this.finishLineContainer = undefined;
+    this.finishOverlay = undefined;
+    this.finishCountdownText = undefined;
+    this.kioskProgressBarBg = undefined;
+    this.kioskProgressBarFill = undefined;
+    this.airState = createVehicleAirState();
+    this.scoreState = createPatrolScoreState(this.rankingMode, RANKING_MAX_LIVES);
+    this.nextDistancePointsMark = PATROL_DISTANCE_POINTS_STEP_METERS;
+    this.hazardPool = [];
+    this.spawnDistanceAcc = 0;
+    this.nextSpawnDistance = 380;
+    this.spawnCount = 0;
+    this.lastSpawnLane = 1;
+    this.pendingFollowUp = null;
+    this.hitInvulnSec = 0;
+    this.cameraTrauma = 0;
+    this.traumaClock = 0;
+    this.flightTrailClock = 0;
+    this.jumpsCleared = 0;
+    this.rampFlights = 0;
+    this.currentGroundTint = 0xffffff;
+
+    // Genera texturas cel-shaded navideñas una sola vez en caché GPU
+    ensurePatrolHazardTextures(this);
 
     this.buildParallaxWorld();
+    this.buildHazardPool();
     this.buildPlayerVehicle(selectedVehicle);
     this.buildParticles();
     this.buildHud();
     this.bindControls();
     this.updateWeatherCycle(0);
+
+    // Limpieza segura de cámara al salir de la escena
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.cameras.main.setScroll(0, 0);
+    });
   }
 
   /** Instancia el mapa multicapa continuo BaseMilitar -> CaminoNevado. */
@@ -83,9 +225,43 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.worldMap = new WinterWorldMap(this, 'patrol-route');
   }
 
-  /** Crea el vehículo táctico con cuerpo físico Arcade para desplazamiento y cambio de carril. */
+  /** Preasigna un pool fijo de contenedores para obstáculos navideños y rampas (sin GC en vuelo). */
+  private buildHazardPool(): void {
+    const poolSize = 14;
+    for (let i = 0; i < poolSize; i++) {
+      const container = this.add.container(-300, 610).setVisible(false).setActive(false);
+      const shadow = this.add.ellipse(0, -2, 84, 18, 0x08111e, 0.34);
+      const sprite = this.add
+        .image(0, 0, PATROL_HAZARD_TEXTURE_KEYS.GIFT_STACK)
+        .setOrigin(0.5, 1);
+      const glow = this.add
+        .image(0, -44, ATLAS_KEYS.ENTITIES, 'fx_glow_warm')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setScale(0.7)
+        .setAlpha(0.6);
+
+      container.add([shadow, sprite, glow]);
+
+      this.hazardPool.push({
+        container,
+        shadow,
+        sprite,
+        glow,
+        active: false,
+        kind: 'gift_stack',
+        spec: PATROL_HAZARD_SPECS.gift_stack,
+        laneY: 538,
+        resolved: false,
+        scattering: false,
+        wobblePhase: i * 1.1,
+        baseScale: 1,
+      });
+    }
+  }
+
+  /** Crea el vehículo táctico con física Arcade y torreta sincronizada al ritmo del vehículo. */
   private buildPlayerVehicle(vehicleId: VehicleId): void {
-    this.vehicle = new TacticalVehicle(this, 360, 524, {
+    this.vehicle = new TacticalVehicle(this, 340, 538, {
       vehicleId,
       view: 'right',
       wheelMode: this.preferredWheelMode,
@@ -96,6 +272,8 @@ export class PatrolMissionScene extends Phaser.Scene {
     });
     this.vehicle.setScale(this.vehicle.getSpec().baseScale * 0.82);
     this.vehicle.setDepth(26);
+    // Activa el movimiento automático de la torreta acoplado a velocidad, suspensión, carril y vuelo
+    this.vehicle.setTurretRhythmEnabled(true);
 
     // Activa física Arcade en el Container del vehículo
     this.physics.add.existing(this.vehicle);
@@ -103,15 +281,16 @@ export class PatrolMissionScene extends Phaser.Scene {
     this.vehicleBody.setCollideWorldBounds(true);
     this.vehicleBody.setDamping(true);
     this.vehicleBody.setDrag(0.08, 0.08);
-    this.vehicleBody.setMaxVelocity(280, 170);
-    this.vehicleBody.setSize(280, 90);
-    this.vehicleBody.setOffset(-140, -30);
+    this.vehicleBody.setMaxVelocity(290, 210);
+    // Huella física centrada en la zona de ruedas para permitir moverse cómodamente entre los 3 carriles
+    this.vehicleBody.setSize(220, 44);
+    this.vehicleBody.setOffset(-110, 26);
 
-    // Limita el desplazamiento físico al ancho de la calzada nevada
-    this.physics.world.setBounds(140, 488, 920, 118);
+    // Limita el desplazamiento a la calzada nevada (permite vehicle.y entre 490 y 584)
+    this.physics.world.setBounds(140, 516, 960, 138);
   }
 
-  /** Configura emisores de partículas de nieve invernal y vapor frío de escape. */
+  /** Configura emisores de nieve, vapor de escape, salpicaduras de salto y chispas doradas de vuelo. */
   private buildParticles(): void {
     const { width } = this.scale;
 
@@ -142,9 +321,37 @@ export class PatrolMissionScene extends Phaser.Scene {
         emitting: true,
       })
       .setDepth(24);
+
+    // Emisor bajo demanda para nieve levantada al saltar, aterrizar o impactar obstáculos
+    this.burstSnowEmitter = this.add
+      .particles(0, 0, ATLAS_KEYS.ENTITIES, {
+        frame: 'fx_snowflake',
+        lifespan: { min: 320, max: 620 },
+        speedX: { min: -190, max: 90 },
+        speedY: { min: -150, max: -30 },
+        gravityY: 320,
+        scale: { start: 0.52, end: 0.12 },
+        alpha: { start: 0.95, end: 0 },
+        emitting: false,
+      })
+      .setDepth(32);
+
+    // Emisor bajo demanda para estrellas doradas de rampa y bonos por librar obstáculos
+    this.starSparkEmitter = this.add
+      .particles(0, 0, PATROL_HAZARD_TEXTURE_KEYS.STAR_SPARK, {
+        lifespan: { min: 360, max: 700 },
+        speedX: { min: -220, max: 80 },
+        speedY: { min: -140, max: 40 },
+        rotate: { min: 0, max: 360 },
+        scale: { start: 0.95, end: 0.15 },
+        alpha: { start: 1, end: 0 },
+        blendMode: Phaser.BlendModes.ADD,
+        emitting: false,
+      })
+      .setDepth(34);
   }
 
-  /** Crea el HUD limpio superior con controles rápidos y botón de regreso al Showroom. */
+  /** Crea el HUD limpio superior con controles rápidos, botón de salto y guía de teclado. */
   private buildHud(): void {
     const { width } = this.scale;
 
@@ -178,19 +385,38 @@ export class PatrolMissionScene extends Phaser.Scene {
       })
       .setDepth(52);
 
-    this.hudCycleText = this.add
-      .text(width - 372, 31, '', {
+    this.hudLivesText = this.add
+      .text(width - 480, 17, '', {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: '13px',
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#ff6b7a',
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(52);
+    this.refreshLivesHud();
+
+    this.hudCycleText = this.add
+      .text(width - 480, 44, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '12px',
         fontStyle: 'bold',
         color: '#95f2c0',
       })
       .setOrigin(1, 0.5)
       .setDepth(52);
 
-    new TacticalButton(this, width - 270, 31, {
+    new TacticalButton(this, width - 404, 31, {
+      label: 'Saltar [Espacio]',
+      width: 126,
+      height: 34,
+      accentColor: 0x35c47c,
+      onClick: () => this.triggerManualJump(),
+    }).setDepth(54);
+
+    new TacticalButton(this, width - 266, 31, {
       label: 'Ciclo Clima [C]',
-      width: 138,
+      width: 132,
       height: 34,
       accentColor: 0x5c9ce6,
       onClick: () => {
@@ -199,21 +425,31 @@ export class PatrolMissionScene extends Phaser.Scene {
       },
     }).setDepth(54);
 
-    new TacticalButton(this, width - 110, 31, {
-      label: '← Garage Showroom',
+    new TacticalButton(this, width - 108, 31, {
+      label: this.kioskMode ? '← Inicio Kiosco' : '← Garage Showroom',
       width: 168,
       height: 34,
       accentColor: 0xd8a33a,
       active: true,
-      onClick: () => this.scene.start(SCENE_KEYS.GARAGE_SHOWROOM),
+      onClick: () => this.exitPatrolScene(),
     }).setDepth(54);
 
-    // Guía inferior discreta de teclado
+    // En modo kiosco muestra barra de progreso hacia la meta de 3,000 m justo debajo del HUD
+    if (this.kioskMode) {
+      this.kioskProgressBarBg = this.add.graphics().setDepth(51);
+      this.kioskProgressBarBg.fillStyle(0x091321, 0.9);
+      this.kioskProgressBarBg.fillRect(0, 62, width, 8);
+      this.kioskProgressBarFill = this.add.graphics().setDepth(52);
+      this.drawKioskProgressBar();
+    }
+
+    // Guía inferior discreta de teclado y ratón
+    const exitHint = this.kioskMode ? 'ESC: Kiosco' : 'ESC: Showroom';
     this.add
       .text(
         width / 2,
         704,
-        'Flechas / WASD: Conducir y cambiar carril  •  Espacio: Barrido de torreta  •  L: Faros  •  K: Sirenas  •  C: Día/Tarde/Noche  •  ESC: Showroom',
+        `Flechas / WASD: Conducir y carril  •  Espacio / Clic: Saltar  •  Rampas: ¡Volar!  •  T: Barrido torreta  •  L: Faros  •  K: Sirenas  •  C: Clima  •  ${exitHint}`,
         {
           fontFamily: 'system-ui, sans-serif',
           fontSize: '12px',
@@ -227,41 +463,712 @@ export class PatrolMissionScene extends Phaser.Scene {
       .setDepth(52);
   }
 
-  /** Vincula teclado para conducción Arcade y acciones tácticas. */
+  /** Vincula teclado y clic en calzada para conducción Arcade, salto y acciones tácticas. */
   private bindControls(): void {
     const kb = this.input.keyboard;
-    if (!kb) return;
+    if (kb) {
+      this.cursors = kb.createCursorKeys();
+      this.keyA = kb.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+      this.keyD = kb.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+      this.keyW = kb.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+      this.keyS = kb.addKey(Phaser.Input.Keyboard.KeyCodes.S);
 
-    this.cursors = kb.createCursorKeys();
-    this.keyA = kb.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-    this.keyD = kb.addKey(Phaser.Input.Keyboard.KeyCodes.D);
-    this.keyW = kb.addKey(Phaser.Input.Keyboard.KeyCodes.W);
-    this.keyS = kb.addKey(Phaser.Input.Keyboard.KeyCodes.S);
+      // Espacio o J: saltar (o cerrar/reintentar pantalla final tras pausa de seguridad)
+      kb.on('keydown-SPACE', () => {
+        if (this.missionCompleted) {
+          if (this.finishInputReady) {
+            if (this.finishReason === 'out_of_lives') {
+              this.scene.restart({ kioskMode: this.kioskMode, rankingMode: this.rankingMode });
+            } else {
+              this.exitPatrolScene();
+            }
+          }
+          return;
+        }
+        this.triggerManualJump();
+      });
+      kb.on('keydown-J', () => {
+        if (!this.missionCompleted) this.triggerManualJump();
+      });
 
-    kb.on('keydown-SPACE', () => {
-      this.vehicle.setTurretAngle(-16);
-      this.time.delayedCall(260, () => this.vehicle.setTurretAngle(12));
-      this.time.delayedCall(540, () => this.vehicle.setTurretAngle(0));
+      // ENTER en pantalla final vuelve al inicio/showroom; R reinicia la patrulla
+      kb.on('keydown-ENTER', () => {
+        if (this.missionCompleted && this.finishInputReady) {
+          this.exitPatrolScene();
+        }
+      });
+      kb.on('keydown-R', () => {
+        if (this.missionCompleted && this.finishInputReady) {
+          this.scene.restart({ kioskMode: this.kioskMode, rankingMode: this.rankingMode });
+        }
+      });
+
+      // T: barrido táctico manual superpuesto al ritmo automático de la torreta
+      kb.on('keydown-T', () => {
+        if (!this.missionCompleted) this.triggerTurretSweep();
+      });
+
+      kb.on('keydown-L', () => {
+        this.headlightsOn = !this.headlightsOn;
+        this.vehicle.setHeadlightsActive(this.headlightsOn);
+      });
+
+      kb.on('keydown-K', () => {
+        this.sirensOn = !this.sirensOn;
+        this.vehicle.setSirensActive(this.sirensOn);
+      });
+
+      kb.on('keydown-C', () => {
+        this.cycleProgress = (Math.floor(this.cycleProgress) + 1) % 3;
+        this.updateWeatherCycle(0);
+      });
+
+      kb.on('keydown-ESC', () => {
+        this.exitPatrolScene();
+      });
+    }
+
+    // Soporte de ratón / pantalla táctil en kiosco: clic en la calzada dispara salto
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (!this.missionCompleted && pointer.y > 70) {
+        this.triggerManualJump();
+      }
     });
+  }
 
-    kb.on('keydown-L', () => {
-      this.headlightsOn = !this.headlightsOn;
-      this.vehicle.setHeadlightsActive(this.headlightsOn);
-    });
+  /** Actualiza el indicador de vidas en la barra superior (3 vidas en ranking, ∞ tras carta). */
+  private refreshLivesHud(pulseLoss = false): void {
+    if (!this.hudLivesText) return;
+    if (!this.scoreState.rankingMode) {
+      this.hudLivesText.setVisible(true);
+      this.hudLivesText.setText('RUTA CARTA  •  VIDAS: ∞');
+      this.hudLivesText.setColor('#ffe082');
+      return;
+    }
 
-    kb.on('keydown-K', () => {
-      this.sirensOn = !this.sirensOn;
-      this.vehicle.setSirensActive(this.sirensOn);
-    });
+    const hearts = formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives);
+    this.hudLivesText.setVisible(true);
+    this.hudLivesText.setText(`RANKING  •  VIDAS: ${hearts}`);
+    this.hudLivesText.setColor(this.scoreState.lives <= 1 ? '#ff4757' : '#ff7b89');
 
-    kb.on('keydown-C', () => {
-      this.cycleProgress = (Math.floor(this.cycleProgress) + 1) % 3;
-      this.updateWeatherCycle(0);
-    });
+    if (pulseLoss) {
+      this.tweens.killTweensOf(this.hudLivesText);
+      this.hudLivesText.setScale(1.22);
+      this.tweens.add({
+        targets: this.hudLivesText,
+        scale: 1,
+        duration: 240,
+        ease: 'Back.easeOut',
+      });
+    }
+  }
 
-    kb.on('keydown-ESC', () => {
+  /** Redibuja la barra superior de progreso hacia los 3,000 metros en modo kiosco. */
+  private drawKioskProgressBar(): void {
+    if (!this.kioskProgressBarFill) return;
+    const { width } = this.scale;
+    const progress = computeKioskProgress(this.distanceMeters, KIOSK_TARGET_DISTANCE_METERS);
+    const fillW = Math.max(0, Math.round(width * progress));
+    this.kioskProgressBarFill.clear();
+    if (fillW > 0) {
+      this.kioskProgressBarFill.fillStyle(progress >= 1 ? 0x35d483 : 0xf2c14e, 1);
+      this.kioskProgressBarFill.fillRect(0, 62, fillW, 8);
+    }
+  }
+
+  /** Sale de la patrulla regresando al protector del kiosco o al Showroom según el modo activo. */
+  private exitPatrolScene(): void {
+    if (this.kioskMode) {
+      this.returnToKioskAttract();
+    } else {
       this.scene.start(SCENE_KEYS.GARAGE_SHOWROOM);
+    }
+  }
+
+  /** Purga los datos efímeros del turno y devuelve el kiosco limpiamente a `KioskAttractScene`. */
+  private returnToKioskAttract(): void {
+    this.registry.set({
+      kioskMode: true,
+      rankingMode: true,
+      selectedCharacter: DEFAULT_PLAYABLE_CHARACTER,
+      selectedVehicle: 'ocelot',
+      weatherPhase: 'night',
+      wheelMode: 'chains',
+      sirensOn: true,
+      xmasLightsOn: true,
+      headlightsOn: true,
+      holidayKitVisible: true,
+      christmasLetter: null,
     });
+    this.scene.start(SCENE_KEYS.KIOSK_ATTRACT);
+  }
+
+  /** Crea el arco festivo de META 3000 m que entra por la derecha al acercarse al final en kiosco. */
+  private spawnFinishLineBanner(): void {
+    if (this.finishBannerSpawned) return;
+    this.finishBannerSpawned = true;
+
+    const startX = this.scale.width + 90;
+    const gate = this.add.container(startX, 584).setDepth(21.4);
+
+    // Franja de meta ajedrezada sobre la calzada nevada
+    const strip = this.add.graphics();
+    for (let row = 0; row < 12; row++) {
+      for (let col = 0; col < 2; col++) {
+        const isLight = (row + col) % 2 === 0;
+        strip.fillStyle(isLight ? 0xf8fbff : 0xd63038, 0.92);
+        strip.fillRect(-14 + col * 14, -84 + row * 14, 14, 14);
+      }
+    }
+    // Postes dorados y letrero festivo superior
+    strip.fillStyle(0xd8a33a, 1);
+    strip.fillRoundedRect(-12, -238, 10, 158, 3);
+    strip.fillRoundedRect(2, -238, 10, 158, 3);
+    strip.fillStyle(0x0f253d, 0.95);
+    strip.fillRoundedRect(-96, -252, 192, 44, 10);
+    strip.lineStyle(3, 0xffd54f, 1);
+    strip.strokeRoundedRect(-96, -252, 192, 44, 10);
+
+    const bannerText = this.add
+      .text(0, -230, '★ META 3,000 m ★', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#ffe680',
+      })
+      .setOrigin(0.5);
+
+    gate.add([strip, bannerText]);
+    this.finishLineContainer = gate;
+  }
+
+  /** Finaliza el turno por meta alcanzada (3,000 m en kiosco) o por agotar las 3 vidas de ranking. */
+  private finishPatrolRun(reason: 'goal_reached' | 'out_of_lives'): void {
+    if (this.missionCompleted) return;
+    this.missionCompleted = true;
+    this.finishReason = reason;
+    if (reason === 'goal_reached') {
+      this.distanceMeters = KIOSK_TARGET_DISTANCE_METERS;
+    }
+    this.finishReturnCountdown = KIOSK_FINISH_AUTO_RETURN_SEC;
+    this.drawKioskProgressBar();
+
+    // Limpia obstáculos pendientes en pantalla con destello festivo
+    for (const item of this.hazardPool) {
+      if (item.active) {
+        this.starSparkEmitter.explode(6, item.container.x, item.container.y - 30);
+        this.recycleHazard(item);
+      }
+    }
+    this.pendingFollowUp = null;
+
+    const { width } = this.scale;
+    if (reason === 'goal_reached') {
+      // Fuegos artificiales navideños de llegada
+      this.starSparkEmitter.explode(26, this.vehicle.x + 20, this.vehicle.y - 60);
+      this.starSparkEmitter.explode(22, width * 0.42, 230);
+      this.starSparkEmitter.explode(22, width * 0.62, 200);
+      this.spawnFloatingCallout(this.vehicle.x + 10, this.vehicle.y - 96, '¡META 3,000 m ALCANZADA!', '#ffe680');
+    } else {
+      this.burstSnowEmitter.explode(24, this.vehicle.x, this.vehicle.y);
+      this.spawnFloatingCallout(this.vehicle.x + 10, this.vehicle.y - 90, 'SIN VIDAS — FIN DE RANKING', '#ff7b89');
+    }
+
+    // Presenta tarjeta de cierre tras breve pausa para disfrutar el remate visual
+    this.time.delayedCall(520, () => {
+      if (!this.scene.isActive() || !this.missionCompleted) return;
+      this.showPatrolSummaryOverlay(reason);
+      this.time.delayedCall(500, () => {
+        if (this.scene.isActive()) this.finishInputReady = true;
+      });
+    });
+  }
+
+  /** Construye el panel modal de cierre (meta 3,000 m o fin de 3 vidas en ranking) con Comandante Santa. */
+  private showPatrolSummaryOverlay(reason: 'goal_reached' | 'out_of_lives'): void {
+    const { width, height } = this.scale;
+    const cx = width / 2;
+    const cy = height / 2 + 12;
+    const isVictory = reason === 'goal_reached';
+
+    const overlay = this.add.container(0, 0).setDepth(80).setAlpha(0);
+
+    // Fondo oscurecido que bloquea clics hacia la calzada
+    const backdrop = this.add
+      .rectangle(width / 2, height / 2, width, height, 0x07111f, 0.76)
+      .setInteractive();
+    overlay.add(backdrop);
+
+    // Tarjeta principal festiva
+    const cardW = 810;
+    const cardH = 436;
+    const cardBg = this.add.graphics();
+    cardBg.fillStyle(0x102236, 0.97);
+    cardBg.fillRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
+    cardBg.lineStyle(4, isVictory ? 0xf2c14e : 0xff6b7a, 1);
+    cardBg.strokeRoundedRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 20);
+    // Franja superior festiva
+    cardBg.fillStyle(isVictory ? 0xb72830 : 0x7a1c2d, 1);
+    cardBg.fillRoundedRect(cx - cardW / 2 + 14, cy - cardH / 2 + 14, cardW - 28, 62, 12);
+    overlay.add(cardBg);
+
+    const headerLabel = isVictory
+      ? '★  ¡MISIÓN CUMPLIDA! — 3,000 METROS  ★'
+      : '★  FIN DE PATRULLA — MODO RANKING  ★';
+    const headerTitle = this.add
+      .text(cx, cy - cardH / 2 + 45, headerLabel, {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '26px',
+        fontStyle: 'bold',
+        color: '#ffe680',
+      })
+      .setOrigin(0.5);
+    overlay.add(headerTitle);
+
+    // Comandante Santa celebrando/animando a la izquierda de la tarjeta
+    const santaSprite = this.add
+      .image(cx - 266, cy + 36, ATLAS_KEYS.ENTITIES, 'santa_full_front')
+      .setScale(0.68);
+    overlay.add(santaSprite);
+
+    const spec = this.vehicle.getSpec();
+    const characterOption = getPlayableCharacterOption(this.selectedCharacter);
+    const folio = createMissionFolio();
+    const hearts = formatLivesHearts(this.scoreState.lives, this.scoreState.maxLives);
+    const distanceShown = isVictory
+      ? `${KIOSK_TARGET_DISTANCE_METERS.toLocaleString('es-MX')} m (Meta)`
+      : `${Math.floor(this.distanceMeters).toLocaleString('es-MX')} m`;
+
+    const greetingLine = isVictory
+      ? `¡Excelente patrulla, ${characterOption.displayName}!\nCompletaste los 3,000 m con ${spec.displayName}.`
+      : `¡Buen esfuerzo, ${characterOption.displayName}!\nSe agotaron tus 3 vidas con ${spec.displayName}. ¡Inténtalo de nuevo!`;
+
+    const greetingText = this.add
+      .text(cx - 128, cy - 108, greetingLine, {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#eef7ff',
+        lineSpacing: 6,
+      })
+      .setOrigin(0, 0);
+    overlay.add(greetingText);
+
+    // Panel de estadísticas del recorrido y ranking
+    const statsBg = this.add.graphics();
+    statsBg.fillStyle(0x091626, 0.9);
+    statsBg.fillRoundedRect(cx - 128, cy - 40, 496, 134, 12);
+    statsBg.lineStyle(2, 0x3b6388, 1);
+    statsBg.strokeRoundedRect(cx - 128, cy - 40, 496, 134, 12);
+    overlay.add(statsBg);
+
+    const livesLine = this.scoreState.rankingMode
+      ? `VIDAS RANKING:  ${hearts}  (${this.scoreState.lives}/${this.scoreState.maxLives})`
+      : 'MODALIDAD:      RUTA CARTA (SIN LÍMITE DE VIDAS)';
+    const statsLines = [
+      `DISTANCIA:      ${distanceShown}`,
+      `PUNTAJE FINAL:  ${this.scoreState.score} pts`,
+      livesLine,
+      `ACCIÓN:         ${this.jumpsCleared} saltos  •  ${this.rampFlights} vuelos  •  ${this.scoreState.collisions} choques`,
+      `FOLIO OFICIAL:  ${folio}`,
+    ];
+    const statsText = this.add
+      .text(cx - 108, cy - 28, statsLines.join('\n'), {
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: '#95f2c0',
+        lineSpacing: 6,
+      })
+      .setOrigin(0, 0);
+    overlay.add(statsText);
+
+    // Botones de cierre, reintento y relevo de kiosco
+    const exitLabel = this.kioskMode ? 'Nuevo Turno (Kiosco)' : '← Garage Showroom';
+    const exitBtn = new TacticalButton(this, cx - 8, cy + 134, {
+      label: exitLabel,
+      width: 230,
+      height: 46,
+      accentColor: 0xd8a33a,
+      active: isVictory,
+      onClick: () => this.exitPatrolScene(),
+    });
+    const replayBtn = new TacticalButton(this, cx + 236, cy + 134, {
+      label: 'Volver a Jugar [R]',
+      width: 210,
+      height: 46,
+      accentColor: 0x2fb36c,
+      active: !isVictory,
+      onClick: () =>
+        this.scene.restart({ kioskMode: this.kioskMode, rankingMode: this.rankingMode }),
+    });
+    overlay.add([exitBtn, replayBtn]);
+
+    if (this.kioskMode) {
+      this.finishCountdownText = this.add
+        .text(cx + 114, cy + 182, `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`, {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '13px',
+          color: '#a8d6f0',
+        })
+        .setOrigin(0.5);
+      overlay.add(this.finishCountdownText);
+    }
+
+    this.finishOverlay = overlay;
+    this.tweens.add({
+      targets: overlay,
+      alpha: 1,
+      duration: 320,
+      ease: 'Cubic.easeOut',
+    });
+  }
+
+  /** Ejecuta un salto manual 2.5D con efectos de nieve y respuesta en la torreta. */
+  private triggerManualJump(): void {
+    const jumpedNow = requestVehicleJump(this.airState);
+    if (!jumpedNow) {
+      return;
+    }
+    const groundY = this.vehicle.y + VEHICLE_GROUND_OFFSET_Y * this.vehicle.scaleY;
+    this.burstSnowEmitter.explode(10, this.vehicle.x - 24, groundY - 4);
+    this.burstSnowEmitter.explode(8, this.vehicle.x + 36, groundY - 4);
+    this.addCameraTrauma(0.11);
+  }
+
+  /** Ejecuta un barrido táctico suave de la torreta sin interrumpir su movimiento rítmico. */
+  private triggerTurretSweep(): void {
+    this.vehicle.setTurretAngle(-14);
+    this.time.delayedCall(240, () => {
+      if (this.scene.isActive()) this.vehicle.setTurretAngle(11);
+    });
+    this.time.delayedCall(520, () => {
+      if (this.scene.isActive()) this.vehicle.setTurretAngle(0);
+    });
+  }
+
+  /** Configura y activa un elemento del pool como obstáculo navideño o rampa de vuelo. */
+  private spawnHazard(kind: PatrolHazardKind, laneY: number, spawnX: number): void {
+    const slot = this.hazardPool.find((item) => !item.active);
+    if (!slot) {
+      return;
+    }
+
+    const spec = PATROL_HAZARD_SPECS[kind];
+    slot.active = true;
+    slot.kind = kind;
+    slot.spec = spec;
+    slot.laneY = laneY;
+    slot.resolved = false;
+    slot.scattering = false;
+    slot.wobblePhase = Math.random() * Math.PI * 2;
+
+    this.tweens.killTweensOf([slot.container, slot.sprite]);
+
+    const groundY = laneY + VEHICLE_GROUND_OFFSET_Y;
+    slot.container.setPosition(spawnX, groundY);
+    slot.container.setScale(1).setAlpha(1).setAngle(0).setVisible(true).setActive(true);
+    slot.sprite.setAngle(0).setAlpha(1).setPosition(0, 0).setTint(this.currentGroundTint);
+
+    // Selecciona sprite del atlas o textura procedural cel-shaded según el tipo navideño
+    if (kind === 'snowman') {
+      slot.sprite.setTexture(ATLAS_KEYS.WORLD, 'base_snowman');
+      slot.baseScale = 0.62;
+      slot.shadow.setDisplaySize(76, 16);
+      slot.glow.setPosition(0, -56).setScale(0.68).setTint(0xffd27d).setVisible(true);
+    } else if (kind === 'gift_stack') {
+      slot.sprite.setTexture(PATROL_HAZARD_TEXTURE_KEYS.GIFT_STACK);
+      slot.baseScale = 0.92;
+      slot.shadow.setDisplaySize(86, 18);
+      slot.glow.setPosition(0, -64).setScale(0.62).setTint(0xffe082).setVisible(true);
+    } else if (kind === 'candy_barrier') {
+      slot.sprite.setTexture(PATROL_HAZARD_TEXTURE_KEYS.CANDY_BARRIER);
+      slot.baseScale = 0.96;
+      slot.shadow.setDisplaySize(104, 18);
+      slot.glow.setPosition(0, -48).setScale(0.58).setTint(0xff6b6b).setVisible(true);
+    } else if (kind === 'xmas_tree') {
+      slot.sprite.setTexture(PATROL_HAZARD_TEXTURE_KEYS.XMAS_TREE);
+      slot.baseScale = 0.96;
+      slot.shadow.setDisplaySize(82, 18);
+      slot.glow.setPosition(0, -86).setScale(0.84).setTint(0xffe680).setVisible(true);
+    } else {
+      // Rampa navideña de vuelo: brillante, limpia y ligeramente debajo del coche en profundidad
+      slot.sprite.setTexture(PATROL_HAZARD_TEXTURE_KEYS.FESTIVE_RAMP);
+      slot.baseScale = 1.04;
+      slot.shadow.setDisplaySize(126, 20);
+      slot.glow.setPosition(28, -36).setScale(1.05).setTint(0xffe680).setVisible(true);
+    }
+
+    slot.sprite.setScale(slot.baseScale);
+    slot.container.setDepth(this.computeRoadDepth(groundY, spec.isRamp ? -0.45 : 0));
+  }
+
+  /** Devuelve un elemento de obstáculo o rampa al pool inactivo. */
+  private recycleHazard(item: HazardPoolItem): void {
+    this.tweens.killTweensOf([item.container, item.sprite]);
+    item.active = false;
+    item.scattering = false;
+    item.resolved = false;
+    item.container.setVisible(false).setActive(false);
+  }
+
+  /** Calcula profundidad 2.5D en el rango [22..30] para ordenar correctamente vehículo y obstáculos. */
+  private computeRoadDepth(groundY: number, bias = 0): number {
+    const t = Phaser.Math.Clamp((groundY - 560) / 110, 0, 1);
+    return 22 + t * 7.2 + bias;
+  }
+
+  /** Muestra un aviso flotante corto y alegre al despegar, librar o chocar un obstáculo. */
+  private spawnFloatingCallout(x: number, y: number, message: string, color: string): void {
+    const label = this.add
+      .text(x, y, message, {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '19px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#0d1a2a',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(45);
+
+    this.tweens.add({
+      targets: label,
+      y: y - 56,
+      alpha: 0,
+      scale: 1.12,
+      duration: 820,
+      ease: 'Cubic.easeOut',
+      onComplete: () => label.destroy(),
+    });
+  }
+
+  /** Añade trauma de sacudida de cámara (se aplica con senos suaves y decae a cero). */
+  private addCameraTrauma(amount: number): void {
+    this.cameraTrauma = Phaser.Math.Clamp(this.cameraTrauma + amount, 0, 1);
+  }
+
+  /** Actualiza la sacudida suave de cámara basada en `trauma^2`. */
+  private updateCameraShake(dt: number): void {
+    if (this.cameraTrauma <= 0) {
+      return;
+    }
+    this.cameraTrauma = Math.max(0, this.cameraTrauma - dt * 1.45);
+    const shake = this.cameraTrauma * this.cameraTrauma;
+    this.traumaClock += dt * 34;
+
+    if (this.cameraTrauma <= 0.001) {
+      this.cameraTrauma = 0;
+      this.cameras.main.setScroll(0, 0);
+      return;
+    }
+
+    const ox = Math.sin(this.traumaClock * 1.7) * 9 * shake;
+    const oy = Math.sin(this.traumaClock * 2.3) * 6 * shake;
+    this.cameras.main.setScroll(ox, oy);
+  }
+
+  /** Gestiona generación, desplazamiento y colisiones de obstáculos navideños y rampas. */
+  private updateHazards(dt: number, baseDx: number): void {
+    const { width } = this.scale;
+
+    // 1. Generación espaciada por distancia recorrida (se detiene cerca de la meta 3,000 m en kiosco)
+    const allowNewSpawns =
+      !this.kioskMode || this.distanceMeters < KIOSK_TARGET_DISTANCE_METERS - 90;
+
+    if (allowNewSpawns) {
+      this.spawnDistanceAcc += baseDx;
+      if (this.pendingFollowUp) {
+        this.pendingFollowUp.delayPx -= baseDx;
+        if (this.pendingFollowUp.delayPx <= 0) {
+          this.spawnHazard(this.pendingFollowUp.kind, this.pendingFollowUp.laneY, width + 110);
+          this.pendingFollowUp = null;
+        }
+      } else if (this.spawnDistanceAcc >= this.nextSpawnDistance) {
+        this.spawnDistanceAcc = 0;
+        const pick = pickNextHazardSpawn({
+          spawnCount: this.spawnCount,
+          lastLaneIndex: this.lastSpawnLane,
+          randomValue: Math.random(),
+          laneRandomValue: Math.random(),
+        });
+        this.spawnCount += 1;
+        this.lastSpawnLane = pick.laneIndex;
+
+        this.spawnHazard(pick.kind, pick.laneY, width + 120);
+
+        // Si apareció una rampa navideña, coloca un obstáculo detrás para poder volarlo por encima
+        const speedProfile = computeProgressiveSpeedProfile(this.distanceMeters, false);
+        if (pick.kind === 'festive_ramp') {
+          const followKinds: PatrolHazardKind[] = ['gift_stack', 'candy_barrier', 'snowman', 'xmas_tree'];
+          const followKind = followKinds[this.spawnCount % followKinds.length];
+          this.pendingFollowUp = {
+            kind: followKind,
+            laneIndex: pick.laneIndex,
+            laneY: pick.laneY,
+            delayPx: Math.round(255 + (speedProfile.cruiseSpeed - 210) * 0.35),
+          };
+          this.nextSpawnDistance = Phaser.Math.Between(
+            speedProfile.spawnGapMinPx + 170,
+            speedProfile.spawnGapMaxPx + 170
+          );
+        } else {
+          this.nextSpawnDistance = Phaser.Math.Between(
+            speedProfile.spawnGapMinPx,
+            speedProfile.spawnGapMaxPx
+          );
+        }
+      }
+    }
+
+    // 2. Desplazamiento sobre calzada, animación ligera y detección 2.5D con el vehículo
+    const vehicleHalfWidth = 86 * this.vehicle.scaleX;
+    for (const item of this.hazardPool) {
+      if (!item.active) continue;
+
+      if (!item.scattering) {
+        item.container.x -= baseDx;
+      }
+
+      // Recicla al salir por el borde izquierdo
+      if (item.container.x < -170) {
+        this.recycleHazard(item);
+        continue;
+      }
+
+      // Micro-animación festiva (balanceo en muñeco/pino y pulso brillante en rampas)
+      item.wobblePhase += dt * (item.spec.isRamp ? 6.5 : 3.6);
+      if (!item.scattering) {
+        if (item.kind === 'snowman' || item.kind === 'xmas_tree') {
+          item.sprite.setAngle(Math.sin(item.wobblePhase) * 2.8);
+        }
+        item.glow.setAlpha(
+          item.spec.isRamp
+            ? 0.55 + Math.sin(item.wobblePhase * 1.4) * 0.35
+            : 0.35 + Math.sin(item.wobblePhase) * 0.22
+        );
+      }
+
+      if (item.scattering) continue;
+
+      const interaction = evaluateHazardInteraction({
+        vehicleX: this.vehicle.x,
+        vehicleY: this.vehicle.y,
+        vehicleHalfWidth,
+        airHeight: this.airState.height,
+        hazardX: item.container.x,
+        hazardY: item.laneY,
+        spec: item.spec,
+        alreadyResolved: item.resolved,
+      });
+
+      if (interaction === 'ramp_launch') {
+        this.handleRampLaunch(item);
+      } else if (interaction === 'cleared') {
+        this.handleObstacleCleared(item);
+      } else if (interaction === 'hit') {
+        this.handleObstacleHit(item);
+      }
+    }
+  }
+
+  /** Lanza el vehículo a un vuelo cinematográfico al subir por una rampa navideña. */
+  private handleRampLaunch(item: HazardPoolItem): void {
+    const launched = triggerRampFlight(this.airState);
+    if (!launched) {
+      return;
+    }
+
+    item.resolved = true;
+    addPatrolPoints(this.scoreState, item.spec.bonusPoints);
+    this.rampFlights += 1;
+    const boostProfile = computeProgressiveSpeedProfile(this.distanceMeters, true);
+    this.scrollSpeed = Math.max(this.scrollSpeed, boostProfile.cruiseSpeed);
+
+    const launchX = item.container.x + 28;
+    const launchY = item.container.y - 26;
+    this.starSparkEmitter.explode(22, launchX, launchY);
+    this.burstSnowEmitter.explode(14, launchX - 18, item.container.y - 6);
+    this.addCameraTrauma(0.28);
+    this.spawnFloatingCallout(this.vehicle.x + 20, this.vehicle.y - 76, '¡VUELO NAVIDEÑO! +250', '#ffe680');
+
+    // Pulso alegre de la torreta acompañando el despegue
+    this.vehicle.setTurretAngle(-15);
+    this.time.delayedCall(340, () => {
+      if (this.scene.isActive()) this.vehicle.setTurretAngle(8);
+    });
+    this.time.delayedCall(780, () => {
+      if (this.scene.isActive()) this.vehicle.setTurretAngle(0);
+    });
+  }
+
+  /** Otorga bonificación visual cuando el coche salta o vuela limpiamente sobre un obstáculo navideño. */
+  private handleObstacleCleared(item: HazardPoolItem): void {
+    item.resolved = true;
+    const pts = this.airState.isRampFlight ? item.spec.bonusPoints + 40 : item.spec.bonusPoints;
+    addPatrolPoints(this.scoreState, pts);
+    this.jumpsCleared += 1;
+
+    this.starSparkEmitter.explode(12, item.container.x, item.container.y - 54);
+    const tag = this.airState.isRampFlight ? `¡VUELO! +${pts}` : `¡SALTO! +${pts}`;
+    this.spawnFloatingCallout(item.container.x, item.container.y - 84, tag, '#95f2c0');
+  }
+
+  /** Maneja el impacto festivo y amigable contra un obstáculo navideño sin bloquear el turno del kiosco. */
+  private handleObstacleHit(item: HazardPoolItem): void {
+    item.resolved = true;
+    item.scattering = true;
+
+    const hitX = item.container.x;
+    const hitY = item.container.y - 28;
+    this.burstSnowEmitter.explode(18, hitX, hitY);
+    this.starSparkEmitter.explode(8, hitX, hitY - 10);
+
+    // El obstáculo sale despedido de forma caricaturesca y luego regresa al pool
+    this.tweens.add({
+      targets: item.container,
+      x: hitX + 185,
+      y: item.container.y - 125,
+      angle: 260,
+      alpha: 0,
+      duration: 540,
+      ease: 'Cubic.easeOut',
+      onComplete: () => this.recycleHazard(item),
+    });
+
+    if (this.hitInvulnSec > 0) {
+      return;
+    }
+
+    // Resta puntos del marcador y descuenta 1 vida en modo ranking
+    const collision = applyObstacleCollision(this.scoreState, item.spec.collisionPenalty);
+    this.refreshLivesHud(this.scoreState.rankingMode);
+
+    this.hitInvulnSec = 0.9;
+    const currentProfile = computeProgressiveSpeedProfile(this.distanceMeters, false);
+    this.scrollSpeed = Math.max(currentProfile.minSpeed, this.scrollSpeed * 0.66);
+    this.addCameraTrauma(0.38);
+
+    const penaltyLabel = this.scoreState.rankingMode
+      ? `¡CHOQUE! -${collision.penaltyPoints} PTS  •  -1 VIDA`
+      : `¡CHOQUE! -${collision.penaltyPoints} PTS`;
+    this.spawnFloatingCallout(this.vehicle.x + 28, this.vehicle.y - 54, penaltyLabel, '#ff6b7a');
+
+    // Parpadeo breve de invulnerabilidad para evitar choques consecutivos injustos
+    this.tweens.killTweensOf(this.vehicle);
+    this.vehicle.setAlpha(1);
+    this.tweens.add({
+      targets: this.vehicle,
+      alpha: 0.52,
+      duration: 95,
+      yoyo: true,
+      repeat: 3,
+      onComplete: () => this.vehicle.setAlpha(1),
+    });
+
+    if (collision.isGameOver) {
+      this.finishPatrolRun('out_of_lives');
+    }
   }
 
   /** Avanza y aplica la transición continua Día -> Tarde -> Noche -> Día. */
@@ -279,66 +1186,188 @@ export class PatrolMissionScene extends Phaser.Scene {
     const palB = WEATHER_PALETTES[WEATHER_ORDER[idxB]];
     const p: WeatherPalette = interpolateWeather(palA, palB, frac);
 
+    this.currentGroundTint = p.groundTint;
     this.worldMap.applyPalette(p);
     this.snowEmitter.setParticleTint(p.snowTint);
     this.vehicle.setWeatherHeadlightBoost(p.headlightBoost);
+    for (const item of this.hazardPool) {
+      if (item.active) {
+        item.sprite.setTint(p.groundTint);
+      }
+    }
     this.hudCycleText.setText(`${this.worldMap.getCurrentZoneLabel()}  •  ${p.label}`);
   }
 
   public update(time: number, delta: number): void {
-    const dt = delta / 1000;
+    const dt = Math.min(delta / 1000, 0.05);
 
-    // 1. Entrada de conducción Arcade (velocidad horizontal y cambio suave de carril)
-    const accelRight = this.cursors.right.isDown || this.keyD.isDown;
-    const brakeLeft = this.cursors.left.isDown || this.keyA.isDown;
-    const moveUp = this.cursors.up.isDown || this.keyW.isDown;
-    const moveDown = this.cursors.down.isDown || this.keyS.isDown;
-
-    if (accelRight) {
-      this.scrollSpeed = Phaser.Math.Clamp(this.scrollSpeed + 260 * dt, 60, 440);
-      this.vehicleBody.setVelocityX(140);
-    } else if (brakeLeft) {
-      this.scrollSpeed = Phaser.Math.Clamp(this.scrollSpeed - 310 * dt, 45, 440);
-      this.vehicleBody.setVelocityX(-140);
-    } else {
-      // Velocidad crucero de patrulla estable
-      this.scrollSpeed = Phaser.Math.Linear(this.scrollSpeed, 210, dt * 1.8);
-      this.vehicleBody.setVelocityX(0);
+    if (this.hitInvulnSec > 0) {
+      this.hitInvulnSec = Math.max(0, this.hitInvulnSec - dt);
     }
 
-    if (moveUp) {
-      this.vehicleBody.setVelocityY(-135);
-    } else if (moveDown) {
-      this.vehicleBody.setVelocityY(135);
+    // 1. Entrada de conducción Arcade (o desaceleración suave si ya se completó la meta de 3,000 m)
+    let throttleInput = 0;
+    if (this.missionCompleted) {
+      this.scrollSpeed = Phaser.Math.Linear(this.scrollSpeed, 0, dt * 3.4);
+      if (this.scrollSpeed < 2) this.scrollSpeed = 0;
+      this.vehicleBody.setVelocity(0, 0);
+
+      // Cuenta regresiva de relevo automático al protector del kiosco (solo en modo kiosco)
+      if (this.kioskMode && this.finishOverlay) {
+        this.finishReturnCountdown = Math.max(0, this.finishReturnCountdown - dt);
+        this.finishCountdownText?.setText(
+          `Relevo automático de kiosco en ${Math.ceil(this.finishReturnCountdown)} s...`
+        );
+        if (this.finishReturnCountdown <= 0) {
+          this.returnToKioskAttract();
+          return;
+        }
+      }
     } else {
-      this.vehicleBody.setVelocityY(0);
+      const accelRight = this.cursors.right.isDown || this.keyD.isDown;
+      const brakeLeft = this.cursors.left.isDown || this.keyA.isDown;
+      const moveUp = this.cursors.up.isDown || this.keyW.isDown;
+      const moveDown = this.cursors.down.isDown || this.keyS.isDown;
+      throttleInput = accelRight ? 1 : brakeLeft ? -1 : 0;
+
+      const isRampBoost = this.airState.rampBoostSec > 0;
+      const speedProfile = computeProgressiveSpeedProfile(this.distanceMeters, isRampBoost);
+
+      // Anuncia de forma clara cada nuevo nivel de velocidad progresiva (cada 500 m)
+      if (speedProfile.tier > this.currentSpeedTier) {
+        this.currentSpeedTier = speedProfile.tier;
+        this.spawnFloatingCallout(
+          this.vehicle.x + 24,
+          this.vehicle.y - 84,
+          `⚡ ¡VELOCIDAD NIVEL ${this.currentSpeedTier}!`,
+          '#7ce8ff'
+        );
+      }
+
+      if (accelRight) {
+        this.scrollSpeed = Phaser.Math.Clamp(
+          this.scrollSpeed + 280 * dt,
+          speedProfile.minSpeed,
+          speedProfile.maxSpeed
+        );
+        this.vehicleBody.setVelocityX(145);
+      } else if (brakeLeft) {
+        this.scrollSpeed = Phaser.Math.Clamp(
+          this.scrollSpeed - 310 * dt,
+          speedProfile.minSpeed,
+          speedProfile.maxSpeed
+        );
+        this.vehicleBody.setVelocityX(-145);
+      } else {
+        // Velocidad crucero progresiva que aumenta conforme avanza el recorrido
+        this.scrollSpeed = Phaser.Math.Linear(this.scrollSpeed, speedProfile.cruiseSpeed, dt * 1.9);
+        this.vehicleBody.setVelocityX(0);
+      }
+
+      const laneControlFactor = this.airState.height > 4 ? 0.72 : 1;
+      if (moveUp) {
+        this.vehicleBody.setVelocityY(-165 * laneControlFactor);
+      } else if (moveDown) {
+        this.vehicleBody.setVelocityY(165 * laneControlFactor);
+      } else {
+        this.vehicleBody.setVelocityY(0);
+      }
     }
 
-    // 2. Desplazamiento parallax multicapa del nuevo mapa BaseMilitar -> CaminoNevado
+    // 2. Simulación vertical 2.5D (salto manual, planeo de rampa y aterrizaje amortiguado)
+    const airResult = stepVehicleAir(this.airState, dt);
+    const vehicleGroundY = this.vehicle.y + VEHICLE_GROUND_OFFSET_Y * this.vehicle.scaleY;
+
+    if (airResult.bufferedJumpTriggered) {
+      this.burstSnowEmitter.explode(10, this.vehicle.x, vehicleGroundY - 4);
+      this.addCameraTrauma(0.11);
+    } else if (airResult.justLanded) {
+      const snowCount = Math.round(10 + airResult.impactStrength * 14);
+      this.burstSnowEmitter.explode(snowCount, this.vehicle.x - 18, vehicleGroundY - 4);
+      this.burstSnowEmitter.explode(Math.round(snowCount * 0.7), this.vehicle.x + 42, vehicleGroundY - 4);
+      this.addCameraTrauma(0.12 + airResult.impactStrength * 0.22);
+    }
+
+    // Estela de chispas doradas mientras vuela impulsado por una rampa
+    if (this.airState.isRampFlight && this.airState.height > 14) {
+      this.flightTrailClock += dt;
+      if (this.flightTrailClock >= 0.045) {
+        this.flightTrailClock = 0;
+        const exhaust = this.vehicle.getExhaustWorldPoint();
+        this.starSparkEmitter.explode(2, exhaust.x, exhaust.y);
+      }
+    }
+
+    // 3. Desplazamiento parallax multicapa del mapa, arco de meta y obstáculos navideños
     const baseDx = this.scrollSpeed * dt;
-    this.distanceMeters += baseDx * 0.08;
+    if (!this.missionCompleted) {
+      this.distanceMeters += baseDx * 0.08;
+      // Otorga +5 pts por cada 25 m de avance continuo para que el marcador crezca al patrullar
+      while (this.distanceMeters >= this.nextDistancePointsMark) {
+        addPatrolPoints(this.scoreState, 5);
+        this.nextDistancePointsMark += PATROL_DISTANCE_POINTS_STEP_METERS;
+      }
+      if (this.kioskMode) {
+        this.drawKioskProgressBar();
+        // Despliega el arco de meta ~72 m antes de llegar para que coincida al cruzar los 3,000 m
+        if (this.distanceMeters >= KIOSK_TARGET_DISTANCE_METERS - 72) {
+          this.spawnFinishLineBanner();
+        }
+        if (isKioskGoalReached(this.distanceMeters, this.kioskMode)) {
+          this.finishPatrolRun('goal_reached');
+        }
+      }
+    }
     this.worldMap.update(delta, this.scrollSpeed);
+    if (this.finishLineContainer) {
+      this.finishLineContainer.x -= baseDx;
+    }
+    if (!this.missionCompleted) {
+      this.updateHazards(dt, baseDx);
+    }
 
-    // 3. Sincroniza ruedas (incluye cambio automático a motion blur a alta velocidad)
+    // 4. Sincroniza ruedas, vuelo 2.5D y torreta rítmica del vehículo
     const effectiveSpeed = this.scrollSpeed + this.vehicleBody.velocity.x * 0.5;
     this.vehicle.setSpeed(effectiveSpeed);
+    this.vehicle.setMotionContext({
+      throttleInput,
+      lateralVelocity: this.vehicleBody.velocity.y,
+      airState: this.airState,
+    });
     const desiredWheel: WheelMode = effectiveSpeed > 320 ? 'motion' : this.preferredWheelMode;
     if (this.vehicle.getWheelMode() !== desiredWheel) {
       this.vehicle.setWheelMode(desiredWheel);
     }
     this.vehicle.updateVehicle(time, delta);
 
-    // 4. Actualiza emisor de vapor desde el escape real del vehículo
+    // Ordenamiento de profundidad 2.5D según carril (eleva ligeramente el coche al cruzar en el aire)
+    const airDepthBias = this.airState.height > 34 ? 1.35 : 0;
+    this.vehicle.setDepth(this.computeRoadDepth(vehicleGroundY, airDepthBias));
+
+    // 5. Actualiza emisor de vapor desde el escape real (incluyendo altura de vuelo)
     const exhaust = this.vehicle.getExhaustWorldPoint();
     this.exhaustEmitter.setPosition(exhaust.x, exhaust.y);
 
-    // 5. Ciclo climático Día -> Tarde -> Noche y telemetría HUD
+    // 6. Sacudida de cámara por trauma, ciclo climático y telemetría HUD
+    this.updateCameraShake(dt);
     this.updateWeatherCycle(dt);
 
     const fps = Math.round(this.game.loop.actualFps);
     const kmh = Math.round(effectiveSpeed * 0.18);
+    const distLabel = this.kioskMode
+      ? `${Math.min(KIOSK_TARGET_DISTANCE_METERS, Math.floor(this.distanceMeters))}/${KIOSK_TARGET_DISTANCE_METERS}m`
+      : `${Math.floor(this.distanceMeters)}m`;
+    const airBadge = this.missionCompleted
+      ? this.finishReason === 'goal_reached'
+        ? '  |  ★ META'
+        : '  |  ✕ SIN VIDAS'
+      : this.airState.isRampFlight
+        ? '  |  ✦ VUELO'
+        : this.airState.height > 2
+          ? '  |  ▲ AIRE'
+          : '';
     this.hudStatusText.setText(
-      `VEL: ${kmh} km/h  |  DIST: ${Math.floor(this.distanceMeters)} m  |  ω=${Math.abs(this.vehicle.angularVelocity).toFixed(1)} rad/s  |  ${fps} FPS`
+      `VEL: ${kmh} km/h | DIST: ${distLabel} | PTS: ${this.scoreState.score} | S:${this.jumpsCleared} R:${this.rampFlights}${airBadge} | ${fps} FPS`
     );
   }
 }
