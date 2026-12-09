@@ -314,19 +314,99 @@ export function formatLivesHearts(lives: number, maxLives = RANKING_MAX_LIVES): 
 /** Carriles de suelo (coordenada Y del vehículo en calzada nevada) calibrados para 1280×720. */
 export const PATROL_LANE_Y = [498, 538, 578] as const;
 
-/** Meta oficial de distancia para finalizar el turno en modo kiosco (metros). */
-export const KIOSK_TARGET_DISTANCE_METERS = 3000;
+/** Modalidad oficial de ejecución de la patrulla: historia o minijuego. */
+export type PatrolGameMode = 'story' | 'minigame';
+
+/** Origen de lanzamiento utilizado para determinar el modo de juego. */
+export type PatrolLaunchSource = 'letter' | 'minigames_panel' | 'showroom';
+
+/** Configuración derivada para cada modalidad de juego. */
+export interface PatrolModeRules {
+  mode: PatrolGameMode;
+  label: string;
+  /** Meta de distancia en metros (`3000` en historia, `null` ilimitado en minijuego). */
+  targetDistanceMeters: number | null;
+  /** Indica si existe límite de vidas (3 vidas en minijuego, sin límite en historia). */
+  hasLifeLimit: boolean;
+  /** En modo historia solo se cronometra el tiempo sin puntaje ni ranking. */
+  tracksTimeOnly: boolean;
+  /** Habilita guardado y consulta de ranking (solo en modo minijuego). */
+  rankingEnabled: boolean;
+}
+
+/** Meta oficial de distancia para finalizar el modo historia (metros). */
+export const STORY_TARGET_DISTANCE_METERS = 3000;
+
+/** Alias mantenido por compatibilidad para la meta de 3,000 metros. */
+export const KIOSK_TARGET_DISTANCE_METERS = STORY_TARGET_DISTANCE_METERS;
 
 /** Tiempo de relevo automático en la pantalla de cierre del kiosco (segundos). */
 export const KIOSK_FINISH_AUTO_RETURN_SEC = 18;
 
-/** Evalúa si la corrida en modo kiosco alcanzó la meta de distancia (3000 m por defecto). */
+/**
+ * Resuelve el modo de juego según el origen de entrada:
+ * - Desde la carta navideña (`letter`) -> `'story'` (modo historia).
+ * - Desde el panel de minijuegos (`minigames_panel` / `showroom`) -> `'minigame'` (modo minijuego).
+ */
+export function resolvePatrolGameMode(options: {
+  launchSource?: PatrolLaunchSource | null;
+  explicitMode?: PatrolGameMode | null;
+  hasChristmasLetter?: boolean;
+}): PatrolGameMode {
+  if (options.explicitMode === 'story' || options.explicitMode === 'minigame') {
+    return options.explicitMode;
+  }
+  if (options.launchSource === 'letter') {
+    return 'story';
+  }
+  if (options.launchSource === 'minigames_panel' || options.launchSource === 'showroom') {
+    return 'minigame';
+  }
+  return options.hasChristmasLetter ? 'story' : 'minigame';
+}
+
+/** Devuelve las reglas efectivas de meta, vidas, tiempo y ranking para el modo elegido. */
+export function getPatrolModeRules(mode: PatrolGameMode): PatrolModeRules {
+  if (mode === 'story') {
+    return {
+      mode: 'story',
+      label: 'MODO HISTORIA',
+      targetDistanceMeters: STORY_TARGET_DISTANCE_METERS,
+      hasLifeLimit: false,
+      tracksTimeOnly: true,
+      rankingEnabled: false,
+    };
+  }
+  return {
+    mode: 'minigame',
+    label: 'MODO MINIJUEGO',
+    targetDistanceMeters: null,
+    hasLifeLimit: true,
+    tracksTimeOnly: false,
+    rankingEnabled: true,
+  };
+}
+
+/** Formatea segundos transcurridos como `MM:SS.d` para cronómetro de modo historia. */
+export function formatElapsedTime(elapsedSec: number): string {
+  const safe = Math.max(0, elapsedSec);
+  const totalTenths = Math.floor(safe * 10);
+  const tenths = totalTenths % 10;
+  const totalSec = Math.floor(totalTenths / 10);
+  const secs = totalSec % 60;
+  const mins = Math.floor(totalSec / 60);
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  return `${mm}:${ss}.${tenths}`;
+}
+
+/** Evalúa si la corrida en modo historia alcanzó la meta de distancia (3000 m por defecto). */
 export function isKioskGoalReached(
   distanceMeters: number,
-  kioskMode: boolean,
-  targetMeters = KIOSK_TARGET_DISTANCE_METERS
+  storyGoalActive: boolean,
+  targetMeters = STORY_TARGET_DISTANCE_METERS
 ): boolean {
-  if (!kioskMode || targetMeters <= 0) {
+  if (!storyGoalActive || targetMeters <= 0) {
     return false;
   }
   return distanceMeters >= targetMeters;
