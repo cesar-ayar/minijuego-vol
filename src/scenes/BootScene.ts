@@ -2,6 +2,7 @@
 
 import Phaser from 'phaser';
 import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
+import { resolveStoryTargetDistanceMeters } from '@/rules/patrolGameplay';
 import { ATLAS_KEYS, SCENE_KEYS, VIDEO_KEYS } from '@/types/game';
 
 /**
@@ -130,6 +131,7 @@ export class BootScene extends Phaser.Scene {
       headlightsOn: true,
       holidayKitVisible: true,
       christmasLetter: null,
+      storyTargetDistanceMeters: resolveStoryTargetDistanceMeters(),
     });
 
     // Inicia en el protector de pantalla del kiosco con personajes y botón de arrancar

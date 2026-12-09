@@ -6,6 +6,17 @@ import { WEATHER_ORDER, WEATHER_PALETTES, interpolateWeather, type WeatherPalett
 import { TacticalCharacter } from '@/entities/TacticalCharacter';
 import { DEFAULT_PLAYABLE_CHARACTER } from '@/rules/characterSelection';
 import {
+  STORY_DISTANCE_MAX_METERS,
+  STORY_DISTANCE_MIN_METERS,
+  STORY_DISTANCE_PRESETS,
+  clearSavedStoryDistanceMeters,
+  formatDistanceMeters,
+  getDefaultStoryDistanceMeters,
+  parseStoryDistanceInput,
+  resolveStoryTargetDistanceMeters,
+  saveStoryDistanceMeters,
+} from '@/rules/patrolGameplay';
+import {
   ATLAS_KEYS,
   SCENE_KEYS,
   type CharacterExpression,
@@ -93,6 +104,11 @@ export class KioskAttractScene extends Phaser.Scene {
   private startBtnGlow!: Phaser.GameObjects.Graphics;
   private startBtnBg!: Phaser.GameObjects.Graphics;
   private startBtnHovered = false;
+  private distanceConfigBtn!: TacticalButton;
+  private distanceModalOverlay?: Phaser.GameObjects.Container;
+  private distanceModalDom?: Phaser.GameObjects.DOMElement;
+  private storyDistanceMeters = getDefaultStoryDistanceMeters();
+  private isDistanceConfigOpen = false;
 
   // Relojes y control de flujo
   /** Inicia en Noche Navideña (2.0) para resaltar faroles, fogata y luces del cuartel. */
@@ -108,6 +124,13 @@ export class KioskAttractScene extends Phaser.Scene {
   public create(): void {
     this.isTransitioning = false;
     this.startBtnHovered = false;
+    this.isDistanceConfigOpen = false;
+    this.distanceModalOverlay = undefined;
+    this.distanceModalDom = undefined;
+    this.storyDistanceMeters = resolveStoryTargetDistanceMeters({
+      registryDistance: this.registry.get('storyTargetDistanceMeters'),
+    });
+    this.registry.set('storyTargetDistanceMeters', this.storyDistanceMeters);
     this.cycleProgress = 2.0;
     this.subtitleIndex = 0;
     this.choreoIndex = 0;
@@ -125,6 +148,11 @@ export class KioskAttractScene extends Phaser.Scene {
     this.bindKeyboardShortcuts();
     this.startAttractLoops();
     this.updateWeatherCycle(0);
+
+    // Limpia el modal DOM si la escena se detiene o reinicia
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.closeDistanceConfigModal();
+    });
   }
 
   /** Construye el escenario invernal completo del Cuartel Base Militar y partículas de nieve. */
@@ -424,6 +452,15 @@ export class KioskAttractScene extends Phaser.Scene {
       this.startExperience();
     });
 
+    // Botón para configurar la distancia a recorrer del Modo Historia
+    this.distanceConfigBtn = new TacticalButton(this, 154, btnY, {
+      label: this.getDistanceButtonLabel(),
+      width: 244,
+      height: 48,
+      accentColor: 0x5c9ce6,
+      onClick: () => this.openDistanceConfigModal(),
+    }).setDepth(56);
+
     // Botón directo al Panel de Minijuegos (Modo Minijuego con 3 vidas y ranking)
     new TacticalButton(this, width - 154, btnY, {
       label: '★ Panel de Minijuegos [M]',
@@ -435,14 +472,211 @@ export class KioskAttractScene extends Phaser.Scene {
 
     // Indicador de teclado debajo del botón
     this.add
-      .text(cx, 694, 'Toca ARRANCAR [ESPACIO / ENTER] (Historia)  •  [M] Panel de Minijuegos (Ranking)', {
-        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
-        fontSize: '13px',
-        fontStyle: 'bold',
-        color: '#c4def5',
-      })
+      .text(
+        cx,
+        694,
+        'Toca ARRANCAR [ESPACIO / ENTER] (Historia)  •  [D] Distancia Historia  •  [M] Panel de Minijuegos (Ranking)',
+        {
+          fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+          fontSize: '13px',
+          fontStyle: 'bold',
+          color: '#c4def5',
+        }
+      )
       .setOrigin(0.5)
       .setDepth(54);
+  }
+
+  /** Construye la etiqueta actual del botón de distancia objetivo para el Modo Historia. */
+  private getDistanceButtonLabel(): string {
+    return `⚙ Meta: ${formatDistanceMeters(this.storyDistanceMeters)} [D]`;
+  }
+
+  /** Abre el modal táctico para configurar la distancia a recorrer en Modo Historia. */
+  private openDistanceConfigModal(): void {
+    if (this.isTransitioning || this.isDistanceConfigOpen) return;
+    this.isDistanceConfigOpen = true;
+
+    const { width, height } = this.scale;
+    const cx = width / 2;
+    const cy = height / 2;
+    const defaultDistance = getDefaultStoryDistanceMeters();
+
+    // Capa oscurecida que bloquea interacción con la escena detrás del modal
+    const overlay = this.add.container(0, 0).setDepth(90);
+    const backdrop = this.add
+      .rectangle(cx, cy, width, height, 0x06101d, 0.78)
+      .setInteractive();
+    backdrop.on('pointerup', () => this.closeDistanceConfigModal());
+    overlay.add(backdrop);
+    this.distanceModalOverlay = overlay;
+
+    const presetsHtml = STORY_DISTANCE_PRESETS.map((meters) => {
+      const isSelected = meters === this.storyDistanceMeters;
+      const bg = isSelected ? '#f2c14e' : '#142a44';
+      const fg = isSelected ? '#0d1b2c' : '#e6f3ff';
+      const border = isSelected ? '#fff2b2' : '#4a76a1';
+      return `<button type="button" data-preset="${meters}"
+        style="padding:9px 10px;border-radius:10px;border:2px solid ${border};background:${bg};color:${fg};font-size:14px;font-weight:800;cursor:pointer;">
+        ${formatDistanceMeters(meters)}
+      </button>`;
+    }).join('');
+
+    const html = `
+      <div style="width:540px;background:rgba(13,28,46,0.98);border:3px solid #f2c14e;border-radius:18px;padding:20px 22px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#eef7ff;box-shadow:0 22px 54px rgba(0,0,0,0.65);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:19px;font-weight:900;color:#ffe082;letter-spacing:0.02em;">⚙ DISTANCIA DEL MODO HISTORIA</span>
+          <button id="story-dist-close" type="button"
+            style="width:32px;height:32px;border-radius:8px;border:1.5px solid #4a76a1;background:#12263e;color:#cfe6fb;font-size:16px;font-weight:800;cursor:pointer;">
+            ✕
+          </button>
+        </div>
+        <p style="font-size:13px;color:#b8d7f2;line-height:1.4;margin-bottom:14px;">
+          Ajusta cuántos metros debe recorrer el convoy hasta llegar al Cuartel del Polo Norte con Comandante Santa.
+          Rango permitido: <strong>${formatDistanceMeters(STORY_DISTANCE_MIN_METERS)}</strong> a <strong>${formatDistanceMeters(STORY_DISTANCE_MAX_METERS)}</strong>.
+        </p>
+
+        <div style="font-size:12px;font-weight:800;color:#93c5ee;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">
+          Distancias rápidas
+        </div>
+        <div id="story-dist-presets" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+          ${presetsHtml}
+        </div>
+
+        <label for="story-dist-input" style="display:block;font-size:12px;font-weight:800;color:#93c5ee;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">
+          Distancia personalizada (metros)
+        </label>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+          <input id="story-dist-input" type="number" min="${STORY_DISTANCE_MIN_METERS}" max="${STORY_DISTANCE_MAX_METERS}" step="100" value="${this.storyDistanceMeters}"
+            style="flex:1;padding:10px 12px;border-radius:10px;border:2px solid #5c9ce6;background:#091728;color:#ffffff;font-size:17px;font-weight:800;outline:none;" />
+          <span style="font-size:15px;font-weight:800;color:#ffe082;">metros</span>
+        </div>
+
+        <div id="story-dist-feedback" style="font-size:12px;font-weight:700;min-height:18px;color:#95f2c0;margin-bottom:14px;">
+          Meta actual: ${formatDistanceMeters(this.storyDistanceMeters)}
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button id="story-dist-reset" type="button"
+            style="padding:10px 14px;border-radius:10px;border:2px solid #4a76a1;background:#132840;color:#d6ebff;font-size:13px;font-weight:800;cursor:pointer;">
+            Restaurar (${formatDistanceMeters(defaultDistance)})
+          </button>
+          <button id="story-dist-cancel" type="button"
+            style="padding:10px 14px;border-radius:10px;border:2px solid #586c82;background:#1a2736;color:#d6e3f0;font-size:13px;font-weight:800;cursor:pointer;">
+            Cancelar
+          </button>
+          <button id="story-dist-save" type="button"
+            style="padding:10px 18px;border-radius:10px;border:2px solid #ffe8a3;background:#229954;color:#ffffff;font-size:14px;font-weight:900;cursor:pointer;">
+            ✓ Guardar
+          </button>
+        </div>
+      </div>
+    `;
+
+    const dom = this.add.dom(cx, cy).createFromHTML(html).setDepth(96);
+    this.distanceModalDom = dom;
+
+    const root = dom.node as HTMLElement;
+    const input = root.querySelector<HTMLInputElement>('#story-dist-input');
+    const feedback = root.querySelector<HTMLElement>('#story-dist-feedback');
+    const saveBtn = root.querySelector<HTMLButtonElement>('#story-dist-save');
+    const resetBtn = root.querySelector<HTMLButtonElement>('#story-dist-reset');
+    const cancelBtn = root.querySelector<HTMLButtonElement>('#story-dist-cancel');
+    const closeBtn = root.querySelector<HTMLButtonElement>('#story-dist-close');
+    const presetButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+
+    const highlightPresets = (activeValue: number | null): void => {
+      for (const btn of presetButtons) {
+        const val = Number(btn.dataset.preset);
+        const isSelected = activeValue === val;
+        btn.style.background = isSelected ? '#f2c14e' : '#142a44';
+        btn.style.color = isSelected ? '#0d1b2c' : '#e6f3ff';
+        btn.style.borderColor = isSelected ? '#fff2b2' : '#4a76a1';
+      }
+    };
+
+    const applyAndClose = (meters: number, persistAsOverride = true): void => {
+      const normalized = persistAsOverride
+        ? saveStoryDistanceMeters(meters)
+        : (clearSavedStoryDistanceMeters(), getDefaultStoryDistanceMeters());
+      this.storyDistanceMeters = normalized;
+      this.registry.set('storyTargetDistanceMeters', normalized);
+      this.distanceConfigBtn.setLabel(this.getDistanceButtonLabel());
+      this.closeDistanceConfigModal();
+    };
+
+    const handleSave = (): void => {
+      if (!input || !feedback) return;
+      const rawNum = Number(input.value.trim().replace(/[,\s_]/g, ''));
+      if (!Number.isFinite(rawNum) || rawNum < STORY_DISTANCE_MIN_METERS || rawNum > STORY_DISTANCE_MAX_METERS) {
+        feedback.style.color = '#ff8a95';
+        feedback.textContent = `Ingresa un valor entre ${formatDistanceMeters(STORY_DISTANCE_MIN_METERS)} y ${formatDistanceMeters(STORY_DISTANCE_MAX_METERS)}.`;
+        input.focus();
+        return;
+      }
+      const parsed = parseStoryDistanceInput(rawNum);
+      if (parsed === null) return;
+      applyAndClose(parsed, true);
+    };
+
+    for (const btn of presetButtons) {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.preset);
+        if (!input || !feedback || !Number.isFinite(val)) return;
+        input.value = String(val);
+        highlightPresets(val);
+        feedback.style.color = '#95f2c0';
+        feedback.textContent = `Seleccionado: ${formatDistanceMeters(val)} (pulsa Guardar para aplicar)`;
+      });
+    }
+
+    if (input) {
+      input.addEventListener('input', () => {
+        const rawNum = Number(input.value.trim().replace(/[,\s_]/g, ''));
+        const inRange =
+          Number.isFinite(rawNum) &&
+          rawNum >= STORY_DISTANCE_MIN_METERS &&
+          rawNum <= STORY_DISTANCE_MAX_METERS;
+        const exactVal = inRange ? Math.round(rawNum) : null;
+        highlightPresets(exactVal);
+        if (feedback) {
+          if (exactVal !== null) {
+            feedback.style.color = '#95f2c0';
+            feedback.textContent = `Nueva meta: ${formatDistanceMeters(exactVal)}`;
+          } else {
+            feedback.style.color = '#ff8a95';
+            feedback.textContent = `Rango válido: ${formatDistanceMeters(STORY_DISTANCE_MIN_METERS)} a ${formatDistanceMeters(STORY_DISTANCE_MAX_METERS)}.`;
+          }
+        }
+      });
+      input.addEventListener('keydown', (evt) => {
+        evt.stopPropagation();
+        if (evt.key === 'Enter') {
+          evt.preventDefault();
+          handleSave();
+        } else if (evt.key === 'Escape') {
+          evt.preventDefault();
+          this.closeDistanceConfigModal();
+        }
+      });
+      input.addEventListener('keyup', (evt) => evt.stopPropagation());
+      input.focus();
+      input.select();
+    }
+
+    saveBtn?.addEventListener('click', handleSave);
+    resetBtn?.addEventListener('click', () => applyAndClose(defaultDistance, false));
+    cancelBtn?.addEventListener('click', () => this.closeDistanceConfigModal());
+    closeBtn?.addEventListener('click', () => this.closeDistanceConfigModal());
+  }
+
+  /** Cierra y limpia el modal de configuración de distancia del Modo Historia. */
+  private closeDistanceConfigModal(): void {
+    this.isDistanceConfigOpen = false;
+    this.distanceModalDom?.destroy();
+    this.distanceModalDom = undefined;
+    this.distanceModalOverlay?.destroy();
+    this.distanceModalOverlay = undefined;
   }
 
   /** Dibuja el estilo cel-shading del botón principal de arrancar. */
@@ -470,14 +704,26 @@ export class KioskAttractScene extends Phaser.Scene {
     this.startBtnBg.strokeRoundedRect(-hw, -hh, w, h, 16);
   }
 
-  /** Registra atajos de kiosco para arrancar con teclado. */
+  /** Registra atajos de kiosco para arrancar con teclado o ajustar la distancia historia. */
   private bindKeyboardShortcuts(): void {
     const kb = this.input.keyboard;
     if (!kb) return;
 
-    kb.on('keydown-SPACE', () => this.startExperience());
-    kb.on('keydown-ENTER', () => this.startExperience());
-    kb.on('keydown-M', () => this.openMinigamePanel());
+    kb.on('keydown-SPACE', () => {
+      if (!this.isDistanceConfigOpen) this.startExperience();
+    });
+    kb.on('keydown-ENTER', () => {
+      if (!this.isDistanceConfigOpen) this.startExperience();
+    });
+    kb.on('keydown-M', () => {
+      if (!this.isDistanceConfigOpen) this.openMinigamePanel();
+    });
+    kb.on('keydown-D', () => {
+      if (!this.isDistanceConfigOpen) this.openDistanceConfigModal();
+    });
+    kb.on('keydown-ESC', () => {
+      if (this.isDistanceConfigOpen) this.closeDistanceConfigModal();
+    });
   }
 
   /** Inicia los ciclos automáticos de coreografía de personajes y rotación de subtítulos. */
@@ -575,7 +821,7 @@ export class KioskAttractScene extends Phaser.Scene {
 
   /** Reacción directa cuando un visitante hace clic o toca directamente a un personaje. */
   private triggerCharacterGreeting(id: CharacterId): void {
-    if (this.isTransitioning) return;
+    if (this.isTransitioning || this.isDistanceConfigOpen) return;
     const entry = this.castById.get(id);
     if (!entry) return;
 
@@ -594,7 +840,7 @@ export class KioskAttractScene extends Phaser.Scene {
 
   /** Purga el estado efímero del kiosco y arranca la experiencia desde la cinemática de apertura. */
   private startExperience(): void {
-    if (this.isTransitioning) return;
+    if (this.isTransitioning || this.isDistanceConfigOpen) return;
     this.isTransitioning = true;
 
     // Restablece sesión limpia en `this.registry` para el nuevo turno del kiosco (ruta historia)
@@ -613,6 +859,7 @@ export class KioskAttractScene extends Phaser.Scene {
       headlightsOn: true,
       holidayKitVisible: true,
       christmasLetter: null,
+      storyTargetDistanceMeters: this.storyDistanceMeters,
     });
 
     // Los tres personajes despiden con saludo entusiasta antes del fundido
@@ -630,7 +877,7 @@ export class KioskAttractScene extends Phaser.Scene {
 
   /** Abre directamente el Panel de Minijuegos configurando el modo minijuego (3 vidas + ranking). */
   private openMinigamePanel(): void {
-    if (this.isTransitioning) return;
+    if (this.isTransitioning || this.isDistanceConfigOpen) return;
     this.isTransitioning = true;
 
     this.registry.set({
