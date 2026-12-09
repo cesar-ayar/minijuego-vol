@@ -4,6 +4,7 @@ import {
   KIOSK_TARGET_DISTANCE_METERS,
   PATROL_HAZARD_SPECS,
   RANKING_MAX_LIVES,
+  STORY_TARGET_DISTANCE_METERS,
   addPatrolPoints,
   applyObstacleCollision,
   computeKioskProgress,
@@ -13,14 +14,18 @@ import {
   createPatrolScoreState,
   createVehicleAirState,
   evaluateHazardInteraction,
+  formatElapsedTime,
   formatLivesHearts,
+  getPatrolModeRules,
   isKioskGoalReached,
   pickNextHazardSpawn,
   requestVehicleJump,
   resolveLivesEnabledFromSession,
+  resolvePatrolGameMode,
   stepVehicleAir,
   triggerRampFlight,
 } from '../src/rules/patrolGameplay.ts';
+import { insertRankingEntry, sortRankingEntries } from '../src/rules/patrolRanking.ts';
 
 test('salto manual eleva el vehículo, aplica gravedad y aterriza limpio', () => {
   const air = createVehicleAirState();
@@ -272,4 +277,43 @@ test('velocidad progresiva aumenta con la distancia y respeta tope máximo', () 
   assert.ok(far.cruiseSpeed <= 450, `velocidad crucero debe tener tope seguro, recibida ${far.cruiseSpeed}`);
   assert.ok(rampBoosted.cruiseSpeed > mid.cruiseSpeed);
   assert.ok(late.spawnGapMinPx > start.spawnGapMinPx);
+});
+
+test('modo historia (desde carta) usa 3000 m, sin límite de vidas y solo toma tiempo', () => {
+  const mode = resolvePatrolGameMode({ launchSource: 'letter' });
+  assert.equal(mode, 'story');
+
+  const rules = getPatrolModeRules(mode);
+  assert.equal(rules.targetDistanceMeters, STORY_TARGET_DISTANCE_METERS);
+  assert.equal(rules.hasLifeLimit, false);
+  assert.equal(rules.tracksTimeOnly, true);
+  assert.equal(rules.rankingEnabled, false);
+
+  assert.equal(formatElapsedTime(0), '00:00.0');
+  assert.equal(formatElapsedTime(75.46), '01:15.4');
+});
+
+test('modo minijuego (desde panel de minijuegos) activa límite de vidas y ranking sin tope de 3000 m', () => {
+  const mode = resolvePatrolGameMode({ launchSource: 'minigames_panel' });
+  assert.equal(mode, 'minigame');
+
+  const rules = getPatrolModeRules(mode);
+  assert.equal(rules.targetDistanceMeters, null);
+  assert.equal(rules.hasLifeLimit, true);
+  assert.equal(rules.tracksTimeOnly, false);
+  assert.equal(rules.rankingEnabled, true);
+
+  const initial = sortRankingEntries([
+    { id: '1', nombre: 'Leo', juego: 'Patrulla Invernal', puntaje: 420 },
+    { id: '2', nombre: 'Sofía', juego: 'Patrulla Invernal', puntaje: 890 },
+  ]);
+  assert.equal(initial[0].nombre, 'Sofía');
+
+  const inserted = insertRankingEntry(initial, {
+    nombre: '  Mateo  ',
+    juego: 'Patrulla Invernal',
+    puntaje: 650,
+  });
+  assert.equal(inserted.rankPosition, 2);
+  assert.equal(inserted.updated[1].nombre, 'Mateo');
 });
