@@ -553,6 +553,75 @@ export class TacticalVehicle extends Phaser.GameObjects.Container {
     return new Phaser.Math.Vector2(this.x + localX, this.y + localY);
   }
 
+  /** Retorna la posición mundial aproximada de la batea/compartimento de carga de regalos. */
+  public getCargoWorldPoint(): Phaser.Math.Vector2 {
+    const flip = this.modularRoot.scaleX;
+    const localX = this.spec.anchors.giftSack.x * flip * this.scaleX;
+    const localY =
+      (this.spec.anchors.giftSack.y + this.suspensionRoot.y + this.modularRoot.y) * this.scaleY;
+    return new Phaser.Math.Vector2(this.x + localX, this.y + localY);
+  }
+
+  /** Aplica un rebote breve de suspensión y pulso en el saco de carga al recibir un paquete. */
+  public pulseCargoLoad(): void {
+    this.airState.landingSquash = Math.max(this.airState.landingSquash, 0.52);
+    this.scene.tweens.killTweensOf(this.giftSackSprite);
+    const baseScale = this.spec.anchors.giftSack.scale ?? 1;
+    this.giftSackSprite.setScale(baseScale * 1.18, baseScale * 0.88);
+    this.scene.tweens.add({
+      targets: this.giftSackSprite,
+      scaleX: baseScale,
+      scaleY: baseScale,
+      duration: 240,
+      ease: 'Back.easeOut',
+    });
+  }
+
+  /** Retorna la posición mundial de salida del cañón/torreta para lanzar bolas de nieve. */
+  public getTurretMuzzleWorldPoint(): Phaser.Math.Vector2 {
+    const flip = this.modularRoot.scaleX;
+    const pivotX = this.x + this.spec.anchors.turret.x * flip * this.scaleX;
+    const pivotY =
+      this.y +
+      (this.spec.anchors.turret.y + this.suspensionRoot.y + this.modularRoot.y) * this.scaleY;
+    const facingDir = this.currentView === 'left' ? -1 : 1;
+    const rad = Phaser.Math.DegToRad(this.turretContainer.angle * flip);
+    const barrelLen = 38 * this.scaleX;
+    return new Phaser.Math.Vector2(
+      pivotX + Math.cos(rad) * barrelLen * facingDir,
+      pivotY + Math.sin(rad) * barrelLen - 4 * this.scaleY
+    );
+  }
+
+  /** Apunta directamente la torreta superior hacia una coordenada mundial `(targetX, targetY)`. */
+  public aimTurretAtWorldPoint(targetX: number, targetY: number): void {
+    const flip = this.modularRoot.scaleX;
+    const pivotX = this.x + this.spec.anchors.turret.x * flip * this.scaleX;
+    const pivotY =
+      this.y +
+      (this.spec.anchors.turret.y + this.suspensionRoot.y + this.modularRoot.y) * this.scaleY;
+    const dx = Math.max(40, Math.abs(targetX - pivotX));
+    const dy = targetY - pivotY;
+    const deg = Phaser.Math.Clamp(Phaser.Math.RadToDeg(Math.atan2(dy, dx)), -34, 24);
+    this.turretAngleDeg = deg;
+    this.turretContainer.setAngle(deg * flip);
+  }
+
+  /** Aplica retroceso táctico breve en la torreta y la suspensión al disparar una bola de nieve. */
+  public pulseTurretRecoil(heavy = false): void {
+    this.airState.landingSquash = Math.max(this.airState.landingSquash, heavy ? 0.36 : 0.16);
+    this.scene.tweens.killTweensOf(this.turretSprite);
+    const kickX = -this.spec.naturalFacing * (heavy ? 12 : 7);
+    this.turretSprite.setPosition(kickX, heavy ? 2 : 1);
+    this.scene.tweens.add({
+      targets: this.turretSprite,
+      x: 0,
+      y: 0,
+      duration: heavy ? 180 : 120,
+      ease: 'Back.easeOut',
+    });
+  }
+
   /** Actualización cuadro a cuadro (60 FPS): ruedas, suspensión, vuelo, torreta rítmica, sirenas y faros. */
   public updateVehicle(_time: number, delta: number): void {
     const dt = delta / 1000;
@@ -560,6 +629,9 @@ export class TacticalVehicle extends Phaser.GameObjects.Container {
 
     const airHeight = this.airState.height;
     const isAirborne = airHeight > 0.5;
+    if (!isAirborne && this.airState.landingSquash > 0) {
+      this.airState.landingSquash = Math.max(0, this.airState.landingSquash - dt * 4.8);
+    }
     const landingSquash = this.airState.landingSquash;
 
     // 1. Rotación sincronizada de ruedas según velocidad lineal (w = v / r)
