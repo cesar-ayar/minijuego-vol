@@ -140,10 +140,30 @@
         "h": 378
       }
     },
-    "santa_pose_run": {
+    "victoria_pose_run": {
       "frame": {
         "x": 1624,
         "y": 4,
+        "w": 234,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 50,
+        "y": 33,
+        "w": 234,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "santa_pose_run": {
+      "frame": {
+        "x": 4,
+        "y": 353,
         "w": 224,
         "h": 326
       },
@@ -162,7 +182,7 @@
     },
     "santa_pose_thumbsup": {
       "frame": {
-        "x": 4,
+        "x": 234,
         "y": 353,
         "w": 208,
         "h": 326
@@ -180,9 +200,29 @@
         "h": 359
       }
     },
+    "victoria_pose_board_car": {
+      "frame": {
+        "x": 448,
+        "y": 353,
+        "w": 199,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 55,
+        "y": 33,
+        "w": 199,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
     "santa_pose_walk_tablet": {
       "frame": {
-        "x": 218,
+        "x": 653,
         "y": 353,
         "w": 185,
         "h": 326
@@ -202,7 +242,7 @@
     },
     "santa_pose_board_car": {
       "frame": {
-        "x": 409,
+        "x": 844,
         "y": 353,
         "w": 183,
         "h": 326
@@ -220,9 +260,29 @@
         "h": 359
       }
     },
+    "victoria_pose_thumbsup": {
+      "frame": {
+        "x": 1033,
+        "y": 353,
+        "w": 182,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 39,
+        "y": 33,
+        "w": 182,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
     "santa_pose_salute": {
       "frame": {
-        "x": 598,
+        "x": 1221,
         "y": 353,
         "w": 181,
         "h": 326
@@ -242,7 +302,7 @@
     },
     "victoria_pose_salute": {
       "frame": {
-        "x": 785,
+        "x": 1408,
         "y": 353,
         "w": 181,
         "h": 326
@@ -262,7 +322,7 @@
     },
     "santa_pose_walk": {
       "frame": {
-        "x": 972,
+        "x": 1595,
         "y": 353,
         "w": 176,
         "h": 326
@@ -280,10 +340,70 @@
         "h": 359
       }
     },
+    "victoria_pose_walk": {
+      "frame": {
+        "x": 1777,
+        "y": 353,
+        "w": 175,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 66,
+        "y": 33,
+        "w": 175,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "victoria_pose_walk_tablet": {
+      "frame": {
+        "x": 4,
+        "y": 685,
+        "w": 174,
+        "h": 326
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 79,
+        "y": 33,
+        "w": 174,
+        "h": 326
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
+    "victoria_pose_jump": {
+      "frame": {
+        "x": 184,
+        "y": 685,
+        "w": 263,
+        "h": 321
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 10,
+        "w": 263,
+        "h": 321
+      },
+      "sourceSize": {
+        "w": 305,
+        "h": 359
+      }
+    },
     "santa_pose_jump": {
       "frame": {
-        "x": 1154,
-        "y": 353,
+        "x": 453,
+        "y": 685,
         "w": 249,
         "h": 321
       },
