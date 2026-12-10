@@ -412,7 +412,7 @@
       "id": "victoria-board-car",
       "role": "Sargento Victoria subiendo al vehículo táctico",
       "path": "assets/characters/victoria/victoria_board_car.png",
-      "status": "planned",
+      "status": "ready",
       "technical": {
         "dimensions": "640x768",
         "alpha": true,
@@ -423,17 +423,17 @@
       "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
         "creator": "Plan Navidad-III-E",
         "created_at": "2026-12-09",
         "license": "project-internal",
-        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
-        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~4h55m desde 2026-12-09 12:41 CST)"
+        "attribution": "Derivado de assets/characters/victoria/victoria_salute.png y turnaround de V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "victoria_board_car vista 3/4 derecha abordando vehículo sobre #C8C8C8 normalizado a 640x768 RGBA"
       },
       "verification": {
-        "native_scale_reviewed": false,
+        "native_scale_reviewed": true,
         "in_engine_reviewed": false,
-        "technical_checks_passed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     },
@@ -441,7 +441,7 @@
       "id": "victoria-jump",
       "role": "Sargento Victoria saltando",
       "path": "assets/characters/victoria/victoria_jump.png",
-      "status": "planned",
+      "status": "ready",
       "technical": {
         "dimensions": "640x768",
         "alpha": true,
@@ -452,17 +452,17 @@
       "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
         "creator": "Plan Navidad-III-E",
         "created_at": "2026-12-09",
         "license": "project-internal",
-        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
-        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~4h55m desde 2026-12-09 12:41 CST)"
+        "attribution": "Derivado de assets/characters/victoria/victoria_salute.png y turnaround de V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "victoria_jump vista 3/4 derecha en salto sobre #C8C8C8 normalizado a 640x768 RGBA con baseline elevado (--jump)"
       },
       "verification": {
-        "native_scale_reviewed": false,
+        "native_scale_reviewed": true,
         "in_engine_reviewed": false,
-        "technical_checks_passed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     },
@@ -470,7 +470,7 @@
       "id": "victoria-walk",
       "role": "Sargento Victoria caminando",
       "path": "assets/characters/victoria/victoria_walk.png",
-      "status": "planned",
+      "status": "ready",
       "technical": {
         "dimensions": "640x768",
         "alpha": true,
@@ -481,17 +481,17 @@
       "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
         "creator": "Plan Navidad-III-E",
         "created_at": "2026-12-09",
         "license": "project-internal",
-        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
-        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~4h55m desde 2026-12-09 12:41 CST)"
+        "attribution": "Derivado de assets/characters/victoria/victoria_salute.png y turnaround de V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "victoria_walk vista 3/4 derecha caminando sobre #C8C8C8 normalizado a 640x768 RGBA"
       },
       "verification": {
-        "native_scale_reviewed": false,
+        "native_scale_reviewed": true,
         "in_engine_reviewed": false,
-        "technical_checks_passed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     },
@@ -499,7 +499,7 @@
       "id": "victoria-run",
       "role": "Sargento Victoria corriendo",
       "path": "assets/characters/victoria/victoria_run.png",
-      "status": "planned",
+      "status": "ready",
       "technical": {
         "dimensions": "640x768",
         "alpha": true,
@@ -510,17 +510,17 @@
       "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
         "creator": "Plan Navidad-III-E",
         "created_at": "2026-12-09",
         "license": "project-internal",
-        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
-        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~4h55m desde 2026-12-09 12:41 CST)"
+        "attribution": "Derivado de assets/characters/victoria/victoria_salute.png y turnaround de V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "victoria_run vista 3/4 derecha corriendo sobre #C8C8C8 normalizado a 640x768 RGBA"
       },
       "verification": {
-        "native_scale_reviewed": false,
+        "native_scale_reviewed": true,
         "in_engine_reviewed": false,
-        "technical_checks_passed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     },
@@ -557,7 +557,7 @@
       "id": "victoria-thumbsup",
       "role": "Sargento Victoria alzando el pulgar",
       "path": "assets/characters/victoria/victoria_thumbsup.png",
-      "status": "planned",
+      "status": "ready",
       "technical": {
         "dimensions": "640x768",
         "alpha": true,
@@ -568,17 +568,17 @@
       "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
         "creator": "Plan Navidad-III-E",
         "created_at": "2026-12-09",
         "license": "project-internal",
-        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
-        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~4h55m desde 2026-12-09 12:41 CST)"
+        "attribution": "Derivado de assets/characters/victoria/victoria_salute.png y turnaround de V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "victoria_thumbsup vista frontal pulgar arriba sobre #C8C8C8 normalizado a 640x768 RGBA"
       },
       "verification": {
-        "native_scale_reviewed": false,
+        "native_scale_reviewed": true,
         "in_engine_reviewed": false,
-        "technical_checks_passed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     },
@@ -586,7 +586,7 @@
       "id": "victoria-walk-tablet",
       "role": "Sargento Victoria caminando con tableta militar",
       "path": "assets/characters/victoria/victoria_walk_tablet.png",
-      "status": "planned",
+      "status": "ready",
       "technical": {
         "dimensions": "640x768",
         "alpha": true,
@@ -597,17 +597,17 @@
       "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "outline"],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "image-generator (bloqueado por cuota HTTP 429 RESOURCE_EXHAUSTED)",
+        "url_or_tool": "image-generator + scripts/normalize_character_views.py",
         "creator": "Plan Navidad-III-E",
         "created_at": "2026-12-09",
         "license": "project-internal",
-        "attribution": "Derivado de imagenes/V_Bravo_Victoria.jpg (fila 1)",
-        "prompt_or_source_record": "Pendiente tras reinicio de cuota (~4h55m desde 2026-12-09 12:41 CST)"
+        "attribution": "Derivado de assets/characters/victoria/victoria_salute.png y turnaround de V_Bravo_Victoria.jpg (fila 1)",
+        "prompt_or_source_record": "victoria_walk_tablet vista 3/4 derecha caminando con tableta táctica verde radar sobre #C8C8C8 normalizado a 640x768 RGBA"
       },
       "verification": {
-        "native_scale_reviewed": false,
+        "native_scale_reviewed": true,
         "in_engine_reviewed": false,
-        "technical_checks_passed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     },
