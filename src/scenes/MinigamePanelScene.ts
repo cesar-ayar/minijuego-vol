@@ -241,22 +241,35 @@ export class MinigamePanelScene extends Phaser.Scene {
     this.renderRankingEntries(entries);
   }
 
-  /** Pinta las filas del ranking en la barra lateral derecha. */
+  /** Pinta las filas del ranking en la barra lateral derecha indicando el juego de cada puntaje. */
   private renderRankingEntries(entries: readonly RankingEntry[]): void {
     if (entries.length === 0) {
       this.rankingListText.setText(
-        'Aún no hay puntajes registrados.\n\n¡Inicia Patrulla Invernal\npara estrenar el ranking!'
+        'Aún no hay puntajes registrados.\n\n¡Inicia un minijuego\npara estrenar el ranking!'
       );
       return;
     }
 
     const lines = entries.slice(0, 8).map((entry, idx) => {
       const pos = String(idx + 1).padStart(2, ' ');
-      const name = entry.nombre.slice(0, 14).padEnd(14, ' ');
+      const name = entry.nombre.slice(0, 11).padEnd(11, ' ');
+      const tag = this.formatRankingGameTag(entry.juego);
       const pts = String(entry.puntaje).padStart(5, ' ');
-      return `#${pos}  ${name}  ${pts} pts`;
+      return `#${pos} ${name} ${tag} ${pts}`;
     });
     this.rankingListText.setText(lines.join('\n'));
+  }
+
+  /** Abrevia el nombre del minijuego para que quepa nítido en la tabla lateral. */
+  private formatRankingGameTag(gameName: string): string {
+    const lower = gameName.toLowerCase();
+    if (lower.includes('taller') || lower.includes('regalo')) return '[TALL]';
+    if (lower.includes('farol') || lower.includes('constela')) return '[FARO]';
+    if (lower.includes('nieve') || lower.includes('bola') || lower.includes('shooter')) {
+      return '[NIEV]';
+    }
+    if (lower.includes('carta') || lower.includes('clasif')) return '[CART]';
+    return '[PATR]';
   }
 
   /** Construye botones inferiores de navegación del panel. */
@@ -280,7 +293,7 @@ export class MinigamePanelScene extends Phaser.Scene {
     }).setDepth(54);
   }
 
-  /** Configura atajos de teclado para iniciar Patrulla o volver al inicio. */
+  /** Configura atajos de teclado para iniciar minijuegos disponibles o volver al inicio. */
   private bindKeyboardShortcuts(): void {
     const kb = this.input.keyboard;
     if (!kb) return;
@@ -288,6 +301,22 @@ export class MinigamePanelScene extends Phaser.Scene {
     kb.on('keydown-ENTER', () => {
       const firstAvailable = MINIGAME_CATALOG.find((m) => m.available);
       if (firstAvailable) this.launchFromMinigamePanel(firstAvailable);
+    });
+    kb.on('keydown-ONE', () => {
+      const spec = MINIGAME_CATALOG[0];
+      if (spec?.available) this.launchFromMinigamePanel(spec);
+    });
+    kb.on('keydown-TWO', () => {
+      const spec = MINIGAME_CATALOG[1];
+      if (spec?.available) this.launchFromMinigamePanel(spec);
+    });
+    kb.on('keydown-THREE', () => {
+      const spec = MINIGAME_CATALOG[2];
+      if (spec?.available) this.launchFromMinigamePanel(spec);
+    });
+    kb.on('keydown-FOUR', () => {
+      const spec = MINIGAME_CATALOG[3];
+      if (spec?.available) this.launchFromMinigamePanel(spec);
     });
     kb.on('keydown-ESC', () => this.goToKioskAttract());
   }
