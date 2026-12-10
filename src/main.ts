@@ -14,6 +14,9 @@ import { CharacterSelectScene } from '@/scenes/CharacterSelectScene';
 import { VehicleSelectScene } from '@/scenes/VehicleSelectScene';
 import { GarageShowroomScene } from '@/scenes/GarageShowroomScene';
 import { PatrolMissionScene } from '@/scenes/PatrolMissionScene';
+import { GiftWorkshopScene } from '@/scenes/GiftWorkshopScene';
+import { LanternConstellationScene } from '@/scenes/LanternConstellationScene';
+import { SnowballShooterScene } from '@/scenes/SnowballShooterScene';
 
 // Configuración del motor Phaser 4 optimizada para WebGL2 y estilo ilustrado/vectorial nítido
 const gameConfig: Phaser.Types.Core.GameConfig = {
@@ -54,6 +57,9 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
     VehicleSelectScene,
     GarageShowroomScene,
     PatrolMissionScene,
+    GiftWorkshopScene,
+    LanternConstellationScene,
+    SnowballShooterScene,
     OutroVideoScene,
     LetterDeliveryScene,
   ],

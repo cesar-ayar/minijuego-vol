@@ -12,20 +12,51 @@ import {
   resolveSceneWithVehicleGate,
 } from '../src/rules/vehicleSelection.ts';
 
-test('flujo automático selecciona el minijuego disponible y pasa por selector de vehículo si aplica', () => {
+test('flujo automático selecciona uniformemente entre los minijuegos habilitados y respeta selector de vehículo', () => {
   const available = getAvailableMinigames();
-  assert.ok(available.length >= 1);
+  assert.equal(available.length, 4);
+  assert.deepEqual(
+    available.map((item) => item.id),
+    ['patrol', 'gifts', 'lanterns', 'snowball']
+  );
 
-  const chosen = selectAutomaticMinigame(0.5);
-  assert.equal(chosen.id, 'patrol');
-  assert.equal(chosen.targetScene, 'PatrolMissionScene');
-  assert.equal(chosen.requiresVehicle, true);
+  const chosenPatrol = selectAutomaticMinigame(0.1);
+  assert.equal(chosenPatrol.id, 'patrol');
+  assert.equal(chosenPatrol.targetScene, 'PatrolMissionScene');
+  assert.equal(chosenPatrol.requiresVehicle, true);
 
-  const nextAfterChar = resolveSceneWithVehicleGate({
-    requiresVehicle: chosen.requiresVehicle,
-    targetScene: chosen.targetScene ?? 'PatrolMissionScene',
+  const chosenGifts = selectAutomaticMinigame(0.35);
+  assert.equal(chosenGifts.id, 'gifts');
+  assert.equal(chosenGifts.targetScene, 'GiftWorkshopScene');
+  assert.equal(chosenGifts.requiresVehicle, true);
+
+  const chosenLanterns = selectAutomaticMinigame(0.62);
+  assert.equal(chosenLanterns.id, 'lanterns');
+  assert.equal(chosenLanterns.targetScene, 'LanternConstellationScene');
+  assert.equal(chosenLanterns.requiresVehicle, false);
+
+  const chosenSnowball = selectAutomaticMinigame(0.9);
+  assert.equal(chosenSnowball.id, 'snowball');
+  assert.equal(chosenSnowball.targetScene, 'SnowballShooterScene');
+  assert.equal(chosenSnowball.requiresVehicle, true);
+
+  const nextAfterCharGifts = resolveSceneWithVehicleGate({
+    requiresVehicle: chosenGifts.requiresVehicle,
+    targetScene: chosenGifts.targetScene ?? 'GiftWorkshopScene',
   });
-  assert.equal(nextAfterChar, VEHICLE_SELECT_SCENE_KEY);
+  assert.equal(nextAfterCharGifts, VEHICLE_SELECT_SCENE_KEY);
+
+  const nextAfterCharLanterns = resolveSceneWithVehicleGate({
+    requiresVehicle: chosenLanterns.requiresVehicle,
+    targetScene: chosenLanterns.targetScene ?? 'LanternConstellationScene',
+  });
+  assert.equal(nextAfterCharLanterns, 'LanternConstellationScene');
+
+  const nextAfterCharSnowball = resolveSceneWithVehicleGate({
+    requiresVehicle: chosenSnowball.requiresVehicle,
+    targetScene: chosenSnowball.targetScene ?? 'SnowballShooterScene',
+  });
+  assert.equal(nextAfterCharSnowball, VEHICLE_SELECT_SCENE_KEY);
 });
 
 test('selectAutomaticMinigame elige uniformemente entre varios minijuegos habilitados y respeta requiresVehicle', () => {

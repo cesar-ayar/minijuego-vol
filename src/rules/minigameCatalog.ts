@@ -1,7 +1,7 @@
 // Catálogo compartido de minijuegos y selección automática para el flujo ARRANCAR (sin Phaser)
 
 /** Identificadores oficiales de los 4 minijuegos de Plan Navidad-III-E. */
-export type MinigameId = 'patrol' | 'gifts' | 'lanterns' | 'letters';
+export type MinigameId = 'patrol' | 'gifts' | 'lanterns' | 'snowball';
 
 /** Especificación compartida de cada minijuego para el panel y el flujo automático. */
 export interface MinigameSpec {
@@ -32,29 +32,32 @@ export const MINIGAME_CATALOG: readonly MinigameSpec[] = [
   {
     id: 'gifts',
     title: 'Taller Exprés de Regalos',
-    subtitle: 'Arma y carga paquetes al convoy táctico a contrarreloj.',
-    badge: 'PRÓXIMAMENTE',
+    subtitle: 'Arma cajas, moños y sellos para cargar el convoy táctico con combos y 3 vidas.',
+    badge: 'MODO MINIJUEGO • 3 VIDAS • RANKING',
     accentColor: 0x45c4b0,
-    available: false,
+    available: true,
+    targetScene: 'GiftWorkshopScene',
     requiresVehicle: true,
   },
   {
     id: 'lanterns',
     title: 'Ruta de Faroles y Constelaciones',
     subtitle: 'Enciende faroles invernales y traza constelaciones en el cielo nocturno.',
-    badge: 'PRÓXIMAMENTE',
+    badge: 'MODO MINIJUEGO • 3 VIDAS • RANKING',
     accentColor: 0x6ea8fe,
-    available: false,
+    available: true,
+    targetScene: 'LanternConstellationScene',
     requiresVehicle: false,
   },
   {
-    id: 'letters',
-    title: 'Clasificador Exprés de Cartas',
-    subtitle: 'Clasifica cartas en Esperanza, Entrega y Espíritu con respuesta del convoy.',
-    badge: 'PRÓXIMAMENTE',
+    id: 'snowball',
+    title: 'Patrulla de Bolas de Nieve',
+    subtitle: 'Apunta y dispara bolas de nieve desde el convoy táctico contra blancos de hielo.',
+    badge: 'MODO MINIJUEGO • 3 VIDAS • RANKING',
     accentColor: 0xe67e73,
-    available: false,
-    requiresVehicle: false,
+    available: true,
+    targetScene: 'SnowballShooterScene',
+    requiresVehicle: true,
   },
 ];
 
