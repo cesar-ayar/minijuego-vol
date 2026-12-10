@@ -80,6 +80,9 @@ export const SCENE_KEYS = {
   VEHICLE_SELECT: 'VehicleSelectScene',
   GARAGE_SHOWROOM: 'GarageShowroomScene',
   PATROL_MISSION: 'PatrolMissionScene',
+  GIFT_WORKSHOP: 'GiftWorkshopScene',
+  LANTERN_CONSTELLATION: 'LanternConstellationScene',
+  SNOWBALL_SHOOTER: 'SnowballShooterScene',
 } as const;
 
 /** Punto local de anclaje (offset + escala opcional) dentro de un Container. */
