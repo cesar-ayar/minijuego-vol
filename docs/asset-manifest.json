@@ -22,7 +22,7 @@
         "created_at": "2026-12-08",
         "license": "project-internal",
         "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
-        "prompt_or_source_record": "santa_board_car sobre fondo #C8C8C8 normalizado a 640x768 RGBA; nota QA: texto menor 'DEATHTIG' heredado de V_Santa.jpg en parche rojo de manga"
+        "prompt_or_source_record": "santa_board_car sobre fondo #C8C8C8 normalizado a 640x768 RGBA; parche rojo de manga limpiado (sin texto heredado 'DEATHTIG')"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -80,7 +80,7 @@
         "created_at": "2026-12-08",
         "license": "project-internal",
         "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
-        "prompt_or_source_record": "santa_walk sobre fondo #C8C8C8 normalizado a 640x768 RGBA; nota QA: parche rojo de manga hereda texto menor garabateado de V_Santa.jpg"
+        "prompt_or_source_record": "santa_walk sobre fondo #C8C8C8 normalizado a 640x768 RGBA; parche rojo de manga limpiado (sin texto garabateado heredado)"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -196,7 +196,7 @@
         "created_at": "2026-12-08",
         "license": "project-internal",
         "attribution": "Derivado de imagenes/V_Santa.jpg (fila 1)",
-        "prompt_or_source_record": "santa_walk_tablet con tableta táctica verde radar sobre #C8C8C8 normalizado a 640x768 RGBA; nota QA: parche rojo de manga hereda 'DEATHTIG' de V_Santa.jpg"
+        "prompt_or_source_record": "santa_walk_tablet con tableta táctica verde radar sobre #C8C8C8 normalizado a 640x768 RGBA; parche rojo de manga limpiado (sin texto heredado 'DEATHTIG')"
       },
       "verification": {
         "native_scale_reviewed": true,
