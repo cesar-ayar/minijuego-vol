@@ -45,11 +45,6 @@ import {
   formatElapsedTime,
   formatLivesHearts,
 } from '@/rules/patrolGameplay';
-import {
-  fetchRankingEntries,
-  submitRankingScore,
-  type RankingEntry,
-} from '@/rules/patrolRanking';
 import { normalizeVehicleId } from '@/rules/vehicleSelection';
 import {
   ATLAS_KEYS,
@@ -59,6 +54,7 @@ import {
   type WeatherPhase,
   type WheelMode,
 } from '@/types/game';
+import { mountMinigameRankingWidget } from '@/ui/MinigameRankingWidget';
 import { TacticalButton } from '@/ui/TacticalButton';
 import { GiftWorkshopBackdrop } from '@/world/GiftWorkshopBackdrop';
 import {
@@ -1629,7 +1625,7 @@ export class GiftWorkshopScene extends Phaser.Scene {
     );
 
     if (this.state.modeRules.rankingEnabled) {
-      this.mountMinigameRankingWidget(cx + 120, statsTop + statsH + 62);
+      this.mountMinigameRankingWidget(cx + 120, statsTop + statsH + 86);
     }
 
     const btnY = cy + cardH / 2 - 44;
@@ -1668,80 +1664,18 @@ export class GiftWorkshopScene extends Phaser.Scene {
   /** Monta el widget DOM de envío de ranking (`juego: 'Taller Exprés de Regalos'`). */
   private mountMinigameRankingWidget(centerX: number, centerY: number): void {
     this.rankingFormDom?.destroy();
-    const html = `
-      <div style="width:548px;background:rgba(9,22,38,0.96);border:2px solid #f2c14e;border-radius:12px;padding:10px 12px;box-sizing:border-box;font-family:system-ui,sans-serif;color:#eef7ff;">
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
-          <input id="ranking-name-input" type="text" maxlength="20" placeholder="Tu nombre para el ranking..."
-            style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid #45c4b0;background:#0e2036;color:#ffffff;font-size:14px;font-weight:600;outline:none;" />
-          <button id="ranking-save-btn" type="button"
-            style="padding:8px 14px;border-radius:8px;border:none;background:#f2c14e;color:#102033;font-size:13px;font-weight:800;cursor:pointer;">
-            ★ Guardar Ranking
-          </button>
-        </div>
-        <div id="ranking-status" style="font-size:12px;color:#ffe680;font-weight:700;min-height:16px;margin-bottom:4px;"></div>
-        <div id="ranking-top-list" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#bde3ff;line-height:1.45;white-space:pre;">Cargando Top Ranking...</div>
-      </div>
-    `;
-    const dom = this.add.dom(centerX, centerY).createFromHTML(html).setDepth(86);
-    this.rankingFormDom = dom;
-
-    const root = dom.node as HTMLElement;
-    const input = root.querySelector<HTMLInputElement>('#ranking-name-input');
-    const saveBtn = root.querySelector<HTMLButtonElement>('#ranking-save-btn');
-    const statusEl = root.querySelector<HTMLElement>('#ranking-status');
-    const listEl = root.querySelector<HTMLElement>('#ranking-top-list');
-
-    const renderTop = (entries: readonly RankingEntry[]): void => {
-      if (!listEl) return;
-      if (entries.length === 0) {
-        listEl.textContent = 'Sin puntajes aún — ¡sé el #1 del ranking!';
-        return;
-      }
-      listEl.textContent = entries
-        .slice(0, 4)
-        .map(
-          (e, i) =>
-            `#${i + 1} ${e.nombre.slice(0, 14).padEnd(14, ' ')}  ${String(e.puntaje).padStart(5, ' ')} pts`
-        )
-        .join('\n');
-    };
-
-    void fetchRankingEntries().then((entries) => {
-      if (this.scene.isActive()) renderTop(entries);
+    this.rankingFormDom = mountMinigameRankingWidget({
+      scene: this,
+      centerX,
+      centerY,
+      gameName: GIFT_WORKSHOP_GAME_NAME,
+      score: this.state.score,
+      accentHex: '#45c4b0',
+      backgroundCss: 'rgba(9,22,38,0.96)',
+      onTypingChange: (typing) => {
+        this.isTypingRankingName = typing;
+      },
     });
-
-    if (input) {
-      input.addEventListener('focus', () => {
-        this.isTypingRankingName = true;
-      });
-      input.addEventListener('blur', () => {
-        this.isTypingRankingName = false;
-      });
-      input.addEventListener('keydown', (evt) => evt.stopPropagation());
-      input.addEventListener('keyup', (evt) => evt.stopPropagation());
-    }
-
-    if (saveBtn && input && statusEl) {
-      let saved = false;
-      saveBtn.addEventListener('click', () => {
-        if (saved) return;
-        saved = true;
-        saveBtn.disabled = true;
-        input.disabled = true;
-        this.isTypingRankingName = false;
-        statusEl.textContent = 'Guardando en ranking...';
-
-        void submitRankingScore({
-          nombre: input.value,
-          juego: GIFT_WORKSHOP_GAME_NAME,
-          puntaje: this.state.score,
-        }).then((result) => {
-          if (!this.scene.isActive()) return;
-          renderTop(result.entries);
-          statusEl.textContent = `★ ¡Guardado! Posición #${result.rankPosition} en el ranking.`;
-        });
-      });
-    }
   }
 
   /** Reinicia el minijuego preservando modalidad, origen y meta configurada. */
