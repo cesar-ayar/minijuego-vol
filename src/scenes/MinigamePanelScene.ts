@@ -3,7 +3,15 @@
 import Phaser from 'phaser';
 import { WEATHER_PALETTES } from '@/config/weather';
 import { MINIGAME_CATALOG, type MinigameSpec } from '@/rules/minigameCatalog';
-import { fetchRankingEntries, type RankingEntry } from '@/rules/patrolRanking';
+import {
+  RANKING_FILTER_OPTIONS,
+  fetchRankingEntries,
+  filterRankingEntries,
+  formatRankingRows,
+  getRankingFilterOption,
+  type RankingEntry,
+  type RankingGameFilter,
+} from '@/rules/patrolRanking';
 import { ATLAS_KEYS, SCENE_KEYS } from '@/types/game';
 import { TacticalButton } from '@/ui/TacticalButton';
 import { WinterWorldMap } from '@/world/WinterWorldMap';
@@ -16,7 +24,13 @@ import { WinterWorldMap } from '@/world/WinterWorldMap';
 export class MinigamePanelScene extends Phaser.Scene {
   private worldMap!: WinterWorldMap;
   private snowEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private rankingSubtitleText!: Phaser.GameObjects.Text;
   private rankingListText!: Phaser.GameObjects.Text;
+  private rankingLegendText!: Phaser.GameObjects.Text;
+  private rankingEntries: RankingEntry[] = [];
+  private rankingLoaded = false;
+  private activeRankingFilter: RankingGameFilter = 'all';
+  private filterTabRedraws = new Map<RankingGameFilter, () => void>();
   private isTransitioning = false;
 
   constructor() {
@@ -25,6 +39,10 @@ export class MinigamePanelScene extends Phaser.Scene {
 
   public init(): void {
     this.isTransitioning = false;
+    this.rankingEntries = [];
+    this.rankingLoaded = false;
+    this.activeRankingFilter = 'all';
+    this.filterTabRedraws.clear();
   }
 
   public create(): void {
@@ -190,21 +208,23 @@ export class MinigamePanelScene extends Phaser.Scene {
     });
   }
 
-  /** Construye el panel lateral derecho con los mejores puntajes del ranking. */
+  /** Construye el panel lateral derecho con los mejores puntajes y filtros por minijuego. */
   private buildRankingSidebar(): void {
     const panelX = 1068;
     const panelY = 357;
     const panelW = 368;
     const panelH = 406;
+    const panelTop = panelY - panelH / 2;
+    const panelBottom = panelY + panelH / 2;
 
     const frame = this.add.graphics().setDepth(50);
     frame.fillStyle(0x0c1b2e, 0.94);
-    frame.fillRoundedRect(panelX - panelW / 2, panelY - panelH / 2, panelW, panelH, 16);
+    frame.fillRoundedRect(panelX - panelW / 2, panelTop, panelW, panelH, 16);
     frame.lineStyle(2.5, 0x5c9ce6, 0.92);
-    frame.strokeRoundedRect(panelX - panelW / 2, panelY - panelH / 2, panelW, panelH, 16);
+    frame.strokeRoundedRect(panelX - panelW / 2, panelTop, panelW, panelH, 16);
 
     this.add
-      .text(panelX, panelY - panelH / 2 + 28, '★  TOP RANKING  ★', {
+      .text(panelX, panelTop + 26, '★  TOP RANKING  ★', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '19px',
         fontStyle: 'bold',
@@ -213,63 +233,163 @@ export class MinigamePanelScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(52);
 
-    this.add
-      .text(panelX, panelY - panelH / 2 + 54, 'Mejores puntajes en Modo Minijuego', {
+    this.rankingSubtitleText = this.add
+      .text(panelX, panelTop + 50, 'Global • 4 minijuegos disponibles', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '12px',
+        fontStyle: 'bold',
         color: '#9ec5e6',
       })
       .setOrigin(0.5)
       .setDepth(52);
 
+    // Barra de pestañas interactivas para filtrar por Todos o por cada uno de los 4 minijuegos
+    const tabW = 64;
+    const tabH = 26;
+    const tabGap = 4;
+    const totalTabsW =
+      RANKING_FILTER_OPTIONS.length * tabW + (RANKING_FILTER_OPTIONS.length - 1) * tabGap;
+    const firstTabX = panelX - totalTabsW / 2 + tabW / 2;
+    const tabY = panelTop + 80;
+
+    RANKING_FILTER_OPTIONS.forEach((option, index) => {
+      const tx = firstTabX + index * (tabW + tabGap);
+      const tabContainer = this.add.container(tx, tabY).setDepth(53);
+      const tabBg = this.add.graphics();
+      const tabLabel = this.add
+        .text(0, 0, option.shortLabel, {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '11px',
+          fontStyle: 'bold',
+          color: '#d9f0ff',
+        })
+        .setOrigin(0.5);
+
+      let hovered = false;
+      const redraw = (): void => {
+        const isActive = this.activeRankingFilter === option.id;
+        tabBg.clear();
+        tabBg.fillStyle(
+          isActive ? option.accentColor : hovered ? 0x1e3958 : 0x132842,
+          isActive ? 1 : 0.96
+        );
+        tabBg.fillRoundedRect(-tabW / 2, -tabH / 2, tabW, tabH, 7);
+        tabBg.lineStyle(1.5, isActive ? 0xffffff : option.accentColor, isActive ? 0.95 : 0.65);
+        tabBg.strokeRoundedRect(-tabW / 2, -tabH / 2, tabW, tabH, 7);
+        tabLabel.setColor(isActive ? '#0a1628' : '#e1f2ff');
+      };
+
+      this.filterTabRedraws.set(option.id, redraw);
+      redraw();
+
+      const hitZone = this.add
+        .zone(0, 0, tabW, tabH)
+        .setInteractive({ useHandCursor: true });
+      hitZone.on('pointerover', () => {
+        hovered = true;
+        redraw();
+      });
+      hitZone.on('pointerout', () => {
+        hovered = false;
+        redraw();
+      });
+      hitZone.on('pointerdown', () => {
+        this.setRankingFilter(option.id);
+      });
+
+      tabContainer.add([tabBg, tabLabel, hitZone]);
+    });
+
     this.rankingListText = this.add
-      .text(panelX - panelW / 2 + 24, panelY - panelH / 2 + 86, 'Cargando marcador...', {
+      .text(panelX - panelW / 2 + 22, panelTop + 106, 'Cargando marcador...', {
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         fontSize: '13px',
         fontStyle: 'bold',
         color: '#d9f0ff',
-        lineSpacing: 12,
+        lineSpacing: 11,
       })
       .setOrigin(0, 0)
       .setDepth(52);
+
+    this.rankingLegendText = this.add
+      .text(
+        panelX,
+        panelBottom - 26,
+        'PATR: Patrulla • TALL: Taller • FARO: Faroles • NIEV: Nieve\nUsa clic o [← / →] para filtrar el marcador',
+        {
+          fontFamily: 'system-ui, sans-serif',
+          fontSize: '10px',
+          color: '#8bb4d6',
+          align: 'center',
+          lineSpacing: 3,
+        }
+      )
+      .setOrigin(0.5)
+      .setDepth(52);
   }
 
-  /** Consulta el ranking (API con respaldo local) y renderiza el Top 8. */
+  /** Cambia el filtro activo del ranking y refresca las filas visibles. */
+  private setRankingFilter(filter: RankingGameFilter): void {
+    if (this.activeRankingFilter === filter && this.rankingLoaded) return;
+    this.activeRankingFilter = filter;
+    this.filterTabRedraws.forEach((redraw) => redraw());
+    this.renderRankingEntries();
+  }
+
+  /** Avanza o retrocede entre los filtros del ranking con teclado. */
+  private cycleRankingFilter(delta: -1 | 1): void {
+    const idx = RANKING_FILTER_OPTIONS.findIndex((o) => o.id === this.activeRankingFilter);
+    const nextIdx =
+      (idx + delta + RANKING_FILTER_OPTIONS.length) % RANKING_FILTER_OPTIONS.length;
+    this.setRankingFilter(RANKING_FILTER_OPTIONS[nextIdx].id);
+  }
+
+  /** Consulta el ranking (API con respaldo local) y renderiza el Top 8 filtrado. */
   private async loadRankingPreview(): Promise<void> {
     const entries = await fetchRankingEntries();
     if (!this.scene.isActive() || !this.rankingListText) return;
-    this.renderRankingEntries(entries);
+    this.rankingEntries = entries;
+    this.rankingLoaded = true;
+    this.renderRankingEntries();
   }
 
-  /** Pinta las filas del ranking en la barra lateral derecha indicando el juego de cada puntaje. */
-  private renderRankingEntries(entries: readonly RankingEntry[]): void {
-    if (entries.length === 0) {
+  /** Pinta las filas del ranking según el filtro activo, destacando el juego en vista global. */
+  private renderRankingEntries(): void {
+    const filterOption = getRankingFilterOption(this.activeRankingFilter);
+    const isGlobal = this.activeRankingFilter === 'all';
+    const filtered = filterRankingEntries(this.rankingEntries, this.activeRankingFilter);
+
+    this.rankingSubtitleText.setText(
+      isGlobal ? 'Global • 4 minijuegos disponibles' : `${filterOption.label} • Top 8`
+    );
+    this.rankingLegendText.setText(
+      isGlobal
+        ? 'PATR: Patrulla • TALL: Taller • FARO: Faroles • NIEV: Nieve\nUsa clic o [← / →] para filtrar por minijuego'
+        : `Mostrando campo juego: ${filterOption.label}\nUsa clic o [← / →] para cambiar de vista`
+    );
+
+    if (!this.rankingLoaded) {
+      this.rankingListText.setText('Cargando marcador...');
+      return;
+    }
+
+    if (filtered.length === 0) {
       this.rankingListText.setText(
-        'Aún no hay puntajes registrados.\n\n¡Inicia un minijuego\npara estrenar el ranking!'
+        isGlobal
+          ? 'Aún no hay puntajes registrados.\n\n¡Inicia un minijuego\npara estrenar el ranking!'
+          : `Sin puntajes todavía en\n${filterOption.label}.\n\n¡Juega ahora para ser #1!`
       );
       return;
     }
 
-    const lines = entries.slice(0, 8).map((entry, idx) => {
-      const pos = String(idx + 1).padStart(2, ' ');
-      const name = entry.nombre.slice(0, 11).padEnd(11, ' ');
-      const tag = this.formatRankingGameTag(entry.juego);
-      const pts = String(entry.puntaje).padStart(5, ' ');
-      return `#${pos} ${name} ${tag} ${pts}`;
+    const lines = formatRankingRows(filtered, {
+      limit: 8,
+      includeGameTag: isGlobal,
+      nameWidth: isGlobal ? 11 : 17,
+      scoreWidth: 5,
+      scoreSuffix: isGlobal ? '' : ' pts',
     });
     this.rankingListText.setText(lines.join('\n'));
-  }
-
-  /** Abrevia el nombre del minijuego para que quepa nítido en la tabla lateral. */
-  private formatRankingGameTag(gameName: string): string {
-    const lower = gameName.toLowerCase();
-    if (lower.includes('taller') || lower.includes('regalo')) return '[TALL]';
-    if (lower.includes('farol') || lower.includes('constela')) return '[FARO]';
-    if (lower.includes('nieve') || lower.includes('bola') || lower.includes('shooter')) {
-      return '[NIEV]';
-    }
-    if (lower.includes('carta') || lower.includes('clasif')) return '[CART]';
-    return '[PATR]';
   }
 
   /** Construye botones inferiores de navegación del panel. */
@@ -318,6 +438,8 @@ export class MinigamePanelScene extends Phaser.Scene {
       const spec = MINIGAME_CATALOG[3];
       if (spec?.available) this.launchFromMinigamePanel(spec);
     });
+    kb.on('keydown-LEFT', () => this.cycleRankingFilter(-1));
+    kb.on('keydown-RIGHT', () => this.cycleRankingFilter(1));
     kb.on('keydown-ESC', () => this.goToKioskAttract());
   }
 
