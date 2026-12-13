@@ -90,8 +90,8 @@ export function selectAutomaticMinigame(
     throw new Error('No hay minijuegos disponibles configurados en MINIGAME_CATALOG.');
   }
   const normalized = Number.isFinite(randomValue)
-    ? Math.max(0, Math.min(0.999999, randomValue))
+    ? Math.max(0, Math.min(0.999999999, randomValue))
     : 0;
-  const index = Math.floor(normalized * available.length);
+  const index = Math.min(available.length - 1, Math.floor(normalized * available.length));
   return available[index];
 }

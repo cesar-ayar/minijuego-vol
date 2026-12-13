@@ -93,3 +93,52 @@ test('getMinigameById recupera entradas válidas e ignora valores desconocidos',
   assert.equal(getMinigameById('inexistente'), undefined);
   assert.equal(getMinigameById(null), undefined);
 });
+
+test('selectAutomaticMinigame distribuye exactamente 25% por juego en muestreo uniforme y tolera bordes', () => {
+  const totalSamples = 4000;
+  const counts = new Map<string, number>();
+
+  for (let i = 0; i < totalSamples; i += 1) {
+    const r = i / totalSamples;
+    const chosen = selectAutomaticMinigame(r);
+    counts.set(chosen.id, (counts.get(chosen.id) ?? 0) + 1);
+  }
+
+  assert.equal(counts.get('patrol'), 1000);
+  assert.equal(counts.get('gifts'), 1000);
+  assert.equal(counts.get('lanterns'), 1000);
+  assert.equal(counts.get('snowball'), 1000);
+
+  // Fronteras exactas y valores fuera de rango
+  assert.equal(selectAutomaticMinigame(0).id, 'patrol');
+  assert.equal(selectAutomaticMinigame(0.249999).id, 'patrol');
+  assert.equal(selectAutomaticMinigame(0.25).id, 'gifts');
+  assert.equal(selectAutomaticMinigame(0.5).id, 'lanterns');
+  assert.equal(selectAutomaticMinigame(0.75).id, 'snowball');
+  assert.equal(selectAutomaticMinigame(0.999999999).id, 'snowball');
+  assert.equal(selectAutomaticMinigame(1).id, 'snowball');
+  assert.equal(selectAutomaticMinigame(-0.2).id, 'patrol');
+  assert.equal(selectAutomaticMinigame(Number.NaN).id, 'patrol');
+  assert.equal(selectAutomaticMinigame(Number.POSITIVE_INFINITY).id, 'patrol');
+
+  // Ignora entradas no disponibles y lanza error si el catálogo queda vacío
+  const partialCatalog: readonly MinigameSpec[] = MINIGAME_CATALOG.map((item) => ({
+    ...item,
+    available: item.id === 'gifts' || item.id === 'snowball',
+  }));
+  const partialCounts = new Map<string, number>();
+  for (let i = 0; i < 200; i += 1) {
+    const chosen = selectAutomaticMinigame(i / 200, partialCatalog);
+    partialCounts.set(chosen.id, (partialCounts.get(chosen.id) ?? 0) + 1);
+  }
+  assert.equal(partialCounts.get('gifts'), 100);
+  assert.equal(partialCounts.get('snowball'), 100);
+  assert.equal(partialCounts.size, 2);
+
+  assert.throws(() =>
+    selectAutomaticMinigame(
+      0.5,
+      MINIGAME_CATALOG.map((item) => ({ ...item, available: false }))
+    )
+  );
+});
