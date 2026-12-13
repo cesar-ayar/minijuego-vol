@@ -68,5 +68,10 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
 // Inicializa una única instancia del juego en el contenedor del kiosco
 const game = new Phaser.Game(gameConfig);
 
+// Expone la instancia en desarrollo para pruebas QA y verificación en motor
+if (import.meta.env.DEV) {
+  (window as Window & { __PHASER_GAME__?: Phaser.Game }).__PHASER_GAME__ = game;
+}
+
 // Activa el retorno automático al protector de pantalla tras inactividad en el kiosco
 attachKioskIdleMonitor(game);
