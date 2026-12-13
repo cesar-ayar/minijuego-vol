@@ -216,6 +216,75 @@ test('resuelve todas las 7 poses de Victoria directamente desde atlas_characters
   });
 });
 
+test('resuelve todas las 7 poses de Santa y Bravo directamente desde atlas_characters.json', () => {
+  const hasPose = (f: string) => ATLAS_CHARACTER_FRAMES.has(f);
+  const noLegacy = () => false;
+
+  for (const prefix of ['santa', 'bravo'] as const) {
+    const expectedStaticGestures = [
+      { gesture: 'salute' as const, facing: 'front' as const, frame: `${prefix}_pose_salute`, flipX: false },
+      { gesture: 'thumbsup' as const, facing: 'front' as const, frame: `${prefix}_pose_thumbsup`, flipX: false },
+      { gesture: 'tablet' as const, facing: 'left' as const, frame: `${prefix}_pose_walk_tablet`, flipX: true },
+      { gesture: 'jump' as const, facing: 'right' as const, frame: `${prefix}_pose_jump`, flipX: false },
+      { gesture: 'board_car' as const, facing: 'right' as const, frame: `${prefix}_pose_board_car`, flipX: false },
+    ];
+
+    for (const item of expectedStaticGestures) {
+      assert.equal(hasPose(item.frame), true, `falta frame en atlas_characters.json: ${item.frame}`);
+      const plan = resolveCharacterRenderPlan({
+        prefix,
+        facing: item.facing,
+        gesture: item.gesture,
+        sitting: false,
+        isMoving: false,
+        visualMode: 'auto',
+        hasPoseFrame: hasPose,
+        hasLegacyFullFrame: noLegacy,
+      });
+      assert.equal(plan.kind, 'pose_atlas');
+      assert.equal(plan.frame, item.frame);
+      assert.equal(plan.flipX, item.flipX);
+    }
+
+    const walkLeft = resolveCharacterRenderPlan({
+      prefix,
+      facing: 'left',
+      gesture: 'idle',
+      sitting: false,
+      isMoving: true,
+      visualMode: 'auto',
+      hasPoseFrame: hasPose,
+      hasLegacyFullFrame: noLegacy,
+    });
+    assert.deepEqual(walkLeft, {
+      kind: 'pose_atlas',
+      atlasKey: 'atlas_characters',
+      frame: `${prefix}_pose_walk`,
+      flipX: true,
+      pose: 'walk',
+    });
+
+    const runRight = resolveCharacterRenderPlan({
+      prefix,
+      facing: 'right',
+      gesture: 'idle',
+      sitting: false,
+      isMoving: true,
+      isRunning: true,
+      visualMode: 'auto',
+      hasPoseFrame: hasPose,
+      hasLegacyFullFrame: noLegacy,
+    });
+    assert.deepEqual(runRight, {
+      kind: 'pose_atlas',
+      atlasKey: 'atlas_characters',
+      frame: `${prefix}_pose_run`,
+      flipX: false,
+      pose: 'run',
+    });
+  }
+});
+
 test('respalda limpiamente cuando falta una pose en atlas_characters sin romper renderizado', () => {
   const hasPose = (f: string) => VICTORIA_CURRENT_POSES.has(f);
   const hasLegacy = (f: string) => f === 'victoria_full_salute';
