@@ -26,7 +26,7 @@ Todas las 7 poses de Sargento Victoria (`salute`, `board_car`, `jump`, `walk`, `
 
 ### 1.3 Revisión en motor y retoques de QA
 - [ ] Validar en ejecución (`1280x720`) las 13 poses nuevas de Santa y Bravo (`in_engine_reviewed: true` en `docs/asset-manifest.json`)
-- [ ] Limpiar texto menor heredado en el parche rojo de manga en `santa_board_car.png`, `santa_walk.png` y `santa_walk_tablet.png` (anotado en QA de `docs/asset-manifest.json`)
+- [x] Limpiar texto menor heredado en el parche rojo de manga en `santa_board_car.png`, `santa_walk.png` y `santa_walk_tablet.png` (anotado en QA de `docs/asset-manifest.json`)
 
 ---
 
@@ -68,7 +68,7 @@ En `src/rules/minigameCatalog.ts` solo `patrol` (`PatrolMissionScene`) está hab
 - [x] Habilitar `snowball` (`available: true`, `targetScene: 'SnowballShooterScene'`) en `src/rules/minigameCatalog.ts`, panel y ranking `[NIEV]`
 
 ### 3.4 Integración de ranking multi-juego
-- [ ] Verificar que el ranking permita filtrar o mostrar claramente el campo `juego` para los 4 minijuegos y que `selectAutomaticMinigame` distribuya uniformemente entre los disponibles
+- [x] Verificar que el ranking permita filtrar o mostrar claramente el campo `juego` para los 4 minijuegos y que `selectAutomaticMinigame` distribuya uniformemente entre los disponibles
 
 ---
 
