@@ -13,9 +13,12 @@ import {
   buildLetterFileName,
   escapeHtml,
   formatDeliveryDate,
+  formatQrExpirationLabel,
+  generateLetterQr,
   sendLetterByEmail,
   validateRecipientEmail,
   type LetterDeliverySummary,
+  type LetterQrResult,
 } from '@/rules/letterDelivery';
 import { createMissionFolio } from '@/rules/patrolGameplay';
 import { ATLAS_KEYS, SCENE_KEYS, type PlayableCharacterId, type VehicleId } from '@/types/game';
@@ -51,7 +54,9 @@ export class LetterDeliveryScene extends Phaser.Scene {
 
   private summary!: LetterDeliverySummary;
   private cachedCardDataUrl = '';
+  private cachedQrResult: Extract<LetterQrResult, { ok: true }> | null = null;
   private isSendingEmail = false;
+  private isGeneratingQr = false;
   private isTransitioning = false;
   private escortId: PlayableCharacterId = DEFAULT_PLAYABLE_CHARACTER;
 
@@ -62,7 +67,9 @@ export class LetterDeliveryScene extends Phaser.Scene {
   public init(data?: LetterDeliverySceneData): void {
     this.isTransitioning = false;
     this.isSendingEmail = false;
+    this.isGeneratingQr = false;
     this.cachedCardDataUrl = '';
+    this.cachedQrResult = null;
 
     const letter =
       (this.registry.get('christmasLetter') as ChristmasLetterData | null | undefined) ?? null;
@@ -264,7 +271,7 @@ export class LetterDeliveryScene extends Phaser.Scene {
                 <span class="letter-delivery-badge">★ MISIÓN CUMPLIDA</span>
                 <h2 class="letter-delivery-heading">Guarda o envía tu carta</h2>
                 <p class="letter-delivery-sub">
-                  Comandante Santa ya recibió tu carta. Puedes enviarla a un correo electrónico o guardarla como recuerdo.
+                  Comandante Santa ya recibió tu carta. Llévatela por correo, escaneando un código QR o guardándola en PNG.
                 </p>
               </div>
 
@@ -273,7 +280,7 @@ export class LetterDeliveryScene extends Phaser.Scene {
                   ✉ Enviar a correo electrónico
                 </label>
                 <p class="letter-delivery-card-hint">
-                  Escribe el correo de mamá, papá o tutor para recibir esta carta oficial.
+                  Escribe el correo de mamá, papá o tutor para recibir la carta oficial adjunta.
                 </p>
                 <input
                   id="letter-email-input"
@@ -291,13 +298,18 @@ export class LetterDeliveryScene extends Phaser.Scene {
               </form>
 
               <div class="letter-delivery-card">
-                <div class="letter-delivery-card-title">💾 Guardar carta en este equipo</div>
+                <div class="letter-delivery-card-title">📱 Código QR o descarga PNG</div>
                 <p class="letter-delivery-card-hint">
-                  Descarga la tarjeta oficial sellada en formato PNG lista para conservar o imprimir.
+                  Genera un QR para escanear con el celular o descarga la tarjeta oficial en este equipo.
                 </p>
-                <button type="button" class="letter-btn-save letter-delivery-btn-full" id="letter-save-btn">
-                  💾 Guardar carta (PNG)
-                </button>
+                <div class="letter-delivery-btn-row">
+                  <button type="button" class="letter-btn-qr" id="letter-qr-btn">
+                    📱 Generar QR
+                  </button>
+                  <button type="button" class="letter-btn-save" id="letter-save-btn">
+                    💾 Guardar PNG
+                  </button>
+                </div>
                 <div class="letter-delivery-feedback" id="letter-save-feedback" role="status" aria-live="polite"></div>
               </div>
 
@@ -307,6 +319,23 @@ export class LetterDeliveryScene extends Phaser.Scene {
                 </button>
               </div>
             </aside>
+          </div>
+        </div>
+
+        <div class="letter-qr-modal" id="letter-qr-modal" role="dialog" aria-modal="true" aria-labelledby="letter-qr-modal-title" aria-hidden="true">
+          <div class="letter-qr-modal-card">
+            <div class="letter-qr-modal-badge">★ POLO NORTE • FOLIO ${safeFolio}</div>
+            <h3 class="letter-qr-modal-title" id="letter-qr-modal-title">Escanea tu carta navideña</h3>
+            <p class="letter-qr-modal-sub">
+              Apunta la cámara de tu celular al código QR para abrir y descargar la carta oficial sellada.
+            </p>
+            <div class="letter-qr-frame">
+              <img class="letter-qr-img" id="letter-qr-img" alt="Código QR para descargar la carta de Navidad" />
+            </div>
+            <div class="letter-qr-meta" id="letter-qr-meta"></div>
+            <button type="button" class="letter-btn-primary letter-delivery-btn-full" id="letter-qr-close-btn">
+              ✓ Listo, volver a la carta
+            </button>
           </div>
         </div>
       </div>
@@ -329,27 +358,61 @@ export class LetterDeliveryScene extends Phaser.Scene {
     });
   }
 
-  /** Vincula los controles de envío por correo, descarga PNG y relevo de kiosco. */
+  /** Vincula los controles de envío por correo, generación de QR (S3), descarga PNG y relevo de kiosco. */
   private bindDeliveryInteractions(rootEl: HTMLElement): void {
     const emailForm = rootEl.querySelector<HTMLFormElement>('#letter-email-form');
     const emailInput = rootEl.querySelector<HTMLInputElement>('#letter-email-input');
     const emailBtn = rootEl.querySelector<HTMLButtonElement>('#letter-email-btn');
     const emailFeedback = rootEl.querySelector<HTMLElement>('#letter-email-feedback');
+    const qrBtn = rootEl.querySelector<HTMLButtonElement>('#letter-qr-btn');
     const saveBtn = rootEl.querySelector<HTMLButtonElement>('#letter-save-btn');
     const saveFeedback = rootEl.querySelector<HTMLElement>('#letter-save-feedback');
     const finishBtn = rootEl.querySelector<HTMLButtonElement>('#letter-finish-btn');
+    const qrModal = rootEl.querySelector<HTMLElement>('#letter-qr-modal');
+    const qrImg = rootEl.querySelector<HTMLImageElement>('#letter-qr-img');
+    const qrMeta = rootEl.querySelector<HTMLElement>('#letter-qr-meta');
+    const qrCloseBtn = rootEl.querySelector<HTMLButtonElement>('#letter-qr-close-btn');
 
     if (
       !emailForm ||
       !emailInput ||
       !emailBtn ||
       !emailFeedback ||
+      !qrBtn ||
       !saveBtn ||
       !saveFeedback ||
-      !finishBtn
+      !finishBtn ||
+      !qrModal ||
+      !qrImg ||
+      !qrMeta ||
+      !qrCloseBtn
     ) {
       return;
     }
+
+    const closeQrModal = (): void => {
+      qrModal.classList.remove('is-open');
+      qrModal.setAttribute('aria-hidden', 'true');
+    };
+
+    const openQrModal = (result: Extract<LetterQrResult, { ok: true }>): void => {
+      qrImg.src = result.qrDataUrl;
+      qrMeta.textContent = formatQrExpirationLabel(result.expiresInSeconds);
+      qrModal.classList.add('is-open');
+      qrModal.setAttribute('aria-hidden', 'false');
+    };
+
+    qrCloseBtn.addEventListener('click', closeQrModal);
+    qrModal.addEventListener('click', (evt) => {
+      if (evt.target === qrModal) {
+        closeQrModal();
+      }
+    });
+    rootEl.addEventListener('keydown', (evt) => {
+      if (evt.key === 'Escape' && qrModal.classList.contains('is-open')) {
+        closeQrModal();
+      }
+    });
 
     const setFeedback = (
       target: HTMLElement,
@@ -370,7 +433,58 @@ export class LetterDeliveryScene extends Phaser.Scene {
       }
     });
 
-    // Acción 1: Guardar la carta conmemorativa en PNG
+    // Acción 1A: Subir la carta PNG al bucket S3 y mostrar código QR escaneable
+    qrBtn.addEventListener('click', async () => {
+      if (this.isTransitioning || this.isGeneratingQr) return;
+
+      if (this.cachedQrResult) {
+        openQrModal(this.cachedQrResult);
+        setFeedback(saveFeedback, this.cachedQrResult.message, 'ok');
+        return;
+      }
+
+      this.isGeneratingQr = true;
+      qrBtn.disabled = true;
+      saveBtn.disabled = true;
+      setFeedback(saveFeedback, 'Subiendo carta segura y generando código QR...', 'info');
+
+      try {
+        const imageDataUrl = await this.getOrRenderCardDataUrl();
+        const result = await generateLetterQr({
+          summary: this.summary,
+          imageDataUrl,
+        });
+
+        if (result.ok) {
+          this.cachedQrResult = result;
+          qrBtn.textContent = '📱 Ver código QR';
+          openQrModal(result);
+          setFeedback(saveFeedback, result.message, 'ok');
+          this.santa.setGesture('thumbsup');
+          this.santa.setExpression('happy');
+        } else {
+          setFeedback(
+            saveFeedback,
+            result.message,
+            result.reason === 'unavailable' ? 'info' : 'error'
+          );
+        }
+      } catch {
+        setFeedback(
+          saveFeedback,
+          'No se pudo generar el código QR. Puedes guardarla en PNG o enviarla por correo.',
+          'error'
+        );
+      } finally {
+        this.isGeneratingQr = false;
+        if (!this.isTransitioning) {
+          qrBtn.disabled = false;
+          saveBtn.disabled = false;
+        }
+      }
+    });
+
+    // Acción 1B: Guardar la carta conmemorativa en PNG
     saveBtn.addEventListener('click', async () => {
       if (this.isTransitioning) return;
       saveBtn.disabled = true;

@@ -42,11 +42,37 @@ export interface LetterEmailResult {
   mailtoUrl?: string;
 }
 
+/** Carga útil enviada a `POST /api/letter-qr` para subir el PNG a S3 y generar un QR escaneable. */
+export interface LetterQrRequest {
+  summary: LetterDeliverySummary;
+  imageDataUrl: string;
+}
+
+/** Resultado resiliente al solicitar el código QR de descarga desde el bucket compatible con S3. */
+export type LetterQrResult =
+  | {
+      ok: true;
+      qrDataUrl: string;
+      imageUrl: string;
+      fileName: string;
+      expiresInSeconds: number | null;
+      expiresAtIso: string | null;
+      message: string;
+    }
+  | {
+      ok: false;
+      reason: 'invalid' | 'unavailable' | 'error';
+      message: string;
+    };
+
 /** Longitud máxima razonable para una dirección de correo electrónico (RFC 5321). */
 export const MAX_EMAIL_LENGTH = 120;
 
 /** Tiempo máximo de espera antes de activar el respaldo local de correo. */
-const EMAIL_API_TIMEOUT_MS = 3200;
+const EMAIL_API_TIMEOUT_MS = 8000;
+
+/** Tiempo máximo de espera para subir la carta PNG al bucket S3 y generar su QR. */
+const QR_API_TIMEOUT_MS = 12000;
 
 /** Expresión regular práctica para validar correos electrónicos de padres o tutores en kiosco. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -257,6 +283,120 @@ export async function sendLetterByEmail(
       mode: 'mailto-fallback',
       mailtoUrl: draft.mailtoUrl,
       message: `Se abrió tu app de correo con la carta lista para ${check.normalizedEmail}.`,
+    };
+  } finally {
+    if (timerId !== undefined) {
+      globalThis.clearTimeout(timerId);
+    }
+  }
+}
+
+/** Formatea la vigencia de un enlace prefirmado de S3 en texto claro para familias en el kiosco. */
+export function formatQrExpirationLabel(expiresInSeconds: number | null | undefined): string {
+  if (expiresInSeconds === null || expiresInSeconds === undefined || expiresInSeconds <= 0) {
+    return 'Escanea con la cámara de tu celular para abrir o guardar tu carta.';
+  }
+  if (expiresInSeconds < 3600) {
+    const mins = Math.max(1, Math.round(expiresInSeconds / 60));
+    return `Enlace temporal disponible por ${mins} min.`;
+  }
+  if (expiresInSeconds < 86_400) {
+    const hours = Math.max(1, Math.round(expiresInSeconds / 3600));
+    return `Enlace temporal disponible por ${hours} ${hours === 1 ? 'hora' : 'horas'}.`;
+  }
+  const days = Math.max(1, Math.round(expiresInSeconds / 86_400));
+  return `Enlace temporal disponible por ${days} ${days === 1 ? 'día' : 'días'}.`;
+}
+
+/**
+ * Sube la carta PNG al backend (`POST /api/letter-qr`) para almacenarla en un bucket compatible con S3
+ * y devuelve el código QR listo para escanearse desde cualquier teléfono móvil.
+ */
+export async function generateLetterQr(
+  request: LetterQrRequest,
+  fetchImpl: typeof fetch | undefined = typeof fetch === 'function' ? fetch : undefined
+): Promise<LetterQrResult> {
+  if (!request.imageDataUrl || !request.imageDataUrl.startsWith('data:image/png;base64,')) {
+    return {
+      ok: false,
+      reason: 'invalid',
+      message: 'No se pudo preparar la imagen PNG de la carta para generar el QR.',
+    };
+  }
+
+  if (!fetchImpl) {
+    return {
+      ok: false,
+      reason: 'unavailable',
+      message: 'El servicio QR no está disponible en este entorno. Usa correo o descarga PNG.',
+    };
+  }
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timerId = controller
+    ? globalThis.setTimeout(() => controller.abort(), QR_API_TIMEOUT_MS)
+    : undefined;
+
+  try {
+    const response = await fetchImpl('/api/letter-qr', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        folio: request.summary.folio,
+        childName: request.summary.letter?.name ?? null,
+        imageDataUrl: request.imageDataUrl,
+      }),
+      signal: controller?.signal,
+    });
+
+    const payload = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      code?: string;
+      error?: string;
+      qrDataUrl?: string;
+      imageUrl?: string;
+      fileName?: string;
+      expiresInSeconds?: number | null;
+      expiresAtIso?: string | null;
+    } | null;
+
+    if (response.ok && payload?.ok && payload.qrDataUrl && payload.imageUrl) {
+      return {
+        ok: true,
+        qrDataUrl: payload.qrDataUrl,
+        imageUrl: payload.imageUrl,
+        fileName:
+          payload.fileName ?? buildLetterFileName(request.summary.letter?.name, request.summary.folio),
+        expiresInSeconds:
+          typeof payload.expiresInSeconds === 'number' ? payload.expiresInSeconds : null,
+        expiresAtIso: typeof payload.expiresAtIso === 'string' ? payload.expiresAtIso : null,
+        message: '✓ ¡Código QR listo! Escanéalo con tu celular para descargar la carta.',
+      };
+    }
+
+    if (response.status === 503 || payload?.code === 'S3_NOT_CONFIGURED') {
+      return {
+        ok: false,
+        reason: 'unavailable',
+        message: 'El QR en nube no está activado en este kiosco. Usa correo o descarga PNG.',
+      };
+    }
+
+    return {
+      ok: false,
+      reason: 'error',
+      message:
+        payload?.error ||
+        'No se pudo generar el código QR en este momento. Puedes enviarla por correo o guardar PNG.',
+    };
+  } catch {
+    return {
+      ok: false,
+      reason: 'unavailable',
+      message: 'No se pudo conectar al servidor para crear el QR. Puedes guardar la carta como PNG.',
     };
   } finally {
     if (timerId !== undefined) {
