@@ -4,6 +4,7 @@ dist/
 .DS_Store
 *.log
 .env
+data/
 imagenes
 raw_assets
 package-lock.json
