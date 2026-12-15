@@ -6,16 +6,28 @@
   "description": "Operación Plan Navidad-III-E — Experiencia interactiva en Phaser 4 + WebGL2",
   "scripts": {
     "dev": "vite",
+    "server": "node server/index.ts",
+    "server:dev": "node --watch server/index.ts",
+    "start": "node server/index.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "check": "npm run typecheck && npm test && npm run build",
     "build:atlas": ".venv-atlas/bin/python scripts/build-atlas.py",
     "gen:videos:intro": "node scripts/generate-intro-videos.mjs"
   },
   "dependencies": {
-    "phaser": "^4.2.1"
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/s3-request-presigner": "^3.1190.0",
+    "nodemailer": "^10.6.7",
+    "phaser": "^4.2.1",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
   }
