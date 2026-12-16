@@ -4,6 +4,8 @@ import {
   buildLetterEmailDraft,
   buildLetterFileName,
   escapeHtml,
+  formatQrExpirationLabel,
+  generateLetterQr,
   sendLetterByEmail,
   validateRecipientEmail,
   type LetterDeliverySummary,
@@ -100,4 +102,56 @@ test('sendLetterByEmail usa API cuando responde 200 y activa respaldo mailto si 
   assert.equal(fallbackResult.ok, false);
   assert.equal(fallbackResult.mode, 'mailto-fallback');
   assert.ok(fallbackResult.mailtoUrl?.startsWith('mailto:'));
+});
+
+test('formatQrExpirationLabel formatea vigencias en minutos, horas, días o enlace permanente', () => {
+  assert.match(formatQrExpirationLabel(null), /cámara/i);
+  assert.match(formatQrExpirationLabel(900), /15 min/i);
+  assert.match(formatQrExpirationLabel(7200), /2 horas/i);
+  assert.match(formatQrExpirationLabel(86_400), /1 día/i);
+  assert.match(formatQrExpirationLabel(259_200), /3 días/i);
+});
+
+test('generateLetterQr devuelve QR válido cuando responde la API y degrada limpiamente ante 503', async () => {
+  const okFetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+    const parsed = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+    assert.equal(parsed.folio, 'PN3E-2026-4821');
+    assert.equal(parsed.childName, 'Sofía Martínez');
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        qrDataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+        imageUrl: 'https://cdn.ejemplo.com/cartas/2026/PN3E-2026-4821.png',
+        fileName: 'carta-navidad-sofia-martinez-PN3E-2026-4821.png',
+        expiresInSeconds: 86_400,
+        expiresAtIso: '2026-12-16T16:40:00.000Z',
+      }),
+      { status: 201 }
+    );
+  }) as typeof fetch;
+
+  const qrOk = await generateLetterQr(
+    { summary: SAMPLE_SUMMARY, imageDataUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+    okFetch
+  );
+  assert.equal(qrOk.ok, true);
+  if (qrOk.ok) {
+    assert.ok(qrOk.qrDataUrl.startsWith('data:image/png;base64,'));
+    assert.match(qrOk.imageUrl, /PN3E-2026-4821/);
+    assert.equal(qrOk.expiresInSeconds, 86_400);
+  }
+
+  const unavailableFetch = (async () =>
+    new Response(JSON.stringify({ ok: false, code: 'S3_NOT_CONFIGURED' }), {
+      status: 503,
+    })) as typeof fetch;
+
+  const qrDisabled = await generateLetterQr(
+    { summary: SAMPLE_SUMMARY, imageDataUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+    unavailableFetch
+  );
+  assert.equal(qrDisabled.ok, false);
+  if (!qrDisabled.ok) {
+    assert.equal(qrDisabled.reason, 'unavailable');
+  }
 });
