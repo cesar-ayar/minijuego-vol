@@ -72,19 +72,23 @@ En `src/rules/minigameCatalog.ts` solo `patrol` (`PatrolMissionScene`) está hab
 
 ---
 
-## Fase 4 — Backend Real: Ranking JSON y Envío de Cartas por Correo (Prioridad media-alta)
+## Fase 4 — Backend Real: Ranking JSON, Correo SMTP y QR con Bucket S3 (Prioridad media-alta)
 
-Actualmente el proyecto corre como SPA en Vite (`vite.config.ts`). `src/rules/patrolRanking.ts` y `src/rules/letterDelivery.ts` ya consumen las rutas API con respaldo local (`localStorage` y `mailto:`), pero falta la capa de servidor real.
+Servidor API ligero en Node.js (`server/`) con proxy `/api` en Vite (`vite.config.ts`) y soporte para servir `dist/` en producción:
 
-- [ ] Definir arquitectura de servidor: migrar envoltorio web a **Next.js** (según `GEMINI.md`) o añadir servidor API ligero en Node junto al despliegue del kiosco
-- [ ] Implementar `GET /api/ranking` y `POST /api/ranking` respaldados en `ranking.json`:
-  - Escritura atómica para evitar corrupción en cierres abruptos
+- [x] Definir arquitectura de servidor ligero en Node (`server/index.ts`, `server/app.ts`) compatible con proxy Vite en desarrollo y estáticos `dist/` en kiosco
+- [x] Implementar `GET /api/ranking` y `POST /api/ranking` respaldados en `ranking.json` (`server/rankingStore.ts`):
+  - Escritura atómica (`tmp` + `rename`) y cola serializada para evitar corrupción o condiciones de carrera
   - Sanitización estricta y almacenamiento exclusivo de `id`, `nombre`, `juego` y `puntaje` (nunca deseos ni datos personales de la carta)
-  - Orden descendente por `puntaje`
-- [ ] Implementar `POST /api/letter-email`:
-  - Validación de correo y límite de tamaño del PNG (`imageDataUrl`)
-  - Envío vía SMTP (variables de entorno documentadas en `.env.example`) adjuntando la carta PNG con folio `PN3E-2026-XXXX`
-  - Respuesta tolerante a fallos sin bloquear el cierre de turno en kiosco
+  - Orden descendente por `puntaje` y filtro opcional por `juego`
+- [x] Implementar `POST /api/letter-email` (`server/emailService.ts`):
+  - Validación de correo, firma binaria PNG y límite de tamaño del PNG (`imageDataUrl`)
+  - Envío vía SMTP (`nodemailer`, variables documentadas en `.env.example`) adjuntando la carta PNG con folio `PN3E-2026-XXXX`
+  - Respuesta tolerante a fallos (`503` si SMTP no está configurado -> respaldo `mailto:`) sin bloquear el cierre de turno en kiosco
+- [x] Implementar `POST /api/letter-qr` (`server/s3LetterStorage.ts`, `server/qrService.ts`) e integración en `LetterDeliveryScene.ts`:
+  - Subida del PNG validado a cualquier bucket compatible con S3 (AWS S3, Cloudflare R2, MinIO, Spaces, B2, OSS)
+  - Soporte de URL prefirmada (bucket privado) o URL pública/CDN configurable en `.env.example`
+  - Generación de código QR de alto contraste y modal escaneable en kiosco junto a correo y descarga PNG
 
 ---
 
@@ -99,7 +103,7 @@ Actualmente el proyecto corre como SPA en Vite (`vite.config.ts`). `src/rules/pa
 
 ## Fase 6 — Ingeniería, Pruebas y Despliegue en Kiosco (Prioridad baja-media)
 
-- [ ] Añadir script `"test"` en `package.json` (`node --test --experimental-strip-types tests/*.test.ts`) y script combinado de validación (`typecheck` + `test` + `build`)
+- [x] Añadir script `"test"` en `package.json` (`node --test tests/*.test.ts`) y script combinado de validación (`npm run check`: `typecheck` + `test` + `build`)
 - [ ] Ampliar cobertura de pruebas unitarias para `christmasLetter.ts`, `characterSelection.ts`, `vehicleSelection.ts`, `patrolRanking.ts` y los nuevos minijuegos
 - [ ] Realizar prueba de rendimiento en equipo kiosco destino (`1280x720`, 60 FPS sostenidos, sin fugas de memoria/texturas tras múltiples ciclos de relevo)
 - [ ] Documentar guía breve de operación de kiosco (variables de entorno `.env`, distancia del Modo Historia con `Ctrl+Shift+D`, respaldo/limpieza de `ranking.json` y configuración SMTP)
