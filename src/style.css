@@ -932,3 +932,261 @@ body {
   margin-top: auto;
   padding-top: 2px;
 }
+
+/* ==========================================================================
+   Etiqueta Flotante Cyberpunk — Crédito de Desarrollo Code-Me
+   ========================================================================== */
+
+.cyber-credit-badge {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 60;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 8px rgba(0, 240, 255, 0.42))
+    drop-shadow(0 0 18px rgba(255, 0, 153, 0.24));
+  animation: cyber-float 4.2s ease-in-out infinite;
+}
+
+/* Marco biselado con borde neón cian/magenta */
+.cyber-credit-frame {
+  position: relative;
+  padding: 1.5px;
+  background: linear-gradient(
+    130deg,
+    #00f0ff 0%,
+    rgba(0, 240, 255, 0.45) 38%,
+    #ff1e90 76%,
+    #00f0ff 100%
+  );
+  clip-path: polygon(
+    12px 0%,
+    100% 0%,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0% 100%,
+    0% 12px
+  );
+  animation: cyber-border-pulse 3.6s ease-in-out infinite;
+}
+
+/* Cuerpo translúcido oscuro con efecto holográfico */
+.cyber-credit-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 13px 6px 14px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(0, 240, 255, 0.16), transparent 46%),
+    radial-gradient(circle at 92% 88%, rgba(255, 30, 144, 0.16), transparent 48%),
+    linear-gradient(145deg, rgba(7, 12, 24, 0.92) 0%, rgba(11, 16, 33, 0.94) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  clip-path: polygon(
+    11px 0%,
+    100% 0%,
+    100% calc(100% - 11px),
+    calc(100% - 11px) 100%,
+    0% 100%,
+    0% 11px
+  );
+  overflow: hidden;
+}
+
+/* Destello diagonal holográfico periódico */
+.cyber-credit-inner::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -60%;
+  width: 44%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.16) 48%,
+    rgba(255, 30, 144, 0.14) 60%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  animation: cyber-sweep 5.5s ease-in-out infinite;
+}
+
+/* Líneas de escaneo CRT sutiles */
+.cyber-credit-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 240, 255, 0.05) 0px,
+    rgba(0, 240, 255, 0.05) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.7;
+}
+
+/* Barra lateral neón tipo HUD cyberpunk */
+.cyber-credit-accent {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 6px;
+  width: 3px;
+  background: linear-gradient(180deg, #00f0ff 0%, #ff1e90 100%);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.85);
+}
+
+/* Bloque textual superior e indicador de sistema */
+.cyber-credit-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.cyber-credit-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cyber-credit-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #00f0ff;
+  box-shadow: 0 0 8px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.9);
+  animation: cyber-blink 1.8s steps(2, start) infinite;
+}
+
+.cyber-credit-code {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #ff4fb0;
+  text-shadow: 0 0 6px rgba(255, 30, 144, 0.65);
+  line-height: 1;
+}
+
+.cyber-credit-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #dffbff;
+  text-shadow:
+    0 0 8px rgba(0, 240, 255, 0.65),
+    1px 0 0 rgba(255, 30, 144, 0.45);
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+/* Separador vertical neón */
+.cyber-credit-divider {
+  position: relative;
+  z-index: 1;
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 240, 255, 0.85) 35%,
+    rgba(255, 30, 144, 0.85) 75%,
+    transparent 100%
+  );
+  flex-shrink: 0;
+}
+
+/* Logotipo vectorial oficial de Code-Me */
+.cyber-credit-logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.45));
+}
+
+@keyframes cyber-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cyber-border-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes cyber-sweep {
+  0%,
+  62% {
+    left: -65%;
+    opacity: 0;
+  }
+  72% {
+    opacity: 1;
+  }
+  92% {
+    left: 135%;
+    opacity: 0;
+  }
+  100% {
+    left: 135%;
+    opacity: 0;
+  }
+}
+
+@keyframes cyber-blink {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+  55%,
+  85% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 720px) {
+  .cyber-credit-badge {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .cyber-credit-inner {
+    gap: 8px;
+    padding: 5px 10px 5px 11px;
+  }
+
+  .cyber-credit-label {
+    font-size: 9.5px;
+  }
+
+  .cyber-credit-logo {
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-credit-badge,
+  .cyber-credit-frame,
+  .cyber-credit-inner::after,
+  .cyber-credit-dot {
+    animation: none;
+  }
+}
