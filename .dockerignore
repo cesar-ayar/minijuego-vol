@@ -1,0 +1,43 @@
+# Exclusiones del contexto de construcción Docker para Plan Navidad-III-E
+# Evita filtrar secretos, artefactos locales, pruebas y recursos crudos en la imagen final
+
+# Control de versiones y CI/CD
+.git
+.gitignore
+.github
+
+# Secretos y configuración local (NUNCA copiar .env a la imagen)
+.env
+.env.*
+!.env.example
+
+# Dependencias, compilaciones y datos locales efímeros
+node_modules
+dist
+data
+*.log
+.DS_Store
+
+# Entornos y recursos de desarrollo o generación de assets
+.venv-atlas
+raw_assets
+imagenes
+assets
+scripts
+tests
+docs
+ai
+.agents
+
+# Documentación y metadatos no requeridos en tiempo de ejecución
+GEMINI.md
+roadmap.md
+skills-lock.json
+README.md
+
+# Archivos de contenedores
+Dockerfile
+Dockerfile.*
+.dockerignore
+docker-compose*.yml
+compose*.yml
