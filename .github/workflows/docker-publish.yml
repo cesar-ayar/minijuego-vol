@@ -1,0 +1,378 @@
+# ==============================================================================
+# Workflow CI/CD: Imagen Docker Segura -> GitHub Container Registry (GHCR)
+# Etapas:
+#   1. verify            -> Typecheck, pruebas unitarias, auditoría npm y Hadolint
+#   2. build-and-publish -> Build local, escaneo Trivy, smoke test endurecido y push multi-arch a GHCR
+#   3. process-image     -> Generación SBOM SPDX, atestación Provenance + SBOM, firma Cosign y verificación GHCR
+# ==============================================================================
+
+name: Imagen Docker Segura y Publicación GHCR
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Principio de mínimo privilegio: sin permisos globales; cada job declara solo lo necesario
+permissions: {}
+
+concurrency:
+  group: docker-ghcr-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Validación de código, dependencias y análisis estático del Dockerfile
+  # ----------------------------------------------------------------------------
+  verify:
+    name: Verificar código, dependencias y Dockerfile
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Clonar repositorio sin persistir credenciales
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Instalar dependencias del proyecto
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Ejecutar verificación de tipos, pruebas unitarias y build
+        run: npm run check
+
+      - name: Auditar vulnerabilidades en dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Analizar seguridad del Dockerfile con Hadolint
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+          format: sarif
+          output-file: hadolint-results.sarif
+
+      - name: Subir reporte SARIF de Hadolint a GitHub Security
+        if: always() && hashFiles('hadolint-results.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: hadolint-results.sarif
+          category: hadolint-dockerfile
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Construcción, escaneo previo, prueba endurecida y publicación en GHCR
+  # ----------------------------------------------------------------------------
+  build-and-publish:
+    name: Construir, escanear y publicar en GHCR
+    needs: [verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+
+    outputs:
+      image_name: ${{ steps.normalize.outputs.image_name }}
+      image_digest: ${{ steps.publish.outputs.digest }}
+      image_tags: ${{ steps.meta.outputs.tags }}
+
+    steps:
+      - name: Clonar repositorio sin persistir credenciales
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Normalizar nombre de imagen en minúsculas para GHCR
+        id: normalize
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          IMAGE_NAME="${REPOSITORY,,}"
+          echo "image_name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Configurar QEMU para compilación multi-arquitectura
+        if: github.event_name != 'pull_request'
+        uses: docker/setup-qemu-action@v3
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Generar etiquetas y metadatos OCI estándar
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.normalize.outputs.image_name }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Construir imagen local para compuerta de seguridad previa a publicación
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          load: true
+          push: false
+          tags: plan-navidad-iii-e:ci-scan
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Escanear imagen con Trivy y exportar reporte SARIF
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: plan-navidad-iii-e:ci-scan
+          format: sarif
+          output: trivy-prepublish.sarif
+          vuln-type: os,library
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Subir reporte SARIF de Trivy a GitHub Security
+        if: always() && hashFiles('trivy-prepublish.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-prepublish.sarif
+          category: trivy-container-prepublish
+
+      - name: Guardar reporte SARIF de Trivy como artefacto
+        if: always() && hashFiles('trivy-prepublish.sarif') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-prepublish-sarif
+          path: trivy-prepublish.sarif
+          retention-days: 14
+
+      - name: Bloquear publicación si existen vulnerabilidades CRITICAL/HIGH corregibles o secretos
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: plan-navidad-iii-e:ci-scan
+          format: table
+          vuln-type: os,library
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Ejecutar smoke test con contenedor endurecido (non-root y read-only)
+        run: |
+          set -euo pipefail
+
+          # Verifica ejecución estrictamente sin privilegios (UID/GID 10001)
+          CONTAINER_UID="$(docker run --rm --entrypoint id plan-navidad-iii-e:ci-scan -u)"
+          CONTAINER_GID="$(docker run --rm --entrypoint id plan-navidad-iii-e:ci-scan -g)"
+          if [ "${CONTAINER_UID}" != "10001" ] || [ "${CONTAINER_GID}" != "10001" ]; then
+            echo "Error: se esperaba UID/GID 10001, obtenido ${CONTAINER_UID}:${CONTAINER_GID}"
+            exit 1
+          fi
+
+          # Verifica que gestores de paquetes fueron eliminados del runtime
+          if docker run --rm --entrypoint sh plan-navidad-iii-e:ci-scan -c 'command -v npm || command -v yarn || command -v corepack'; then
+            echo "Error: se encontró un gestor de paquetes en la imagen final"
+            exit 1
+          fi
+
+          cleanup() {
+            docker rm -f smoke-kiosco >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          # Arranca el contenedor con hardening máximo (sistema de archivos solo lectura y sin capabilities)
+          docker run -d \
+            --name smoke-kiosco \
+            --read-only \
+            --cap-drop=ALL \
+            --security-opt=no-new-privileges:true \
+            --pids-limit=128 \
+            --memory=256m \
+            --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+            --tmpfs /app/data:rw,noexec,nosuid,uid=10001,gid=10001,size=16m \
+            -p 127.0.0.1:3001:3001 \
+            plan-navidad-iii-e:ci-scan
+
+          # Espera disponibilidad del endpoint /api/health
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3001/api/health | grep -q '"status":"ok"'; then
+              break
+            fi
+            sleep 1
+          done
+
+          # Valida /api/health, SPA principal y persistencia atómica de /api/ranking
+          curl -fsS http://127.0.0.1:3001/api/health | grep -q '"status":"ok"'
+          curl -fsS -I http://127.0.0.1:3001/ | grep -iq '200 OK'
+          curl -fsS -X POST http://127.0.0.1:3001/api/ranking \
+            -H 'Content-Type: application/json' \
+            -d '{"nombre":"CI Smoke","juego":"snowball","puntaje":100}' | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:3001/api/ranking | grep -q 'CI Smoke'
+
+      - name: Autenticar en GitHub Container Registry (GHCR)
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagen multi-arquitectura en GHCR con Provenance y SBOM
+        id: publish
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ----------------------------------------------------------------------------
+  # Job 3: Procesamiento post-publicación (SBOM, Atestaciones, Firma Cosign y Verificación)
+  # ----------------------------------------------------------------------------
+  process-image:
+    name: Procesar, atestar y firmar imagen publicada en GHCR
+    needs: [build-and-publish]
+    if: github.event_name != 'pull_request' && needs.build-and-publish.outputs.image_digest != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
+
+    steps:
+      - name: Autenticar en GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generar SBOM en formato SPDX desde la imagen publicada en GHCR
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.REGISTRY }}/${{ needs.build-and-publish.outputs.image_name }}@${{ needs.build-and-publish.outputs.image_digest }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Publicar archivo SBOM SPDX como artefacto del workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-sbom-spdx
+          path: sbom.spdx.json
+          retention-days: 30
+
+      - name: Generar y adjuntar atestación de procedencia (Build Provenance) en GHCR
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ needs.build-and-publish.outputs.image_name }}
+          subject-digest: ${{ needs.build-and-publish.outputs.image_digest }}
+          push-to-registry: true
+
+      - name: Generar y adjuntar atestación SBOM en GHCR
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ needs.build-and-publish.outputs.image_name }}
+          subject-digest: ${{ needs.build-and-publish.outputs.image_digest }}
+          sbom-path: sbom.spdx.json
+          push-to-registry: true
+
+      - name: Instalar Cosign para firma criptográfica sin llaves (OIDC)
+        uses: sigstore/cosign-installer@v4
+
+      - name: Firmar digest de imagen en GHCR con Cosign (Sigstore OIDC)
+        env:
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ needs.build-and-publish.outputs.image_name }}@${{ needs.build-and-publish.outputs.image_digest }}
+        run: |
+          cosign sign --yes "${IMAGE_REF}"
+
+      - name: Verificar imagen publicada en GHCR con Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ needs.build-and-publish.outputs.image_name }}@${{ needs.build-and-publish.outputs.image_digest }}
+          format: sarif
+          output: trivy-ghcr-published.sarif
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Subir escaneo post-publicación a GitHub Security
+        if: always() && hashFiles('trivy-ghcr-published.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-ghcr-published.sarif
+          category: trivy-ghcr-published
+
+      - name: Generar resumen de publicación y comandos de verificación
+        env:
+          IMAGE_NAME: ${{ needs.build-and-publish.outputs.image_name }}
+          IMAGE_DIGEST: ${{ needs.build-and-publish.outputs.image_digest }}
+          IMAGE_TAGS: ${{ needs.build-and-publish.outputs.image_tags }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          {
+            echo "## Imagen Docker Segura Publicada y Procesada"
+            echo ""
+            echo "- **Referencia inmutable:** \`${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST}\`"
+            echo "- **Arquitecturas:** \`linux/amd64\`, \`linux/arm64\`"
+            echo "- **Procesamiento aplicado:** SBOM SPDX, Build Provenance Attestation, SBOM Attestation, firma Sigstore Cosign (OIDC) y verificación Trivy"
+            echo ""
+            echo "### Etiquetas publicadas"
+            echo '```text'
+            printf '%s\n' "${IMAGE_TAGS}"
+            echo '```'
+            echo ""
+            echo "### Comandos de verificación y ejecución endurecida"
+            echo '```bash'
+            echo "# Verificar atestación en GitHub"
+            echo "gh attestation verify oci://${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST} --owner ${REPO_OWNER}"
+            echo ""
+            echo "# Verificar firma Cosign"
+            echo "cosign verify ${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST} \\"
+            echo "  --certificate-identity-regexp \"https://github.com/${IMAGE_NAME}/.*\" \\"
+            echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com"
+            echo ""
+            echo "# Ejecutar contenedor endurecido"
+            echo "docker run -d --name plan-navidad-iii-e \\"
+            echo "  --read-only --cap-drop=ALL --security-opt=no-new-privileges:true \\"
+            echo "  --tmpfs /tmp:rw,noexec,nosuid,size=32m \\"
+            echo "  -v plan_navidad_data:/app/data \\"
+            echo "  -p 3001:3001 ${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
